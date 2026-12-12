@@ -55,7 +55,7 @@ function tanimSecici() {
   return `<label class="tsec" title="Aktif mid market tanımı: tüm sayfalardaki firma setini daraltır">
     <span class="tsec-l">Tanım</span>
     <select data-tanimsec>${['<option value="">Tüm firmalar (filtresiz)</option>', ...TN.liste.map(x => `<option value="${esc(x.id)}" ${x.id === TN.aktif ? 'selected' : ''}>${esc(x.ad)}</option>`)].join('')}</select>
-  </label>${t ? `<span class="tsec-n" title="Seçili yılda tanıma uyan firma">${fmtN(S.rows.filter(r => r.y === S.ui.year && !String(r.id).startsWith('G') && tnUyar(t, r)).length)} firma</span>` : ''}`;
+  </label>${t ? `<span class="tsec-n" title="Seçili yılda tanıma uyan firma">${fmtN(S.rows.filter(r => r.y === S.ui.year && !String(r.id).startsWith('G') && listeKapsam(r) && tnUyar(t, r)).length)} firma</span>` : ''}`;
 }
 
 // Üst çubuktaki dönem seçicisi: yıl, karşılaştırma (baz) yılı, liste — tüm sayfalar için ortak
@@ -65,7 +65,8 @@ function donemSecici() {
     <label><span>Yıl</span><select data-ui="year">${S.years.map(v => o(v, v === S.ui.year)).join('')}</select></label>
     <label><span>Baz</span><select data-ui="base">${S.years.map(v => o(v, v === S.ui.base)).join('')}</select></label>
     <label><span>Sektör</span><select data-seksis><option value="ey" ${S.gor.sekSis !== 'tq' ? 'selected' : ''}>EY</option><option value="tq" ${S.gor.sekSis === 'tq' ? 'selected' : ''}>Turquality</option></select></label>
-    <label><span>Liste</span><select data-ui="list"><option value="all" ${S.ui.list === 'all' ? 'selected' : ''}>ISO 500 + İkinci 500</option><option value="0" ${S.ui.list === '0' ? 'selected' : ''}>ISO 500</option><option value="1" ${S.ui.list === '1' ? 'selected' : ''}>İkinci 500</option></select></label>
+    <label><span>Liste</span><select data-ui="list"><option value="all" ${S.ui.list === 'all' ? 'selected' : ''}>${HZ.yeni ? 'Tüm listeler' : 'ISO 500 + İkinci 500'}</option><option value="0" ${S.ui.list === '0' ? 'selected' : ''}>ISO 500</option><option value="1" ${S.ui.list === '1' ? 'selected' : ''}>İkinci 500</option>${HZ.yeni || S.ui.list === '2' ? `<option value="2" ${S.ui.list === '2' ? 'selected' : ''}>Diğer listeler</option>` : ''}</select></label>
+    <label><span>Kapsam</span><select data-ui="kapsam"><option value="tumu" ${(S.ui.kapsam || 'tumu') === 'tumu' ? 'selected' : ''}>Tümü</option><option value="mal" ${S.ui.kapsam === 'mal' ? 'selected' : ''}>Sanayi (mal)</option><option value="hizmet" ${S.ui.kapsam === 'hizmet' ? 'selected' : ''}>Hizmet</option></select></label>
   </div>`;
 }
 
@@ -80,7 +81,7 @@ function tnOzet(t) { const p = TN_SAYISAL.map(d => { const m = tnAralikMetni(t, 
 
 // Bant şeridi: seçili yıldaki tüm firmaların net satış dağılımı (log ölçek), tanım bandı vurgulu
 function tnSerit(t, y) {
-  const rows = S.rows.filter(r => r.y === y && !String(r.id).startsWith('G')); const vals = rows.map(r => ({r, v: tnDeger(r, 'ns', t.birim)})).filter(x => x.v > 0);
+  const rows = S.rows.filter(r => r.y === y && !String(r.id).startsWith('G') && listeKapsam(r)); const vals = rows.map(r => ({r, v: tnDeger(r, 'ns', t.birim)})).filter(x => x.v > 0);
   if (!vals.length) return '';
   const lmin = Math.log10(Math.min(...vals.map(x => x.v))), lmax = Math.log10(Math.max(...vals.map(x => x.v)));
   const W = 760, H = 96, L = 8, R = 8, X = v => L + (Math.log10(v) - lmin) / (lmax - lmin || 1) * (W - L - R);
@@ -103,8 +104,8 @@ function tanimHTML() {
   if (!TN.taslak) { const a = tnAktif() || TN.liste[0]; TN.taslak = JSON.parse(JSON.stringify(a || tnBos())); }
   const t = TN.taslak, y = S.ui.year, ys = S.years, b = ys[ys.indexOf(y) - 1];
   const kayitli = TN.liste.find(x => x.id === t.id), degisti = kayitli && JSON.stringify(kayitli) !== JSON.stringify(t);
-  const uyan = yy => S.rows.filter(r => r.y === yy && !String(r.id).startsWith('G') && tnUyar(t, r));
-  const simdi = uyan(y), onceki = b ? uyan(b) : [], tum = S.rows.filter(r => r.y === y && !String(r.id).startsWith('G'));
+  const uyan = yy => S.rows.filter(r => r.y === yy && !String(r.id).startsWith('G') && listeKapsam(r) && tnUyar(t, r));
+  const simdi = uyan(y), onceki = b ? uyan(b) : [], tum = S.rows.filter(r => r.y === y && !String(r.id).startsWith('G') && listeKapsam(r));
   const sNow = new Set(simdi.map(r => r.id)), sPrev = new Set(onceki.map(r => r.id));
   // segment hareketleri (önceki yıl → seçili yıl)
   const girenler = simdi.filter(r => !sPrev.has(r.id)), cikanlar = onceki.filter(r => !sNow.has(r.id));

@@ -281,7 +281,7 @@ const eyStatus = fid => { const o = S.ov[fid]; if (o && o.ey) return o.ey; const
 const eyHas = fid => eyStatus(fid) !== 'yok';
 const isHaric = fid => !!(S.ov[fid] && S.ov[fid].haric);
 const eyPill = fid => { const s = eyStatus(fid), m = S.ov[fid] && S.ov[fid].ey ? ' ✎' : ''; return (s === 'aktif' ? `<span class="pill p-akt">EY · aktif${m}</span>` : s === 'gecmis' ? `<span class="pill p-gec">EY · geçmiş${m}</span>` : `<span class="pill p-yok">EY yok${m}</span>`) + (S.firmOpp && S.firmOpp.has(fid) ? ` <span class="pill p-ins" title="Credential'da açık fırsat (Open Opportunity) var">Açık fırsat · ${S.firmOpp.get(fid).engs.length}</span>` : '') + (S.ov[fid] && S.ov[fid].hedef ? ' <span class="pill p-ins" title="Hedef listesinde">★</span>' : ''); };
-const listPill = l => l === 0 ? '<span class="pill p-500">ISO 500</span>' : l === 1 ? '<span class="pill p-2500">İkinci 500</span>' : '';
+const listPill = l => l === 0 ? '<span class="pill p-500">ISO 500</span>' : l === 1 ? '<span class="pill p-2500">İkinci 500</span>' : l === 2 ? '<span class="pill p-dig">Diğer liste</span>' : '';
 
 async function setDecision(key, d) {
   const eski = S.dict[key] || null;

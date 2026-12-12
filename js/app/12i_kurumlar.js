@@ -4,13 +4,19 @@
    İL GÖRÜNÜMÜ: seçilen ildeki tüm olasılıklar (İSO sanayi firmaları + kurum katmanı) tek listede; tür, oda ve oda türüne göre süzülür. */
 'use strict';
 
-const KR_TURLER = ['Otel / konaklama', 'Hastane / sağlık', 'Özel üniversite / eğitim', 'Hizmet ihracatçısı', 'Ticaret odası üyesi', 'Sanayi odası üyesi', 'Diğer'];
+const KR_TURLER = ['Otel / konaklama', 'Hastane / sağlık', 'Özel üniversite / eğitim', 'Bilişim / yazılım', 'Lojistik / taşımacılık', 'Ticaret / perakende', 'İnşaat / müteahhitlik', 'Enerji / altyapı hizmeti',
+  'Finans / sigorta', 'Holding / yatırım', 'Hizmet ihracatçısı', 'Diğer hizmet', 'Sanayi (İSO dışı)', 'Ticaret odası üyesi', 'Sanayi odası üyesi', 'Diğer'];
 const KR_SUT = { // Excel başlığı (sadeleştirilmiş) → alan
   tur: ['tur', 'kurumturu', 'tip', 'kategori'], ad: ['kurumadi', 'firmaadi', 'unvan', 'ad', 'kurulusadi', 'isletmeadi', 'tesisadi'],
   il: ['il', 'sehir'], ilce: ['ilce'], oda: ['baglioldugoda', 'baglioda', 'oda', 'odaadi', 'uyeoldugoda'], calisan: ['calisan', 'calisansayisi', 'personel', 'personelsayisi'],
   ciro: ['ciro', 'cirotl', 'netsatistl', 'netsatis', 'gelirtl'], ihr: ['hizmetihracatiusd', 'ihracatusd', 'ihracat', 'hizmetihracati'],
-  kapasite: ['kapasite', 'yatak', 'yataksayisi', 'odasayisi', 'ogrencisayisi'], web: ['web', 'webadresi', 'internetadresi'], kaynak: ['kaynak'], yil: ['yil', 'veriyili']
+  kapasite: ['kapasite', 'yatak', 'yataksayisi', 'odasayisi', 'ogrencisayisi'], web: ['web', 'webadresi', 'internetadresi'], kaynak: ['kaynak', 'liste'], yil: ['yil', 'veriyili', 'donem'],
+  sektor: ['sektor', 'faaliyetalani', 'sektoru', 'alan'], sira: ['sira', 'siralama', 'rank'], ciroOnceki: ['oncekiyilciro', 'ciroonceki', 'oncekiyilnetsatis', 'gecenyilciro'],
+  favok: ['favok', 'favoktl', 'ebitda'], kar: ['netkar', 'netkartl', 'donemnetkari', 'kar', 'vergiöncesikar', 'vergioncesikar'], aktif: ['aktif', 'aktiftoplami', 'toplamvarlik', 'toplamaktif'],
+  ozkaynak: ['ozkaynak', 'ozkaynaklar', 'ozsermaye'], vkn: ['vkn', 'vergino', 'vergikimlikno'], kod: ['borsakodu', 'kod', 'hisse']
 };
+// Kaydın yıllık finansalları: kayit.yillar[yıl] = {ciro, calisan, ihr, favok, kar, aktif, ozkaynak, sira, kaynak}
+const KR_FIN = ['ciro', 'calisan', 'ihr', 'favok', 'kar', 'aktif', 'ozkaynak', 'sira', 'kapasite'];
 const KR = {list: [], dosyalar: []};
 const odaTuru = o => { const s = String(o || ''); if (!s) return 'Bilinmiyor'; if (s === 'Kamu') return 'Kamu';
   if (/ticaret ve sanayi odas/i.test(s)) return 'Ticaret ve sanayi odası'; if (/sanayi odas/i.test(s)) return 'Sanayi odası'; if (/ticaret odas/i.test(s)) return 'Ticaret odası'; return 'Diğer'; };
@@ -28,12 +34,22 @@ async function krDosyaOku(file, varsayilanTur) {
       if (!o.ad) continue;
       const il = o.il ? (ilFromText(o.il) || String(o.il).trim()) : (o.oda ? ilFromOda(o.oda) : null);
       const tur = KR_TURLER.find(t => trl(t).startsWith(trl(String(o.tur || '')).slice(0, 4)) && o.tur) || varsayilanTur;
-      out.push({id: 'K' + keyName(o.ad).slice(0, 40) + '-' + keyName(il || ''), tur, ad: String(o.ad).trim(), il, ilce: o.ilce ? String(o.ilce).trim() : null, oda: o.oda ? String(o.oda).trim() : null,
-        calisan: numv(o.calisan), ciro: numv(o.ciro), ihr: numv(o.ihr), kapasite: numv(o.kapasite), web: o.web ? String(o.web) : null, yil: numv(o.yil),
-        kaynak: o.kaynak ? String(o.kaynak) : file.name, dosya: file.name}); }
+      const yil = numv(o.yil) || (typeof S !== 'undefined' && S.years ? Math.max(...S.years.filter(y => y < 2100)) : null);
+      const rec = {id: 'K' + keyName(o.ad).slice(0, 40) + '-' + keyName(il || ''), tur: o.tur ? tur : (typeof hzTurTahmin === 'function' ? hzTurTahmin(o.ad, o.sektor) || varsayilanTur : varsayilanTur), ad: String(o.ad).trim(), il, ilce: o.ilce ? String(o.ilce).trim() : null, oda: o.oda ? String(o.oda).trim() : null,
+        calisan: numv(o.calisan), ciro: numv(o.ciro), ihr: numv(o.ihr), kapasite: numv(o.kapasite), favok: numv(o.favok), kar: numv(o.kar), aktif: numv(o.aktif), ozkaynak: numv(o.ozkaynak), sira: numv(o.sira),
+        sektor: o.sektor ? String(o.sektor).trim() : null, vkn: o.vkn ? String(o.vkn).trim() : null, kod: o.kod ? String(o.kod).trim() : null, web: o.web ? String(o.web) : null, yil,
+        kaynak: o.kaynak ? String(o.kaynak) : file.name.replace(/\.(xlsx|xls|csv)$/i, ''), dosya: file.name};
+      rec.yillar = {}; if (yil) { rec.yillar[yil] = {kaynak: rec.kaynak}; for (const k of KR_FIN) if (rec[k] != null) rec.yillar[yil][k] = rec[k];
+        const co = numv(o.ciroOnceki); if (co != null) rec.yillar[yil - 1] = {ciro: co, kaynak: rec.kaynak}; }
+      out.push(rec); }
   }
   if (!out.length) throw new Error('Dosyada "Kurum adı" (veya Firma adı / Unvan / Tesis adı) başlıklı bir sütun bulunamadı.');
-  const yeni = new Map(KR.list.map(k => [k.id, k])); for (const k of out) yeni.set(k.id, Object.assign(yeni.get(k.id) || {}, k));
+  const yeni = new Map(KR.list.map(k => [k.id, k]));
+  for (const k of out) { const e = yeni.get(k.id); if (!e) { yeni.set(k.id, k); continue; }
+    const yl = Object.assign({}, e.yillar || {}); for (const [y, v] of Object.entries(k.yillar)) yl[y] = Object.assign(yl[y] || {}, v);
+    const sonY = Math.max(...Object.keys(yl).map(Number)); Object.assign(e, k, {yillar: yl});
+    // üst düzey alanlar en son yılı yansıtsın
+    if (yl[sonY]) for (const f of KR_FIN) e[f] = yl[sonY][f] ?? (k.yil === sonY ? k[f] : e[f]); e.yil = sonY; }
   KR.list = [...yeni.values()]; KR.dosyalar = KR.dosyalar.filter(d => d.ad !== file.name).concat([{ad: file.name, n: out.length, tur: varsayilanTur, at: new Date().toISOString()}]);
   await krKaydet(); return out.length;
 }
@@ -46,9 +62,9 @@ function krSablonIndir() {
 // İl görünümü için tek tip kayıt listesi (İSO + kurumlar)
 function ilKayitlari() {
   const y = S.ui.year, L = [];
-  for (const f of S.firms.values()) { const r = f.by[y]; if (!r || !inList(r) || isHaric(f.id)) continue;
+  for (const f of S.firms.values()) { const r = f.by[y]; if (!r || r.l === 2 || !inList(r) || isHaric(f.id)) continue;
     L.push({fid: f.id, tur: 'Sanayi (İSO ' + (r.l === 0 ? '500' : 'İkinci 500') + ')', ad: f.name, il: f.il, ilce: f.ilce, oda: f.oda, calisan: r.emp, ciro: r.ns, ihr: r.ihr != null ? r.ihr * 1e3 : null, kaynak: 'İSO ' + y}); }
-  for (const k of KR.list) L.push({kid: k.id, tur: k.tur, ad: k.ad, il: k.il, ilce: k.ilce, oda: k.oda, calisan: k.calisan, ciro: k.ciro, ihr: k.ihr, kapasite: k.kapasite, kaynak: k.kaynak});
+  for (const k of KR.list) if (!k._isoFid) L.push({kid: k.id, tur: k.tur, ad: k.ad, il: k.il, ilce: k.ilce, oda: k.oda, calisan: k.calisan, ciro: k.ciro, ihr: k.ihr, kapasite: k.kapasite, kaynak: k.kaynak});
   return L;
 }
 
@@ -102,7 +118,7 @@ function renderIlGorunumu() {
   <input type="file" id="fKurum" accept=".xlsx,.xls,.csv" hidden>`;
 }
 function krYukleModal() {
-  $('#mbody').innerHTML = `<h2>Kurum listesi yükle</h2><p class="sub">Excel veya CSV. "Kurum adı" sütunu zorunlu; İl, İlçe, Bağlı oda, Çalışan, Ciro (TL), Hizmet ihracatı (USD), Kapasite, Web, Kaynak, Yıl varsa okunur. Dosyada "Tür" sütunu yoksa aşağıdaki tür kullanılır.</p>
+  $('#mbody').innerHTML = `<h2>Kurum / firma listesi yükle</h2><p class="sub">Excel veya CSV: otel, hastane, üniversite listeleri ya da Fortune 500 Türkiye, Capital 500, Bilişim 500, HİB, KAP finansalları gibi firma listeleri. "Kurum adı / Firma adı / Unvan" sütunu zorunlu; İl, Sektör, Yıl, Ciro (TL), Önceki yıl ciro, Çalışan, FAVÖK, Net kâr, Aktif, Özkaynak, Hizmet ihracatı (USD), Kapasite, Kaynak varsa okunur. İSO'da zaten olan firmalar otomatik eşleşir ve çift sayılmaz; diğerleri firma listelerine eklenir. "Tür" sütunu yoksa sektörden tahmin edilir, edilemezse aşağıdaki tür kullanılır.</p>
     <div class="toolbar"><label>Varsayılan tür<select id="krTur">${KR_TURLER.map(t => `<option>${esc(t)}</option>`).join('')}</select></label><button class="b pri" data-krsec>Dosya seç</button></div>`;
   $('#modal').style.display = 'flex';
 }
@@ -111,12 +127,12 @@ document.addEventListener('click', async e => {
   const q = s => e.target.closest(s); let el;
   if (q('[data-krsablon]')) { krSablonIndir(); return; }
   if (q('[data-krekle]')) { krYukleModal(); return; }
-  if (q('[data-krsec]')) { const tur = $('#krTur').value, inp = $('#fKurum'); inp.value = ''; inp.onchange = async () => { try { const n = await krDosyaOku(inp.files[0], tur); $('#modal').style.display = 'none'; render(); toast(`${fmtN(n)} kurum yüklendi.`); } catch (err) { toast('Yüklenemedi: ' + err.message, 6000); } }; inp.click(); return; }
+  if (q('[data-krsec]')) { const tur = $('#krTur').value, inp = $('#fKurum'); inp.value = ''; inp.onchange = async () => { try { const n = await krDosyaOku(inp.files[0], tur); $('#modal').style.display = 'none'; modelYenile(); toast(`${fmtN(n)} kayıt yüklendi.`); } catch (err) { toast('Yüklenemedi: ' + err.message, 6000); } }; inp.click(); return; }
   if ((el = q('[data-ilgtur]'))) { const U = S.ui.ilg, t = el.dataset.ilgtur; U.tur = U.tur.includes(t) ? U.tur.filter(x => x !== t) : [...U.tur, t]; render(); return; }
   if ((el = q('[data-ilgoda]'))) { const U = S.ui.ilg; U.oda = U.oda === el.dataset.ilgoda ? '' : el.dataset.ilgoda; render(); return; }
   if ((el = q('[data-ilgodatur]'))) { const U = S.ui.ilg, v = el.dataset.ilgodatur; U.odaTur = !v ? [] : U.odaTur.includes(v) ? U.odaTur.filter(x => x !== v) : [...U.odaTur, v]; render(); return; }
   if (q('[data-ilgtemiz]')) { Object.assign(S.ui.ilg, {tur: [], oda: '', odaTur: [], q: ''}); render(); return; }
-  if ((el = q('[data-krsil]'))) { const ad = el.dataset.krsil; if (!confirm(`"${ad}" dosyasından yüklenen kurumlar silinsin mi?`)) return; KR.list = KR.list.filter(k => k.dosya !== ad); KR.dosyalar = KR.dosyalar.filter(d => d.ad !== ad); await krKaydet(); render(); toast('Silindi.'); return; }
+  if ((el = q('[data-krsil]'))) { const ad = el.dataset.krsil; if (!confirm(`"${ad}" dosyasından yüklenen kurumlar silinsin mi?`)) return; KR.list = KR.list.filter(k => k.dosya !== ad); KR.dosyalar = KR.dosyalar.filter(d => d.ad !== ad); await krKaydet(); modelYenile(); toast('Silindi.'); return; }
 });
 document.addEventListener('change', e => {
   const el = e.target; if (!S.ui.ilg) return;

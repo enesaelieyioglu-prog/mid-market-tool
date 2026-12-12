@@ -154,3 +154,13 @@ Kabarcıklar, pay/çalışan çubukları, ana mesajlardaki sektör adları ve ta
 **EY verisi ▸ Kişiler · eski EY'liler** sayfasından kişi listesi yükleyin (Excel/CSV): EY alumni dizini dışa aktarımı, LinkedIn ▸ Verilerinizin kopyası ▸ Bağlantılar (`Connections.csv`) ya da Sales Navigator'da bulduğunuz kişilerden derlediğiniz liste. Araç "güncel şirket" alanını İSO firmaları ve kurumlarla otomatik eşleştirir; önceki şirketlerinde EY / Ernst & Young / Güney geçenleri **eski EY'li**, unvanında müdür/direktör/manager vb. geçenleri **yönetici** olarak işaretler. Firma kartında eşleşen kişiler ve LinkedIn'de hazır arama bağlantıları (eski EY'liler, yöneticiler, tüm çalışanlar) görünür.
 
 LinkedIn otomatik taranmaz (kullanım koşulları ve KVKK). Kişi verisi yalnızca bu bilgisayarda (tarayıcı belleği ve yedek dosyası) tutulur; depoya ve ortak çalışma dosyasına gitmez.
+
+## Hizmet firmaları ve diğer listeler (Veri katmanları)
+
+**Yönetim ▸ Veri katmanları** sayfası tüm kaynakları katman katman gösterir. **Firma / kurum listesi yükle** ile Fortune 500 Türkiye, Capital 500, Bilişim 500, HİB, KAP finansalları ya da otel/hastane/üniversite listelerini Excel/CSV olarak ekleyin. Okunan sütunlar: Firma adı (zorunlu), İl, Sektör, Yıl, Ciro (TL), Önceki yıl ciro, Çalışan, FAVÖK, Net kâr, Aktif, Özkaynak, Hizmet ihracatı (USD), Kapasite, Kaynak, VKN, Borsa kodu.
+
+- İSO'da zaten olan firma yeni firma olmaz; firma kartına **Diğer kaynaklar** olarak eklenir (çift sayım yok).
+- İSO'da olmayanlar **Diğer listeler** olarak eklenir; Firmalar, Harita, Mid market tanımı, Odak puanı ve diğer sayfalar bunları da kullanır.
+- Tür (otel, sağlık, bilişim, lojistik, perakende, enerji, finans, sanayi…) sektör metninden ya da unvandan tahmin edilir.
+- Üst çubuktaki **Kapsam** seçimi: Tümü / Sanayi (mal) / Hizmet. **Liste** seçimine "Diğer listeler" eklenir.
+- GitHub toplayıcıları `data/katman_firmalar.js` dosyasını (KATMAN_FIRMALAR) doldurduğunda uygulama açılışta okur.

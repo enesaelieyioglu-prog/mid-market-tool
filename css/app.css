@@ -368,3 +368,17 @@ button.chip{font:inherit;font-size:12.5px;gap:6px}
 .pill.dn-g{background:#EDEDF2;color:var(--ink)}
 #dnTablo td:nth-child(2){min-width:200px}#dnTablo td:nth-child(6){min-width:150px}
 .dn-sag{min-width:0}
+/* ---- Diğer listeler / Veri katmanları (12m_hizmet.js) ---- */
+.p-dig{background:#E6EEF9;color:#1D4A8F}
+.kt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;align-items:start}
+.kt-kart{display:flex;flex-direction:column;gap:4px}
+.kt-kart:nth-child(2){grid-column:span 2}
+@media (max-width:1100px){.kt-kart:nth-child(2){grid-column:auto}}
+.kt-ust{display:flex;justify-content:space-between;align-items:center;gap:12px}.kt-ust h3{margin:0}
+.kt-sayi{font-size:30px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:6px}
+.kt-alt{font-size:12.5px;color:var(--mut)}
+.kt-detay{font-size:12.5px;color:var(--ink2);margin-top:10px;line-height:1.5}
+.kt-t{margin-top:2px}
+/* üst çubuk: Kapsam eklenince tek satırda kalsın; durum metni gerekirse kısalır */
+.topbar{gap:12px}.topbar .status{flex:1 1 0;min-width:0;text-align:right}
+.tsec select{max-width:220px}.donem select{padding:5px 3px}.donem label{padding-left:8px}
