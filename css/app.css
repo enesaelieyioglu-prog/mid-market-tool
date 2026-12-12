@@ -302,3 +302,16 @@ details.nasil[open]{background:#fff;border:1px solid var(--line);border-radius:v
 .note{border-radius:var(--r)!important}
 .tabs2 button{border-radius:999px;padding:5px 12px;font-size:12.5px;transition:background .15s}
 .tabs2 button:hover{border-color:#9C9CAA}
+
+/* ---------- Denetçiler (12j_denetim.js) ---------- */
+.dn-dag{display:flex;flex-direction:column;gap:4px}
+.dn-bar{display:grid;grid-template-columns:minmax(90px,1fr) 2fr 36px;align-items:center;gap:8px;background:none;border:0;padding:4px 6px;border-radius:6px;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+.dn-bar:hover{background:#F4F4F7}.dn-bar.on{background:#FFF8C2}
+.dn-bar-ad{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dn-bar-iz{height:8px;background:#EDEDF2;border-radius:4px;overflow:hidden}.dn-bar-iz i{display:block;height:100%;background:var(--ink);border-radius:4px}
+.dn-bar.on .dn-bar-iz i{background:#C9A800}
+.dn-bar-n{font-size:12px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.dn-satir{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.pill.dn-g{background:#EDEDF2;color:var(--ink)}
+#dnTablo td:nth-child(2){min-width:200px}#dnTablo td:nth-child(6){min-width:150px}
+.dn-sag{min-width:0}
