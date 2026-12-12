@@ -1,4 +1,17 @@
-# EY Opportunities (ISO 500 · İkinci 500 × EY Credential) — Benioku
+# Mid Market Tool — Benioku
+
+Mid Market Tool, EY Opportunities uygulamasının üzerine kurulmuş ayrı bir araçtır: eski uygulamanın yaptığı her şeyi yapar, buna ek olarak **mid market tanımını siz kurarsınız**. Kendi verisini ayrı tutar (tarayıcıda `mid-market-tool` veritabanı); eski uygulamanın verisini taşımak için eski uygulamada **Veri Yönetimi ▸ Tam yedek al**, burada aynı yerden yedeği geri yükleyin.
+
+## Mid market tanımı (yeni)
+- Menü ▸ **Keşfet ▸ Mid market tanımı**. Net satış, çalışan sayısı, ihracat ve FAVÖK marjı için alt/üst sınır; sahiplik, halka açıklık, EY sektörü ve bölge grubu seçimi.
+- Net satış **TL (nominal)** veya **USD** (yıllık ortalama kur, `js/buyume_kurallari.js` → `usdTryOrtalama`) olarak girilebilir. Yıllar arası karşılaştırmada USD önerilir.
+- Sonuç anında görünür: tanıma uyan firma sayısı, net satış dağılımı (tanım bandı sarı), yıllara göre sayı ve **segment hareketleri** (tanıma girenler, çıkanlar, üst segmente geçenler).
+- **Kaydet** ile tanım saklanır, **Aktif yap** ile üst çubuktaki "Tanım" seçicisine gelir. Aktif tanım Harita, Firmalar, Fırsatlar, Özet, Sektörler ve diğer analiz sayfalarındaki firma setini daraltır. "Tüm firmalar (filtresiz)" seçilince filtre kalkar.
+- Tanım kuralları `js/app/12h_tanim.js` dosyasındadır (yeni ölçüt eklemek için `TN_SAYISAL`).
+
+---
+
+# EY Opportunities'ten devralınan işlevler
 
 ## Nasıl açılır?
 Klasörü olduğu gibi bilgisayarınıza kopyalayın ve **index.html** dosyasını çift tıklayın (Edge veya Chrome).

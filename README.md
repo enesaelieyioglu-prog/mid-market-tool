@@ -1,6 +1,6 @@
-# EY Opportunities
+# Mid Market Tool
 
-ISO 500 ve İkinci 500 firmalarının il, sektör ve büyüme analizi ile EY credential eşleştirmesi — **tamamen çevrimdışı** HTML uygulaması.
+Kendi mid market tanımınızla ISO 500 ve İkinci 500 firmalarının il, sektör ve büyüme analizi ile EY credential eşleştirmesi (EY Opportunities üzerine kurulu) — **tamamen çevrimdışı** HTML uygulaması.
 
 - **Çalıştırma:** `index.html` dosyasını Edge veya Chrome ile açın (veya `Uygulamayi_Ac.bat`). Kurulum yok.
 - **Kullanım ve özellikler:** [BENIOKU.md](BENIOKU.md)

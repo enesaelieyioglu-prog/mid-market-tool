@@ -3,9 +3,9 @@
    Bu dosya js/app/ altındaki parçalardan biridir; parçalar index.html'deki sırayla yüklenir ve ortak değişkenleri paylaşır. */
 'use strict';
 // ---------- yönlendirme ----------
-const VIEWS = {oneriler: renderOneriler, headroom: renderHeadroom, buyume: renderBuyume, ham: renderHam, giris: renderGiris, sektorler: renderSektorler, ozet: renderOzet, harita: renderHarita, hikaye: renderHikaye, firmalar: renderFirmalar, cred: renderCred, eslestirme: renderEslestirme, firsatlar: renderFirsatlar, partner: renderPartner, ayarlar: renderAyarlar, veri: renderVeri, kilavuz: renderKilavuz};
-const SAYFALAR = [['giris', 'Giriş'], ['ozet', 'Özet'], ['oneriler', 'Firma önerileri'], ['buyume', 'Büyüme Alanları'], ['headroom', 'Growth Headroom'], ['sektorler', 'Sektörler'], ['harita', 'Harita'], ['hikaye', 'Hikaye'], ['firmalar', 'Firmalar'], ['cred', 'EY Credentials'], ['ham', 'Ham Veri Analizi'], ['eslestirme', 'Eşleştirme'], ['firsatlar', 'Fırsatlar'], ['partner', 'Partnerler'], ['ayarlar', 'Ayarlar'], ['veri', 'Veri Yönetimi'], ['kilavuz', 'Kılavuz']];
-const KILITLI = ['ayarlar', 'giris']; // gizlenemez (sayfaları geri açmak için)
+const VIEWS = {tanim: renderTanim, oneriler: renderOneriler, headroom: renderHeadroom, buyume: renderBuyume, ham: renderHam, giris: renderGiris, sektorler: renderSektorler, ozet: renderOzet, harita: renderHarita, hikaye: renderHikaye, firmalar: renderFirmalar, cred: renderCred, eslestirme: renderEslestirme, firsatlar: renderFirsatlar, partner: renderPartner, ayarlar: renderAyarlar, veri: renderVeri, kilavuz: renderKilavuz};
+const SAYFALAR = [['giris', 'Giriş'], ['tanim', 'Mid market tanımı'], ['ozet', 'Özet'], ['oneriler', 'Firma önerileri'], ['buyume', 'Büyüme Alanları'], ['headroom', 'Growth Headroom'], ['sektorler', 'Sektörler'], ['harita', 'Harita'], ['hikaye', 'Hikaye'], ['firmalar', 'Firmalar'], ['cred', 'EY Credentials'], ['ham', 'Ham Veri Analizi'], ['eslestirme', 'Eşleştirme'], ['firsatlar', 'Fırsatlar'], ['partner', 'Partnerler'], ['ayarlar', 'Ayarlar'], ['veri', 'Veri Yönetimi'], ['kilavuz', 'Kılavuz']];
+const KILITLI = ['ayarlar', 'giris', 'tanim']; // gizlenemez (sayfaları geri açmak için)
 const sayfaAcik = k => KILITLI.includes(k) || (!S.gor.gizli.includes(k) && (k !== 'partner' || P()));
 function render() {
   if (!sayfaAcik(S.ui.tab)) S.ui.tab = (SAYFALAR.find(([k]) => sayfaAcik(k)) || ['ayarlar'])[0];
@@ -16,7 +16,7 @@ function render() {
   statusYaz();
   (S.ui.tab === 'partner' && !P() ? VIEWS.ozet : VIEWS[S.ui.tab])();
 }
-function statusYaz() { const el = $('#status'); if (el) el.innerHTML = `İSO <b>${S.years[0]}–${S.years[S.years.length - 1]}</b> · ${fmtN(S.firms.size)} firma · ${S.creds.length ? `<b>${fmtN(S.creds.length)}</b> engagement` : 'credential yok'}${ortakDurumMetni()} · <a href="#" data-go="giris" style="color:#FFE600" title="Service line odağını değiştir">Odak: <b>${esc(odak() === 'Tümü' ? 'Tüm EY' : odak())}</b></a>`; }
+function statusYaz() { const ts = $('#tsec'); if (ts) ts.innerHTML = tanimSecici(); const el = $('#status'); if (el) el.innerHTML = `İSO <b>${S.years[0]}–${S.years[S.years.length - 1]}</b> · ${fmtN(S.firms.size)} firma · ${S.creds.length ? `<b>${fmtN(S.creds.length)}</b> engagement` : 'credential yok'}${ortakDurumMetni()} · <a href="#" data-go="giris" class="odak" title="Service line odağını değiştir">Odak: <b>${esc(odak() === 'Tümü' ? 'Tüm EY' : odak())}</b></a>`; }
 
 document.addEventListener('click', async e => {
   const t = e.target;
@@ -120,7 +120,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#modal').
   S.extra = (await IDB.get('extra')) || {};
   S.ov = (await IDB.get('ov')) || {}; S.ayar = (await IDB.get('ayar')) || {}; applyAyar(); S._ayarPrev = JSON.parse(JSON.stringify(S.ayar));
   S.log = (await IDB.get('log')) || []; S.user = (await IDB.get('kullanici')) || ''; S.gor = Object.assign({gizli: [], ozetGizli: [], partner: false, sl: (typeof HIZMET !== 'undefined' && HIZMET.varsayilanOdak) || 'Tümü'}, (await IDB.get('gorunum')) || {}); await ortakBaslat();
-  S.dict = (await IDB.get('dict')) || {};
+  S.dict = (await IDB.get('dict')) || {}; await tnYukle();
   buildModel(); recomputeMatches(); render();
   credLinkBaslat();
 })();

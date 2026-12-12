@@ -39,7 +39,7 @@ const LISTNAME = ['ISO 500', 'İkinci 500'];
 // ---------- kalıcı depolama (IndexedDB) ----------
 const IDB = {
   db: null,
-  open() { return new Promise((res) => { try { const r = indexedDB.open('ey-iso-analiz', 1);
+  open() { return new Promise((res) => { try { const r = indexedDB.open('mid-market-tool', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('kv');
     r.onsuccess = () => { this.db = r.result; res(true); }; r.onerror = () => res(false); } catch (e) { res(false); } }); },
   get(k) { return new Promise(res => { if (!this.db) return res(undefined); const q = this.db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }); },

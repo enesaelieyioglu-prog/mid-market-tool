@@ -22,7 +22,7 @@ const dimKisa = (k, dim) => dim === 'eyAlt' ? k.split(' › ').pop() : k;
 let ROLC = {key: null};
 function firmaRolleri() {
   const y = S.ui.year, b = S.ui.base, n = y - b, k0 = usdKur(b), k1 = usdKur(y);
-  const key = [y, b, S.ui.list, S.rows.length, S.extraV, Object.keys(S.ov).length].join('|');
+  const key = [y, b, S.ui.list, TN.aktif, TN.v, S.rows.length, S.extraV, Object.keys(S.ov).length].join('|');
   if (ROLC.key === key) return ROLC;
   const m = new Map(), gs = [];
   for (const f of S.firms.values()) {
