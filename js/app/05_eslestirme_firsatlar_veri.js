@@ -4,7 +4,7 @@
 'use strict';
 // ---------- EŞLEŞTİRME sekmesi ----------
 function renderEslestirme() {
-  if (!S.creds.length) { $('#view').innerHTML = `<h2>Eşleştirme</h2><div class="empty">Önce EY Credentials sekmesinden dosya yükleyin.</div>`; return; }
+  if (!S.creds.length) { $('#view').innerHTML = `<h2>Eşleştirme</h2>${bosDurum('Eşleştirilecek credential yok', 'Credential\'daki müşteri adları ISO firmalarıyla otomatik eşleşir; emin olunamayanlar burada onayınıza düşer.', 'cred', 'Credential yükle')}`; return; }
   const flt = S.ui.mfilter;
   const counts = {inceleme: 0, otomatik: 0, onay: 0, yok: 0, isodisi: 0}; for (const r of S.clientRes.values()) counts[r.st]++;
   let list = S.clients.filter(c => S.clientRes.get(c.key).st === flt || flt === 'all');
@@ -118,7 +118,7 @@ function renderFirsatlar() {
     <div class="scroll" style="max-height:620px"><table class="t"><thead><tr><th>Sektör (ISIC)</th><th class="n">Firma</th><th class="n">EY ilişkili</th><th class="n">Erişim</th><th class="n">Toplam net satış</th><th>Erişilmemiş en büyükler</th></tr></thead><tbody>
     ${rows.map(([k, a]) => `<tr><td>${esc(k)}</td><td class="n">${a.n}</td><td class="n">${a.ey}</td><td class="n">${fmtPct(a.ey / a.n)}</td><td class="n">${fmtTL(a.ns)}</td><td class="small">${a.top.sort((p, q) => p.r.cr - q.r.cr).slice(0, 3).map(x => `<a href="#" data-fid="${x.f.id}">${esc(x.f.name)}</a>`).join(' · ')}</td></tr>`).join('')}</tbody></table></div>`;
   }
-  $('#view').innerHTML = `<h2>Fırsatlar</h2>${toolbarYears(false)}${o === 'erisilmemis' || o === 'sektor' || o === 'ihtiyac' || o === 'hizmet' ? filterBar() : ''}<div class="tabs2">${tabs.map(([k, l]) => `<button class="${o === k ? 'on' : ''}" data-opp="${k}">${l}</button>`).join('')}<button class="b sm" data-act="exportOpp" style="margin-left:auto">Bu listeyi Excel'e aktar</button></div>${body}`;
+  $('#view').innerHTML = `<div class="page-head"><div><h2>Fırsatlar</h2><p class="sub">EY'nin henüz çalışmadığı ya da az çalıştığı firmalar; ihtiyaç sinyali, büyüme ve EY ilişkisine göre farklı açılardan.</p></div><button class="b" data-act="exportOpp">Bu listeyi Excel'e aktar</button></div><div class="vtabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${o === k}" class="${o === k ? 'on' : ''}" data-opp="${k}">${l}</button>`).join('')}</div>${toolbarYears(false)}${o === 'erisilmemis' || o === 'sektor' || o === 'ihtiyac' || o === 'hizmet' ? filterBar() : ''}${body}`;
 }
 
 // ---------- VERİ YÖNETİMİ ----------

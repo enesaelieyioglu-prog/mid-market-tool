@@ -16,7 +16,7 @@ function render() {
   statusYaz();
   (S.ui.tab === 'partner' && !P() ? VIEWS.ozet : VIEWS[S.ui.tab])();
 }
-function statusYaz() { const ts = $('#tsec'); if (ts) ts.innerHTML = tanimSecici(); const el = $('#status'); if (el) el.innerHTML = `İSO <b>${S.years[0]}–${S.years[S.years.length - 1]}</b> · ${fmtN(S.firms.size)} firma · ${S.creds.length ? `<b>${fmtN(S.creds.length)}</b> engagement` : 'credential yok'}${ortakDurumMetni()} · <a href="#" data-go="giris" class="odak" title="Service line odağını değiştir">Odak: <b>${esc(odak() === 'Tümü' ? 'Tüm EY' : odak())}</b></a>`; }
+function statusYaz() { const ts = $('#tsec'); if (ts) ts.innerHTML = tanimSecici() + donemSecici(); const el = $('#status'); if (el) el.innerHTML = `${S.creds.length ? `<b>${fmtN(S.creds.length)}</b> engagement` : 'credential yok'}${ortakDurumMetni()} · <a href="#" data-go="giris" class="odak" title="Service line odağını değiştir">Odak: <b>${esc(odak() === 'Tümü' ? 'Tüm EY' : odak())}</b></a>`; }
 
 document.addEventListener('click', async e => {
   const t = e.target;

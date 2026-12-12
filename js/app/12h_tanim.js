@@ -55,6 +55,16 @@ function tanimSecici() {
   </label>${t ? `<span class="tsec-n" title="Seçili yılda tanıma uyan firma">${fmtN(S.rows.filter(r => r.y === S.ui.year && !String(r.id).startsWith('G') && tnUyar(t, r)).length)} firma</span>` : ''}`;
 }
 
+// Üst çubuktaki dönem seçicisi: yıl, karşılaştırma (baz) yılı, liste — tüm sayfalar için ortak
+function donemSecici() {
+  const o = (v, c) => `<option value="${v}" ${c ? 'selected' : ''}>${v}</option>`;
+  return `<div class="donem" role="group" aria-label="Dönem ve liste">
+    <label><span>Yıl</span><select data-ui="year">${S.years.map(v => o(v, v === S.ui.year)).join('')}</select></label>
+    <label><span>Baz</span><select data-ui="base">${S.years.map(v => o(v, v === S.ui.base)).join('')}</select></label>
+    <label><span>Liste</span><select data-ui="list"><option value="all" ${S.ui.list === 'all' ? 'selected' : ''}>ISO 500 + İkinci 500</option><option value="0" ${S.ui.list === '0' ? 'selected' : ''}>ISO 500</option><option value="1" ${S.ui.list === '1' ? 'selected' : ''}>İkinci 500</option></select></label>
+  </div>`;
+}
+
 // ---------- sayfa ----------
 const tnAralikMetni = (t, k) => { const [lo, hi] = t[k] || []; const d = TN_SAYISAL.find(x => x.k === k); const b = d.para ? TN_BIRIM[t.birim] : d.birim;
   if (lo == null && hi == null) return null; if (lo != null && hi != null) return `${fmtN(lo)}–${fmtN(hi)} ${b}`; return lo != null ? `≥ ${fmtN(lo)} ${b}` : `≤ ${fmtN(hi)} ${b}`; };

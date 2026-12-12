@@ -73,13 +73,11 @@ function renderHarita() {
     S.ui.il = S.ui.il === p.dataset.il ? null : p.dataset.il; render(); });
 }
 function toolbarYears(withMetric) {
-  const yo = S.years.map(v => `<option ${v === S.ui.year ? 'selected' : ''}>${v}</option>`).join('');
-  const bo = S.years.map(v => `<option ${v === S.ui.base ? 'selected' : ''}>${v}</option>`).join('');
+  // Yıl, karşılaştırma yılı ve liste seçimi üst çubukta (donemSecici); burada yalnızca sayfaya özel seçimler kalır
+  if (!withMetric) return '';
   return `<div class="toolbar">
-   <label>Yıl<select data-ui="year">${yo}</select></label><label>Karşılaştırma (baz) yılı<select data-ui="base">${bo}</select></label>
-   <label>Liste<select data-ui="list"><option value="all" ${S.ui.list === 'all' ? 'selected' : ''}>ISO 500 + İkinci 500</option><option value="0" ${S.ui.list === '0' ? 'selected' : ''}>Sadece ISO 500</option><option value="1" ${S.ui.list === '1' ? 'selected' : ''}>Sadece İkinci 500</option></select></label>
-   ${withMetric ? `<label>Harita göstergesi<select data-ui="metric">${Object.entries(METRICS).map(([k, m]) => `<option value="${k}" ${k === S.ui.metric ? 'selected' : ''}>${m.l}</option>`).join('')}</select></label>` : ''}
-   ${withMetric && S.ui.il ? `<button class="b sm" data-act="clearil">${IC.x} ${esc(S.ui.il)} seçimini kaldır</button>` : ''}</div>`;
+   <label>Harita göstergesi<select data-ui="metric">${Object.entries(METRICS).map(([k, m]) => `<option value="${k}" ${k === S.ui.metric ? 'selected' : ''}>${m.l}</option>`).join('')}</select></label>
+   ${S.ui.il ? `<button class="b sm" data-act="clearil">${IC.x} ${esc(S.ui.il)} seçimini kaldır</button>` : ''}</div>`;
 }
 function ilTable(GR, sv = 'il') { const lbl = sv === 'il' ? 'İl' : sv === 'bolge' ? 'Coğrafi bölge' : 'Bölge grubu';
   const y = S.ui.year, b = S.ui.base;
@@ -166,7 +164,7 @@ function renderFirmalar() {
   ${filterBar()}
   <p class="muted small">${rows.length} firma</p>
   <div id="bulkwrap">${topluBar()}</div>
-  <div class="scroll" style="max-height:640px"><table class="t"><thead><tr><th style="width:22px"><input type="checkbox" id="selAll" title="Görünen tümünü seç"></th>${th('firm', 'ad', 'Firma')}${th('firm', 'il', 'İl')}<th>Liste</th>${th('firm', 'sira', 'Sıra ' + y, 1)}${th('firm', 'd', 'Δ sıra (' + by + ')', 1)}${th('firm', 'ns', 'Net satış ' + y, 1)}${th('firm', 'g', 'YBBO ' + by + '→' + y, 1)}${th('firm', 'emp', 'Çalışan ' + y, 1)}${th('firm', 'de', 'Δ çalışan', 1)}${th('firm', 'ey', 'EY')}</tr></thead><tbody>
+  <div class="scroll" style="max-height:640px"><table class="t"><thead><tr><th style="width:22px"><input type="checkbox" id="selAll" title="Görünen tümünü seç"></th>${th('firm', 'ad', 'Firma')}${th('firm', 'il', 'İl')}<th style="min-width:200px">Liste · EY sektörü</th>${th('firm', 'sira', 'Sıra ' + y, 1)}${th('firm', 'd', 'Δ sıra (' + by + ')', 1)}${th('firm', 'ns', 'Net satış ' + y, 1)}${th('firm', 'g', 'YBBO ' + by + '→' + y, 1)}${th('firm', 'emp', 'Çalışan ' + y, 1)}${th('firm', 'de', 'Δ çalışan', 1)}${th('firm', 'ey', 'EY')}</tr></thead><tbody>
   ${rows.slice(0, 1200).map(x => `<tr class="click${isHaric(x.f.id) ? ' haric' : ''}" data-fid="${x.f.id}"><td>${selBox(x.f.id)}</td><td>${esc(x.f.name)}${x.f.names.length > 1 ? '<div class="src">eski: ' + esc(x.f.names.slice(0, -1).join(' | ')) + '</div>' : ''}</td><td>${esc(x.f.il || '–')}<div class="src">${esc(x.f.ofis)} ofisi</div></td><td>${listPill(x.r.l)}<div class="src">${esc(x.f.eySek)}</div></td><td class="n">${x.r.cr}</td><td class="n">${x.d == null ? '<span class="muted">yeni</span>' : x.d > 0 ? '▲' + x.d : x.d < 0 ? '▼' + (-x.d) : '–'}</td><td class="n">${fmtTL(x.r.ns)}</td><td class="n">${fmtP(x.g)}</td><td class="n">${fmtN(x.r.emp)}</td><td class="n">${x.de == null ? '–' : (x.de > 0 ? '+' : '') + fmtN(x.de)}</td><td>${eyPill(x.f.id)}</td></tr>`).join('')}
   </tbody></table></div><p class="src">YBBO: yıllık bileşik büyüme (nominal TL). Δ çalışan yalnızca iki yılda da açıklayan firmalar için. Boş (–) = veri açıklanmamış.</p>`;
 }

@@ -130,7 +130,7 @@ function renderAyarlar() {
     <div class="scroll"><table class="t"><thead><tr><th>Firma</th><th>EY sektörü</th><th>Alt sektör</th><th>EY ofisi</th><th>EY erişimi</th>${pc('<th>Partner</th>')}<th>Hedef</th><th>Analiz dışı</th><th>Not</th><th>Tarih</th><th></th></tr></thead><tbody>
     ${rows.map(({f, o}) => `<tr><td class="click" data-fid="${f.id}">${esc(f.name)}</td><td class="small">${esc(o.sek || '')}</td><td class="small">${esc(o.alt || '')}</td><td>${esc(o.ofis || '')}</td><td>${esc({aktif: 'Var – aktif', gecmis: 'Var – geçmiş', yok: 'Yok'}[o.ey] || '')}</td>${pc(`<td>${esc(o.partner || '')}</td>`)}<td>${o.hedef ? '★' : ''}</td><td>${o.haric ? 'Evet' : ''}</td><td class="small">${esc(o.not || '')}</td><td class="src">${esc((o.at || '').slice(0, 10))}</td><td><button class="b sm" data-ovsil="${f.id}">Geri al</button></td></tr>`).join('') || '<tr><td colspan="11" class="muted">Değişiklik yok.</td></tr>'}</tbody></table></div>`; }
   $('#view').innerHTML = `<h2>Ayarlar ve düzenlemeler</h2><p class="sub">Tasnif kuralları, listeler ve elle yapılan değişiklikler. Değişiklikler bu bilgisayarda saklanır ve "Tam yedek"e dahildir; Power BI dışa aktarımına yansır.</p>
-   <div class="tabs2">${tabs.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-atab="${k}">${l}</button>`).join('')}</div><div class="card">${body}</div>`;
+   <div class="vtabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" class="${tab === k ? 'on' : ''}" data-atab="${k}">${l}</button>`).join('')}</div><div class="card">${body}</div>`;
 }
 
 // ---------- firma detayında düzenleme kartı ----------

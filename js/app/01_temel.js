@@ -35,6 +35,8 @@ const cagr = (a, b, n) => (a > 0 && b > 0 && n > 0) ? Math.pow(b / a, 1 / n) - 1
 const sum = arr => arr.reduce((s, x) => s + (x || 0), 0);
 function toast(msg, ms = 3500) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
 const LISTNAME = ['ISO 500', 'İkinci 500'];
+// Boş durum: ne olduğunu ve nasıl doldurulacağını anlatır
+const bosDurum = (baslik, metin, git, dugme) => `<div class="bos"><div class="bos-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/></svg></div><h3>${baslik}</h3><p>${metin}</p>${git ? `<button class="b pri" data-go="${git}">${dugme}</button>` : ''}</div>`;
 
 // ---------- kalıcı depolama (IndexedDB) ----------
 const IDB = {

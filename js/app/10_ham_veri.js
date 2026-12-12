@@ -246,7 +246,7 @@ function hamSayfaGorunumu(H) {
    ${rows.length > 1000 ? `<p class="src">İlk 1.000 satır gösteriliyor; tamamı için Excel'e aktarın.</p>` : ''}${vi >= 0 ? `<p class="src">Bu sayfadaki contracted value toplamı (filtreli): <b>${fmtPara(sum(rows.map(x => parseVal(x.a[vi]) || 0)))}</b> · ${kurNot()}</p>` : ''}${gizli.size ? '<p class="src">Partner/manager sütunları partner bilgisi kapalı olduğu için gösterilmiyor.</p>' : ''}`;
 }
 function renderHam() {
-  if (!S.creds.length) { $('#view').innerHTML = `<h2>Ham Veri Analizi</h2><div class="empty">Önce EY Credentials sekmesinden credential Excel'ini yükleyin.</div>`; return; }
+  if (!S.creds.length) { $('#view').innerHTML = `<h2>Ham veri analizi</h2>${bosDurum('Henüz credential yüklenmedi', 'Ham veri analizi, credential Excel\'inizdeki tüm kayıtları (kazanılan işler ve açık fırsatlar) kategori, yıl, service line ve müşteri bazında çözümler.', 'cred', 'Credential yükle')}`; return; }
   if (!P() && S.ui.ham) { S.ui.ham.p = ''; S.ui.ham.dr = (S.ui.ham.dr || []).filter(([d]) => d !== 'partner' && d !== 'manager'); if (['partner', 'manager'].includes(S.ui.ham.row)) S.ui.ham.row = 'kat'; if (['partner', 'manager'].includes(S.ui.ham.col)) S.ui.ham.col = 'fy'; }
   const H = S.ui.ham = Object.assign({kat: [], fy: '', slg: '', p: '', iso: '', sek: '', q: '', mk: true, row: 'kat', col: 'fy', val: 'n', view: degerVar() ? 'deger' : (S.credHam || []).length ? 'sayfa' : 'dash', dr: [], msort: 'won', sx: 0, sq: '', siso: ''}, S.ui.ham || {});
   const K = hamKayitlar(), L = hamFiltre(K), kats = [...KATLAR().map(c => c.ad), 'Genel'].filter(k => K.some(x => x.d.kat.includes(k)));
