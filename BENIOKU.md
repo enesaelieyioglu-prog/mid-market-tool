@@ -9,6 +9,14 @@ Mid Market Tool, EY Opportunities uygulamasının üzerine kurulmuş ayrı bir a
 - **Kaydet** ile tanım saklanır, **Aktif yap** ile üst çubuktaki "Tanım" seçicisine gelir. Aktif tanım Harita, Firmalar, Fırsatlar, Özet, Sektörler ve diğer analiz sayfalarındaki firma setini daraltır. "Tüm firmalar (filtresiz)" seçilince filtre kalkar.
 - Tanım kuralları `js/app/12h_tanim.js` dosyasındadır (yeni ölçüt eklemek için `TN_SAYISAL`).
 
+- Tanımda **bağlı oda türü** (Sanayi odası, Ticaret ve sanayi odası, Ticaret odası, Kamu) ve **belirli odalar** da seçilebilir.
+
+## İl görünümü ve kurum katmanı (yeni)
+- Menü ▸ **Keşfet ▸ İl görünümü**: seçilen ildeki tüm olasılıklar tek listede — İSO sanayi firmaları ve yüklediğiniz kurumlar (otel, hastane, özel üniversite, hizmet ihracatçısı, ticaret/sanayi odası üyeleri).
+- Tür, bağlı oda ve oda türüne göre süzülür; İSO firmasına tıklayınca firma kartı açılır.
+- **Kurum listesi yükle**: Excel/CSV; "Kurum adı" zorunlu, İl, İlçe, Bağlı oda, Çalışan, Ciro (TL), Hizmet ihracatı (USD), Kapasite, Web, Kaynak, Yıl varsa okunur. **Kurum şablonu indir** boş şablonu verir. Aynı dosya tekrar yüklenirse kayıtlar güncellenir.
+- Kurum listeleri tam yedeğe dahildir. Aşama 2'deki veri toplayıcı bu listeleri aynı biçimde otomatik üretecek.
+
 ---
 
 # EY Opportunities'ten devralınan işlevler

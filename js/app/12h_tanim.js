@@ -14,7 +14,7 @@ const TN_SAYISAL = [
 ];
 const TN_SAHIP = ['Yerli özel', 'Yabancı ortaklı', 'Kamu'];
 const tnBos = () => ({id: 'T' + Date.now().toString(36), ad: 'Yeni tanım', birim: 'TL', ns: [null, null], emp: [null, null], ihr: [null, null], fm: [null, null],
-  sahip: [], halka: '', sek: [], grup: []});
+  sahip: [], halka: '', sek: [], grup: [], odaTur: [], oda: []});
 // Tek bir İSO satırının (o yılın) değeri; para alanları seçili birimde, milyon cinsinden
 function tnDeger(r, k, birim) {
   if (k === 'ns') { if (r.ns == null) return null; const tl = r.ns / 1e6; if (birim === 'USD') { const kur = BUYUME.usdTryOrtalama[r.y]; return kur ? tl / kur : null; } return tl; }
@@ -27,6 +27,9 @@ function tnUyar(t, r) {
   if (!t) return true;
   for (const {k} of TN_SAYISAL) { const [lo, hi] = t[k] || []; if (lo == null && hi == null) continue;
     const v = tnDeger(r, k, t.birim); if (v == null) return false; if (lo != null && v < lo) return false; if (hi != null && v > hi) return false; }
+  const oT = t.odaTur || [], oL = t.oda || [];
+  if (oT.length && !oT.includes(odaTuru(r.oda))) return false;
+  if (oL.length && !oL.includes(r.oda)) return false;
   if (t.sahip.length || t.halka || t.sek.length || t.grup.length) {
     const f = S.firms.get(r.id); if (!f) return false;
     const own = (r.kamu >= 50) ? 'Kamu' : (r.yab > 0 ? 'Yabancı ortaklı' : 'Yerli özel');
@@ -71,6 +74,7 @@ const tnAralikMetni = (t, k) => { const [lo, hi] = t[k] || []; const d = TN_SAYI
 function tnOzet(t) { const p = TN_SAYISAL.map(d => { const m = tnAralikMetni(t, d.k); return m ? `${d.ad} ${m}` : null; }).filter(Boolean);
   if (t.sahip.length) p.push(t.sahip.join(' / ')); if (t.halka) p.push(t.halka === 'evet' ? 'Halka açık' : 'Halka açık değil');
   if (t.sek.length) p.push(t.sek.length === 1 ? t.sek[0] : t.sek.length + ' sektör'); if (t.grup.length) p.push(t.grup.join(' / '));
+  if ((t.odaTur || []).length) p.push(t.odaTur.join(' / ')); if ((t.oda || []).length) p.push(t.oda.length === 1 ? t.oda[0] : t.oda.length + ' oda');
   return p.length ? p.join(' · ') : 'Ölçüt yok (tüm firmalar)'; }
 
 // Bant şeridi: seçili yıldaki tüm firmaların net satış dağılımı (log ölçek), tanım bandı vurgulu
@@ -108,7 +112,8 @@ function tanimHTML() {
     const [, he] = t.emp; if (he != null && r1.emp > he) return 'Üst segmente geçti'; return 'Ölçüt dışında kaldı'; };
   const ustegecen = cikanlar.filter(r => cikisNeden(r) === 'Üst segmente geçti');
   const sekOpts = [...new Set([...S.firms.values()].map(f => f.eySek).filter(Boolean))].sort((a, c) => a.localeCompare(c, 'tr'));
-  const grpOpts = grupListesi();
+  const grpOpts = grupListesi(); t.odaTur = t.odaTur || []; t.oda = t.oda || [];
+  const odaOpts = [...new Set(S.rows.map(r => r.oda).filter(o => o && o !== 'Kamu'))].sort((a, c) => a.localeCompare(c, 'tr'));
   const sayiAlan = d => { const [lo, hi] = t[d.k]; const b2 = d.para ? TN_BIRIM[t.birim] : d.birim;
     return `<div class="tn-alan"><div class="tn-ad">${esc(d.ad)} <span class="muted">${esc(b2)}</span></div>
       <div class="tn-aralik"><input type="number" inputmode="decimal" placeholder="en az" value="${lo ?? ''}" data-tn="${d.k}|0" aria-label="${esc(d.ad)} alt sınır"><span class="muted">–</span><input type="number" inputmode="decimal" placeholder="en çok" value="${hi ?? ''}" data-tn="${d.k}|1" aria-label="${esc(d.ad)} üst sınır"></div>
@@ -128,6 +133,10 @@ function tanimHTML() {
       <div class="tn-alan"><div class="tn-ad">Halka açıklık</div><div class="seg">${[['', 'Fark etmez'], ['evet', 'Halka açık'], ['hayir', 'Halka açık değil']].map(([v, l]) => `<button class="${t.halka === v ? 'on' : ''}" data-tnhalka="${v}">${l}</button>`).join('')}</div></div>
       <div class="tn-alan"><div class="tn-ad">EY sektörü <span class="muted">seçilmezse tümü</span></div>${cokSec('sek', sekOpts)}</div>
       <div class="tn-alan"><div class="tn-ad">Bölge grubu <span class="muted">seçilmezse tümü</span></div>${cokSec('grup', grpOpts)}</div>
+      <div class="tn-alan"><div class="tn-ad">Bağlı oda türü <span class="muted">seçilmezse tümü</span></div>${cokSec('odaTur', ODA_TURLERI)}</div>
+      <div class="tn-alan"><div class="tn-ad">Bağlı oda <span class="muted">belirli odalar</span></div>
+        <select data-tnodaekle><option value="">Oda ekle…</option>${odaOpts.filter(o => !t.oda.includes(o)).map(o => `<option>${esc(o)}</option>`).join('')}</select>
+        ${t.oda.length ? `<div class="tn-chips" style="margin-top:8px">${t.oda.map(o => `<button class="chip on" data-tnodasil="${esc(o)}" title="Kaldır">${esc(o)} ${IC.x}</button>`).join('')}</div>` : ''}</div>
       <div class="tn-eylem">
         <button class="b pri" data-tnkaydet>${kayitli ? (degisti ? 'Değişiklikleri kaydet' : 'Kaydedildi') : 'Tanımı kaydet'}</button>
         ${kayitli && TN.aktif !== t.id ? `<button class="b yel" data-tnaktif="${esc(t.id)}">Aktif yap</button>` : ''}
@@ -158,12 +167,14 @@ document.addEventListener('change', async e => {
   if (!TN.taslak) return; const t = TN.taslak;
   if (el.dataset.tn) { const [k, i] = el.dataset.tn.split('|'); const v = el.value === '' ? null : Number(el.value); t[k][+i] = isNaN(v) ? null : v; render(); return; }
   if (el.dataset.tnc) { const a = el.dataset.tnc; t[a] = el.checked ? [...new Set([...t[a], el.value])] : t[a].filter(x => x !== el.value); render(); return; }
+  if (el.hasAttribute('data-tnodaekle')) { if (el.value) t.oda = [...new Set([...(t.oda || []), el.value])]; render(); return; }
   if (el.hasAttribute('data-tnad')) { t.ad = el.value.trim() || 'Adsız tanım'; render(); return; }
 });
 document.addEventListener('click', async e => {
   const q = s => e.target.closest(s);
   let el;
   if ((el = q('[data-tnbirim]'))) { const t = TN.taslak, yeni = el.dataset.tnbirim; if (t.birim !== yeni) { const kur = BUYUME.usdTryOrtalama[S.ui.year] || 1; t.ns = t.ns.map(v => v == null ? null : Math.round(yeni === 'USD' ? v / kur : v * kur)); t.birim = yeni; } render(); return; }
+  if ((el = q('[data-tnodasil]'))) { TN.taslak.oda = TN.taslak.oda.filter(o => o !== el.dataset.tnodasil); render(); return; }
   if ((el = q('[data-tnhalka]'))) { TN.taslak.halka = el.dataset.tnhalka; render(); return; }
   if ((el = q('[data-tnh]'))) { S.ui.tnh = el.dataset.tnh; render(); return; }
   if ((el = q('[data-tnac]'))) { TN.taslak = JSON.parse(JSON.stringify(TN.liste.find(x => x.id === el.dataset.tnac))); render(); return; }

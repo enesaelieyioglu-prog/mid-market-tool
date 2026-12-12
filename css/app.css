@@ -302,3 +302,6 @@ details.nasil[open]{background:#fff;border:1px solid var(--line);border-radius:v
 .note{border-radius:var(--r)!important}
 .tabs2 button{border-radius:999px;padding:5px 12px;font-size:12.5px;transition:background .15s}
 .tabs2 button:hover{border-color:#9C9CAA}
+.ilg-filtre{display:flex;align-items:center;gap:12px;margin:0 0 10px;flex-wrap:wrap}.ilg-filtre .tn-ad{margin:0;min-width:72px}
+.chip-n{font-size:11px;color:var(--mut);margin-left:4px}.chip.on .chip-n{color:#C9C9D3}
+button.chip{font:inherit;font-size:12.5px;gap:6px}
