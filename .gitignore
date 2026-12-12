@@ -17,6 +17,10 @@ ey-iso-yedek-*
 # boş şablon (kurgusal örnek satır) hariç
 !sablon/
 !sablon/EY_Opportunities_credential_sablonu.xlsx
+# uygulama kodu (adları yukarıdaki kalıplara takılıyor ama gizli veri değil)
+!js/
+!js/app/
+!js/app/*.js
 
 # Üretilen dosyalar (araclar/tek_dosya_uret.py ile yeniden üretilir)
 *_tek_dosya.html
