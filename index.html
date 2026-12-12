@@ -15,7 +15,7 @@
     <nav aria-label="Sayfalar">
       <div class="ngrp"><button data-tab="giris" class="on">Başlangıç</button><button data-tab="ozet">Özet</button></div>
       <div class="ngrp"><div class="nlbl">Keşfet</div><button data-tab="tanim">Mid market tanımı</button><button data-tab="firmalar">Firmalar</button><button data-tab="harita">Harita</button><button data-tab="ilg">İl görünümü</button><button data-tab="sektorler">Sektörler</button><button data-tab="hikaye">Hikaye</button></div>
-      <div class="ngrp"><div class="nlbl">Fırsat</div><button data-tab="firsatlar">Fırsatlar</button><button data-tab="oneriler">Firma önerileri</button><button data-tab="buyume">Büyüme alanları</button><button data-tab="headroom">Growth headroom</button></div>
+      <div class="ngrp"><div class="nlbl">Fırsat</div><button data-tab="odak">Odak puanı</button><button data-tab="firsatlar">Fırsatlar</button><button data-tab="oneriler">Firma önerileri</button><button data-tab="buyume">Büyüme alanları</button><button data-tab="headroom">Growth headroom</button></div>
       <div class="ngrp"><div class="nlbl">EY verisi</div><button data-tab="cred">EY credentials</button><button data-tab="ham">Ham veri analizi</button><button data-tab="eslestirme" id="nav-esl">Eşleştirme</button><button data-tab="partner">Partnerler</button></div>
       <div class="ngrp"><div class="nlbl">Yönetim</div><button data-tab="veri">Veri yönetimi</button><button data-tab="ayarlar">Ayarlar</button><button data-tab="kilavuz">Kılavuz</button></div>
     </nav>
@@ -44,6 +44,7 @@
 <script src="js/yorum_kurallari.js"></script>  <!-- Credential yorum kuralları / anahtar kelimeler (düzenlenebilir) -->
 <script src="js/sektor_tasnifi.js"></script>   <!-- EY sektör tasnifi, çekirdek bölge, il → EY ofisi (düzenlenebilir) -->
 <script src="js/hizmet_katalogu.js"></script>
+<script src="js/turquality_sektorleri.js"></script>  <!-- Turquality / ihracat sektör sınıflandırması (düzenlenebilir) -->
 <script src="js/buyume_kurallari.js"></script>  <!-- Büyüme alanları (growth heads): ağırlıklar, eşikler, yıllık USD/TRY kurları (düzenlenebilir) -->
 <script src="js/sektor_gundem.js"></script>     <!-- Sektör gündemi: güncel rapor / düzenleme notları ve kaynakları (düzenlenebilir) -->
 <!-- Uygulama kodu: js/app/ altındaki parçalar (sıra önemli). Her dosyanın başında içeriği yazar. -->
@@ -67,6 +68,7 @@
 <script src="js/app/12g_cred_baglanti.js"></script>
 <script src="js/app/12h_tanim.js"></script>       <!-- Mid market tanımı: kullanıcı tanımlı filtreler -->
 <script src="js/app/12i_kurumlar.js"></script>     <!-- Kurum katmanı (otel, hastane, üniversite, hizmet ihracatçısı, oda üyeleri) ve il görünümü -->
+<script src="js/app/12k_odak.js"></script>         <!-- Odak puanı: ayarlanabilir ağırlıklarla firma ve sektör sıralaması -->
 <script src="js/app/13_yonlendirme_baslangic.js"></script>
 <script>
   // Dosyalardan biri yüklenemezse boş sayfa yerine açıklama göster

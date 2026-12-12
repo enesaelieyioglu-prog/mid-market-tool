@@ -17,6 +17,17 @@ Mid Market Tool, EY Opportunities uygulamasının üzerine kurulmuş ayrı bir a
 - **Kurum listesi yükle**: Excel/CSV; "Kurum adı" zorunlu, İl, İlçe, Bağlı oda, Çalışan, Ciro (TL), Hizmet ihracatı (USD), Kapasite, Web, Kaynak, Yıl varsa okunur. **Kurum şablonu indir** boş şablonu verir. Aynı dosya tekrar yüklenirse kayıtlar güncellenir.
 - Kurum listeleri tam yedeğe dahildir. Aşama 2'deki veri toplayıcı bu listeleri aynı biçimde otomatik üretecek.
 
+## Sektör sınıflandırması: EY veya Turquality (yeni)
+- Üst çubuk ▸ **Sektör**: "EY" ya da "Turquality". Turquality seçilince tüm sayfalarda (harita, sektörler, fırsatlar, tanım, odak puanı…) sektör olarak ihracat sınıflandırması kullanılır.
+- Mal ihracatı sektörleri TİM ihracatçı birlikleri ayrımına dayanır; İSO firmaları ISIC sektör adı, NACE kodu ve firma adı kurallarıyla eşlenir. Hizmet ihracatı sektörleri (turizm, sağlık turizmi, eğitim, bilişim, lojistik…) kurum katmanındaki türlere bağlanır.
+- Eşleme kuralları `js/turquality_sektorleri.js` dosyasında; değiştirip F5 yapmanız yeterli. Elle yapılan EY sektörü düzeltmeleri yalnızca EY görünümünde geçerlidir.
+
+## Odak puanı (yeni)
+- Menü ▸ **Fırsat ▸ Odak puanı**: odaklanılacak firma ve sektörleri formülle sıralar.
+- Ölçütler: büyüklük (USD net satış), büyüme (USD yıllık bileşik), istihdam artışı, ihracat yoğunluğu, kârlılık (FAVÖK marjı), ihtiyaç sinyali, EY boşluğu. Her biri set içindeki yüzdelik sıraya (0–100) çevrilir.
+- **Odak puanı = Σ (ağırlık × ölçüt puanı) ÷ Σ ağırlık.** Ağırlıkları kaydırıcılarla değiştirin; sıralama anında güncellenir. Eksik veri 50 sayılır ve satırda yazılır.
+- Sektör puanı = sektördeki firmaların ortalama odak puanı; ayrıca en iyi %25'e giren firma sayısı. Excel'e aktarımda ölçüt puanları ve ağırlıklar da yer alır.
+
 ---
 
 # EY Opportunities'ten devralınan işlevler

@@ -103,11 +103,22 @@ function buildModel() {
     const es = eySektor(f.name, f.isic, f.nace, f.own); f.eySek = es.sek; f.eyAlt = es.alt; f.eyLider = es.lider; f.eyKay = es.kay; f.kamuK = es.kamu;
     f.bolge = MAPREG[f.il] || ''; f.bolgeG = bolgeGrubu(f.il, f.ilce); f.ofis = eyOfis(f.il);
     applyOv(f);
+    f.tqSek = tqSektor(f.name, f.isic, f.nace); f.ihrTuru = 'Mal ihracatı';
+    if (S.gor && S.gor.sekSis === 'tq') { f.eySekEY = f.eySek; f.eyAltEY = f.eyAlt; f.eySek = f.tqSek; f.eyAlt = f.isic; f.eyLider = ''; }
     f.lastNs = last.ns;
   }
   buildMatcher();
 }
 
+
+// ---------- Turquality / ihracat sektörü (kurallar js/turquality_sektorleri.js) ----------
+function tqSektor(name, isic, nace) {
+  if (typeof TQ_SEKTOR === 'undefined') return 'Sınıflandırılmamış';
+  const n = trl(name); for (const [ifade, sek] of TQ_SEKTOR.mal.isim) if (n.includes(trl(ifade))) return sek;
+  if (isic && TQ_SEKTOR.mal.isic[isic]) return TQ_SEKTOR.mal.isic[isic];
+  const m = String(nace ?? '').match(/(\d+)/), k = m ? m[1].padStart(2, '0') : null; return (k && TQ_SEKTOR.mal.nace[k]) || 'Sınıflandırılmamış';
+}
+const sekSisAd = () => S.gor && S.gor.sekSis === 'tq' ? 'Turquality sektörü' : 'EY sektörü';
 
 // ---------- EY sektör tasnifi ve bölge (kurallar js/sektor_tasnifi.js) ----------
 function eySektor(name, isic, nace, own) {

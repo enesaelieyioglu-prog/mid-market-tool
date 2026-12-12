@@ -52,33 +52,53 @@ function ilKayitlari() {
   return L;
 }
 
+const KR_RENK = {'Sanayi (İSO 500)': '#23232C', 'Sanayi (İSO İkinci 500)': '#6B6B78', 'Otel / konaklama': '#2457A6', 'Hastane / sağlık': '#147A4A', 'Özel üniversite / eğitim': '#7A4FB5',
+  'Hizmet ihracatçısı': '#C27C0E', 'Ticaret odası üyesi': '#0F6E8C', 'Sanayi odası üyesi': '#8C5A3C', 'Diğer': '#A3A3B0'};
+const krRenk = t => KR_RENK[t] || '#A3A3B0';
+const odaKisa = o => String(o || '').replace(' Ticaret ve Sanayi Odası', ' TSO').replace(' Sanayi Odası', ' SO').replace(' Ticaret Odası', ' TO');
 function renderIlGorunumu() {
   const U = S.ui.ilg || (S.ui.ilg = {il: '', tur: [], oda: '', odaTur: [], q: ''});
   const tum = ilKayitlari(), iller = [...new Set(tum.map(x => x.il).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
   const ilde = tum.filter(x => !U.il || x.il === U.il);
-  const turler = [...new Set(ilde.map(x => x.tur))].sort((a, b) => a.localeCompare(b, 'tr'));
-  const odalar = [...new Set(ilde.map(x => x.oda).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
   const q = trl(U.q || '');
   const L = ilde.filter(x => (!U.tur.length || U.tur.includes(x.tur)) && (!U.oda || x.oda === U.oda) && (!U.odaTur.length || U.odaTur.includes(odaTuru(x.oda))) && (!q || trl(x.ad).includes(q)))
     .sort((a, b) => (b.ciro || 0) - (a.ciro || 0) || (b.calisan || 0) - (a.calisan || 0) || a.ad.localeCompare(b.ad, 'tr'));
-  const sayTur = t => ilde.filter(x => x.tur === t).length;
-  const chip = (alan, v, n) => `<label class="chip ${U[alan].includes(v) ? 'on' : ''}"><input type="checkbox" data-ilgc="${alan}" value="${esc(v)}" ${U[alan].includes(v) ? 'checked' : ''}>${esc(v)}${n != null ? ` <span class="chip-n">${fmtN(n)}</span>` : ''}</label>`;
-  const turYok = KR.list.length === 0;
-  $('#view').innerHTML = `<div class="page-head"><div><h2>İl görünümü</h2><p class="sub">Bir ildeki tüm olasılıklar tek listede: İSO sanayi firmaları ile yüklediğiniz oteller, hastaneler, üniversiteler, hizmet ihracatçıları ve oda üyeleri. Tür, bağlı oda ve oda türüne göre süzün.</p></div>
-    <div class="row"><button class="b" data-krsablon>Kurum şablonu indir</button><button class="b pri" data-krekle>Kurum listesi yükle</button></div></div>
-  <div class="toolbar">
-    <label>İl<select data-ilg="il"><option value="">Tüm Türkiye</option>${iller.map(i => `<option ${i === U.il ? 'selected' : ''}>${esc(i)}</option>`).join('')}</select></label>
-    <label>Bağlı oda<select data-ilg="oda"><option value="">Tümü</option>${odalar.map(o => `<option ${o === U.oda ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
-    <label>Ara<input type="search" data-ilg="q" value="${esc(U.q || '')}" placeholder="kurum adı…"></label>
+  // tür dağılımı (seçili ildeki tümü; tıklayınca süzer)
+  const turSay = {}; for (const x of ilde) turSay[x.tur] = (turSay[x.tur] || 0) + 1;
+  const turler = Object.entries(turSay).sort((a, b) => b[1] - a[1]), top = ilde.length || 1;
+  const odaSay = {}; for (const x of ilde.filter(x => (!U.tur.length || U.tur.includes(x.tur)))) if (x.oda) odaSay[x.oda] = (odaSay[x.oda] || 0) + 1;
+  const odalar = Object.entries(odaSay).sort((a, b) => b[1] - a[1]), omx = Math.max(1, ...odalar.map(o => o[1]));
+  const sanayi = ilde.filter(x => x.fid), kurum = ilde.filter(x => x.kid);
+  const sekOf = x => x.fid ? (S.firms.get(x.fid) || {}).eySek : (S.gor.sekSis === 'tq' ? (TQ_SEKTOR.kurumTur[x.tur] || '') : '');
+  const filtreVar = U.tur.length || U.oda || U.odaTur.length || U.q;
+  $('#view').innerHTML = `<div class="page-head"><div><h2>İl görünümü</h2><p class="sub">Bir ildeki tüm olasılıklar: İSO sanayi firmaları ve yüklediğiniz oteller, hastaneler, üniversiteler, hizmet ihracatçıları, oda üyeleri.</p></div>
+    <div class="row"><button class="b" data-krsablon>Şablon indir</button><button class="b pri" data-krekle>Kurum listesi yükle</button></div></div>
+  <div class="ilg-ust">
+    <label class="ilg-il"><span>İl</span><select data-ilg="il"><option value="">Tüm Türkiye</option>${iller.map(i => `<option ${i === U.il ? 'selected' : ''}>${esc(i)}</option>`).join('')}</select></label>
+    <div class="ilg-kpi"><b>${fmtN(ilde.length)}</b><span>kayıt</span></div>
+    <div class="ilg-kpi"><b>${fmtN(sanayi.length)}</b><span>İSO sanayi firması</span></div>
+    <div class="ilg-kpi"><b>${fmtN(kurum.length)}</b><span>diğer kurum</span></div>
+    <div class="ilg-kpi"><b>${fmtN(sum(ilde.map(x => x.calisan)))}</b><span>çalışan (açıklayanlar)</span></div>
   </div>
-  <div class="ilg-filtre"><div class="tn-ad">Tür</div><div class="tn-chips">${turler.map(t => chip('tur', t, sayTur(t))).join('')}</div></div>
-  <div class="ilg-filtre"><div class="tn-ad">Oda türü</div><div class="tn-chips">${ODA_TURLERI.map(t => chip('odaTur', t, ilde.filter(x => odaTuru(x.oda) === t).length)).join('')}</div></div>
-  ${turYok ? `<div class="note">Şu an yalnızca İSO sanayi firmaları görünüyor. Otel, hastane, özel üniversite, hizmet ihracatçısı ya da oda üyesi listelerini <b>Kurum listesi yükle</b> ile ekleyin; şablondaki sütunlar yeterli, fazlası gerekmez.</div>` : ''}
-  <p class="muted small">${fmtN(L.length)} kayıt${U.il ? ' · ' + esc(U.il) : ''}</p>
-  <div class="scroll" style="max-height:640px"><table class="t"><thead><tr><th>Kurum</th><th>Tür</th><th>İl / ilçe</th><th>Bağlı oda</th><th class="n">Çalışan</th><th class="n">Ciro</th><th class="n">İhracat</th><th>Kaynak</th></tr></thead><tbody>
-  ${L.slice(0, 1500).map(x => `<tr class="${x.fid ? 'click' : ''}" ${x.fid ? `data-fid="${esc(x.fid)}"` : ''}><td>${esc(x.ad)}</td><td><span class="pill ${x.fid ? 'p-500' : 'p-gec'}">${esc(x.tur)}</span></td><td>${esc(x.il || '–')}${x.ilce ? `<div class="src">${esc(x.ilce)}</div>` : ''}</td><td>${esc(x.oda || '–')}<div class="src">${esc(odaTuru(x.oda))}</div></td><td class="n">${fmtN(x.calisan)}</td><td class="n">${fmtTL(x.ciro)}</td><td class="n">${x.ihr == null ? '–' : fmtUSD(x.ihr / 1e3)}</td><td class="src">${esc(x.kaynak || '')}</td></tr>`).join('')}
+  <div class="ilg-grid">
+    <section class="card">
+      <h3>Türlere göre <small>tıklayınca süzer</small></h3>
+      <div class="ilg-bar" role="list">${turler.map(([t, n]) => `<button role="listitem" class="ilg-seg ${U.tur.length && !U.tur.includes(t) ? 'soluk' : ''}" style="flex:${n};background:${krRenk(t)}" data-ilgtur="${esc(t)}" title="${esc(t)}: ${fmtN(n)}"></button>`).join('')}</div>
+      <div class="ilg-lej">${turler.map(([t, n]) => `<button class="ilg-lj ${U.tur.includes(t) ? 'on' : ''}" data-ilgtur="${esc(t)}"><i style="background:${krRenk(t)}"></i>${esc(t)} <b>${fmtN(n)}</b> <span>${fmtPct(n / top)}</span></button>`).join('')}</div>
+      ${kurum.length ? '' : `<p class="ilg-ipucu">Yalnızca İSO sanayi firmaları var. Otel, hastane, üniversite, hizmet ihracatçısı veya oda üyesi listelerini <b>Kurum listesi yükle</b> ile ekleyin.</p>`}
+      <div class="ilg-odatur"><span class="tn-ad">Oda türü</span><div class="seg">${[['', 'Tümü'], ...ODA_TURLERI.map(t => [t, t])].map(([v, l]) => `<button class="${(v === '' ? !U.odaTur.length : U.odaTur.includes(v)) ? 'on' : ''}" data-ilgodatur="${esc(v)}">${esc(l)}</button>`).join('')}</div></div>
+    </section>
+    <section class="card">
+      <h3>Bağlı odalar <small>${U.il ? esc(U.il) : 'Türkiye'} · tıklayınca süzer</small></h3>
+      <div class="ilg-odalar">${odalar.slice(0, 10).map(([o, n]) => `<button class="ilg-oda ${U.oda === o ? 'on' : ''}" data-ilgoda="${esc(o)}"><span class="ilg-oda-ad">${esc(odaKisa(o))}</span><span class="ilg-oda-b"><i style="width:${(n / omx * 100).toFixed(1)}%"></i></span><b>${fmtN(n)}</b></button>`).join('') || '<p class="muted">Oda bilgisi yok.</p>'}</div>
+      ${odalar.length > 10 ? `<label class="ilg-tumoda">Diğer odalar<select data-ilg="oda"><option value="">Tümü</option>${odalar.map(([o]) => `<option ${o === U.oda ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>` : ''}
+    </section>
+  </div>
+  <div class="ilg-liste-ust"><div><b>${fmtN(L.length)}</b> kayıt${filtreVar ? ` <button class="b sm" data-ilgtemiz>Filtreleri temizle</button>` : ''}</div><input type="search" data-ilg="q" value="${esc(U.q || '')}" placeholder="Kurum ara…" aria-label="Kurum ara"></div>
+  <div class="scroll" style="max-height:680px"><table class="t ilg-t"><thead><tr><th>Kurum</th><th>İlçe</th><th>Bağlı oda</th><th>${sekSisAd()}</th><th class="n">Çalışan</th><th class="n">Ciro</th><th class="n">İhracat</th></tr></thead><tbody>
+  ${L.slice(0, 1500).map(x => `<tr class="${x.fid ? 'click' : ''}" ${x.fid ? `data-fid="${esc(x.fid)}"` : ''}><td><div class="ilg-ad">${esc(x.ad)}</div><div class="ilg-tur"><i style="background:${krRenk(x.tur)}"></i>${esc(x.tur)} · <span>${esc(x.kaynak || '')}</span></div></td><td>${esc(x.ilce || (U.il ? '–' : x.il || '–'))}${!U.il && x.ilce ? `<div class="src">${esc(x.il || '')}</div>` : ''}</td><td>${x.oda ? esc(odaKisa(x.oda)) : '<span class="muted">–</span>'}</td><td class="small">${esc(sekOf(x) || '–')}</td><td class="n">${fmtN(x.calisan)}</td><td class="n">${fmtTL(x.ciro)}</td><td class="n">${x.ihr == null ? '–' : fmtUSD(x.ihr / 1e3)}</td></tr>`).join('')}
   </tbody></table></div>
-  ${KR.dosyalar.length ? `<div class="card" style="margin-top:16px"><h3>Yüklenen kurum listeleri</h3><table class="t"><thead><tr><th>Dosya</th><th>Varsayılan tür</th><th class="n">Kayıt</th><th>Yüklenme</th><th></th></tr></thead><tbody>${KR.dosyalar.map(d => `<tr><td>${esc(d.ad)}</td><td>${esc(d.tur)}</td><td class="n">${fmtN(d.n)}</td><td>${esc(d.at.slice(0, 10))}</td><td><button class="b sm no" data-krsil="${esc(d.ad)}">Sil</button></td></tr>`).join('')}</tbody></table></div>` : ''}
+  ${KR.dosyalar.length ? `<details class="card ilg-dosyalar"><summary><b>Yüklenen kurum listeleri</b> <span class="muted">${KR.dosyalar.length} dosya</span></summary><table class="t"><thead><tr><th>Dosya</th><th>Varsayılan tür</th><th class="n">Kayıt</th><th>Yüklenme</th><th></th></tr></thead><tbody>${KR.dosyalar.map(d => `<tr><td>${esc(d.ad)}</td><td>${esc(d.tur)}</td><td class="n">${fmtN(d.n)}</td><td>${esc(d.at.slice(0, 10))}</td><td><button class="b sm no" data-krsil="${esc(d.ad)}">Sil</button></td></tr>`).join('')}</tbody></table></details>` : ''}
   <input type="file" id="fKurum" accept=".xlsx,.xls,.csv" hidden>`;
 }
 function krYukleModal() {
@@ -92,6 +112,10 @@ document.addEventListener('click', async e => {
   if (q('[data-krsablon]')) { krSablonIndir(); return; }
   if (q('[data-krekle]')) { krYukleModal(); return; }
   if (q('[data-krsec]')) { const tur = $('#krTur').value, inp = $('#fKurum'); inp.value = ''; inp.onchange = async () => { try { const n = await krDosyaOku(inp.files[0], tur); $('#modal').style.display = 'none'; render(); toast(`${fmtN(n)} kurum yüklendi.`); } catch (err) { toast('Yüklenemedi: ' + err.message, 6000); } }; inp.click(); return; }
+  if ((el = q('[data-ilgtur]'))) { const U = S.ui.ilg, t = el.dataset.ilgtur; U.tur = U.tur.includes(t) ? U.tur.filter(x => x !== t) : [...U.tur, t]; render(); return; }
+  if ((el = q('[data-ilgoda]'))) { const U = S.ui.ilg; U.oda = U.oda === el.dataset.ilgoda ? '' : el.dataset.ilgoda; render(); return; }
+  if ((el = q('[data-ilgodatur]'))) { const U = S.ui.ilg, v = el.dataset.ilgodatur; U.odaTur = !v ? [] : U.odaTur.includes(v) ? U.odaTur.filter(x => x !== v) : [...U.odaTur, v]; render(); return; }
+  if (q('[data-ilgtemiz]')) { Object.assign(S.ui.ilg, {tur: [], oda: '', odaTur: [], q: ''}); render(); return; }
   if ((el = q('[data-krsil]'))) { const ad = el.dataset.krsil; if (!confirm(`"${ad}" dosyasından yüklenen kurumlar silinsin mi?`)) return; KR.list = KR.list.filter(k => k.dosya !== ad); KR.dosyalar = KR.dosyalar.filter(d => d.ad !== ad); await krKaydet(); render(); toast('Silindi.'); return; }
 });
 document.addEventListener('change', e => {

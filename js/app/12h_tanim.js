@@ -64,6 +64,7 @@ function donemSecici() {
   return `<div class="donem" role="group" aria-label="Dönem ve liste">
     <label><span>Yıl</span><select data-ui="year">${S.years.map(v => o(v, v === S.ui.year)).join('')}</select></label>
     <label><span>Baz</span><select data-ui="base">${S.years.map(v => o(v, v === S.ui.base)).join('')}</select></label>
+    <label><span>Sektör</span><select data-seksis><option value="ey" ${S.gor.sekSis !== 'tq' ? 'selected' : ''}>EY</option><option value="tq" ${S.gor.sekSis === 'tq' ? 'selected' : ''}>Turquality</option></select></label>
     <label><span>Liste</span><select data-ui="list"><option value="all" ${S.ui.list === 'all' ? 'selected' : ''}>ISO 500 + İkinci 500</option><option value="0" ${S.ui.list === '0' ? 'selected' : ''}>ISO 500</option><option value="1" ${S.ui.list === '1' ? 'selected' : ''}>İkinci 500</option></select></label>
   </div>`;
 }
@@ -131,7 +132,7 @@ function tanimHTML() {
       ${TN_SAYISAL.map(sayiAlan).join('')}
       <div class="tn-alan"><div class="tn-ad">Sahiplik</div>${cokSec('sahip', TN_SAHIP)}</div>
       <div class="tn-alan"><div class="tn-ad">Halka açıklık</div><div class="seg">${[['', 'Fark etmez'], ['evet', 'Halka açık'], ['hayir', 'Halka açık değil']].map(([v, l]) => `<button class="${t.halka === v ? 'on' : ''}" data-tnhalka="${v}">${l}</button>`).join('')}</div></div>
-      <div class="tn-alan"><div class="tn-ad">EY sektörü <span class="muted">seçilmezse tümü</span></div>${cokSec('sek', sekOpts)}</div>
+      <div class="tn-alan"><div class="tn-ad">${sekSisAd()} <span class="muted">seçilmezse tümü</span></div>${cokSec('sek', sekOpts)}</div>
       <div class="tn-alan"><div class="tn-ad">Bölge grubu <span class="muted">seçilmezse tümü</span></div>${cokSec('grup', grpOpts)}</div>
       <div class="tn-alan"><div class="tn-ad">Bağlı oda türü <span class="muted">seçilmezse tümü</span></div>${cokSec('odaTur', ODA_TURLERI)}</div>
       <div class="tn-alan"><div class="tn-ad">Bağlı oda <span class="muted">belirli odalar</span></div>
@@ -164,6 +165,7 @@ function tanimHTML() {
 document.addEventListener('change', async e => {
   const el = e.target;
   if (el.hasAttribute('data-tanimsec')) { await tnAktifEt(el.value); return; }
+  if (el.hasAttribute('data-seksis')) { S.gor.sekSis = el.value; await IDB.set('gorunum', S.gor); buildModel(); recomputeMatches(); SEG.key = null; TN.v++; render(); toast(el.value === 'tq' ? 'Sektörler Turquality (ihracat) sınıflandırmasına göre gösteriliyor.' : 'Sektörler EY sınıflandırmasına göre gösteriliyor.'); return; }
   if (!TN.taslak) return; const t = TN.taslak;
   if (el.dataset.tn) { const [k, i] = el.dataset.tn.split('|'); const v = el.value === '' ? null : Number(el.value); t[k][+i] = isNaN(v) ? null : v; render(); return; }
   if (el.dataset.tnc) { const a = el.dataset.tnc; t[a] = el.checked ? [...new Set([...t[a], el.value])] : t[a].filter(x => x !== el.value); render(); return; }
