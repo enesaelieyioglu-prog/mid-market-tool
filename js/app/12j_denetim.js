@@ -47,6 +47,9 @@ function dnHazirla() {
   DN.hazir = true;
 }
 function dnFirma(fid) { dnHazirla(); const m = DN.fid.get(fid); return m ? {...m, r: DN.son.get(m.kod), gecmis: DN.gecmis.get(m.kod) || []} : null; }
+// Ada göre arama (kurum katmanı vb. İSO dışı kayıtlar için): tam unvan ya da unvan kökü tutarsa son KAP kaydı
+function dnAdla(ad) { dnHazirla(); if (!DN.adIdx) { DN.adIdx = new Map(); for (const [k, r] of DN.son) { DN.adIdx.set(keyName(r.ad), k); DN.adIdx.set('k:' + dnKok(r.ad).join(' '), k); } }
+  const k = DN.adIdx.get(keyName(ad)) || DN.adIdx.get('k:' + dnKok(ad).join(' ')); return k ? DN.son.get(k) : null; }
 function dnDegisti(L) { const ds = [...new Set(L.map(x => x.denetci).filter(Boolean))]; return ds.length > 1; }
 
 // Firma kartı bölümü (04_harita_firmalar_cred.js → firmModal)
