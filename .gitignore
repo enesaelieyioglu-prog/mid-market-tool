@@ -1,0 +1,29 @@
+# =====================================================================
+# GİZLİ VERİ — bu dosyalar ASLA depoya eklenmez
+# Credential Excel'leri, yedekler, ortak çalışma dosyası, Power BI verisi
+# =====================================================================
+*.xlsx
+*.xls
+*.xlsm
+*.xlsb
+*.csv
+*.json
+*.zip
+ISO_PowerBI_Veri*
+ey-iso-yedek-*
+*ortak_calisma*
+*credential*
+*Credential*
+# boş şablon (kurgusal örnek satır) hariç
+!sablon/
+!sablon/EY_Opportunities_credential_sablonu.xlsx
+
+# Üretilen dosyalar (araclar/tek_dosya_uret.py ile yeniden üretilir)
+*_tek_dosya.html
+cikti/
+
+# Sistem
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

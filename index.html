@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<!-- Güvenlik: sayfa internete hiçbir bağlantı kuramaz (connect-src 'none'); yalnızca kendi klasöründeki dosyaları kullanır. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EY Opportunities — ISO 500 · İkinci 500 × EY Credential</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header>
+  <div class="logo"><img src="img/ey-logo-beyaz.png" alt="EY"><span>EY Opportunities</span></div>
+  <div class="status" id="status"></div>
+</header>
+<div class="shell">
+  <nav aria-label="Sayfalar">
+    <div class="ngrp"><div class="nlbl">Başlangıç</div><button data-tab="giris" class="on">Giriş</button><button data-tab="ozet">Özet</button></div>
+    <div class="ngrp"><div class="nlbl">Pazar ve sektörler</div><button data-tab="sektorler">Sektörler</button><button data-tab="harita">Harita</button><button data-tab="hikaye">Hikaye</button></div>
+    <div class="ngrp"><div class="nlbl">Büyüme ve fırsat</div><button data-tab="oneriler">Firma önerileri</button><button data-tab="buyume">Büyüme alanları</button><button data-tab="headroom">Growth headroom</button><button data-tab="firsatlar">Fırsatlar</button><button data-tab="firmalar">Firmalar</button></div>
+    <div class="ngrp"><div class="nlbl">EY verisi</div><button data-tab="cred">EY credentials</button><button data-tab="ham">Ham veri analizi</button><button data-tab="eslestirme" id="nav-esl">Eşleştirme</button><button data-tab="partner">Partnerler</button></div>
+    <div class="ngrp"><div class="nlbl">Yönetim</div><button data-tab="veri">Veri yönetimi</button><button data-tab="ayarlar">Ayarlar</button><button data-tab="kilavuz">Kılavuz</button></div>
+  </nav>
+<main id="view">
+  <div class="empty" id="loading">Yükleniyor…
+    <noscript><br><b>Bu sayfa JavaScript gerektirir.</b></noscript>
+  </div>
+</main>
+</div>
+<div class="modal" id="modal"><div class="box"><button class="x" title="Kapat">×</button><div id="mbody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<!-- Kütüphaneler ve veriler (sıra önemli) -->
+<script src="lib/xlsx.full.min.js"></script>   <!-- SheetJS: Excel okuma/yazma -->
+<script src="data/iso_veri.js"></script>       <!-- ISO_BASE: 2021–2025 İSO verisi -->
+<script src="data/harita.js"></script>         <!-- MAP: 81 il sınırları -->
+<script src="js/surum.js"></script>            <!-- Sürüm: partner seçenekli / partnersiz -->
+<script src="js/kurallar.js"></script>         <!-- İhtiyaç segmenti kuralları (düzenlenebilir) -->
+<script src="js/yorum_kurallari.js"></script>  <!-- Credential yorum kuralları / anahtar kelimeler (düzenlenebilir) -->
+<script src="js/sektor_tasnifi.js"></script>   <!-- EY sektör tasnifi, çekirdek bölge, il → EY ofisi (düzenlenebilir) -->
+<script src="js/hizmet_katalogu.js"></script>
+<script src="js/buyume_kurallari.js"></script>  <!-- Büyüme alanları (growth heads): ağırlıklar, eşikler, yıllık USD/TRY kurları (düzenlenebilir) -->
+<script src="js/sektor_gundem.js"></script>     <!-- Sektör gündemi: güncel rapor / düzenleme notları ve kaynakları (düzenlenebilir) -->
+<!-- Uygulama kodu: js/app/ altındaki parçalar (sıra önemli). Her dosyanın başında içeriği yazar. -->
+<script src="js/app/01_temel.js"></script>
+<script src="js/app/02_eslestirme_credential.js"></script>
+<script src="js/app/03_ihtiyac_yorum.js"></script>
+<script src="js/app/04_harita_firmalar_cred.js"></script>
+<script src="js/app/05_eslestirme_firsatlar_veri.js"></script>
+<script src="js/app/06_ortak_calisma.js"></script>
+<script src="js/app/07_kilavuz_disa_aktarma.js"></script>
+<script src="js/app/08_duzenleme_grafikler.js"></script>
+<script src="js/app/09_hikaye.js"></script>
+<script src="js/app/10_ham_veri.js"></script>
+<script src="js/app/11_giris_sektorler_ozet.js"></script>
+<script src="js/app/12_partner_ayarlar.js"></script>
+<script src="js/app/12b_buyume_alanlari.js"></script>
+<script src="js/app/12c_bolge_ey_harita.js"></script>
+<script src="js/app/12d_sektor_odak.js"></script>
+<script src="js/app/12e_growth_headroom.js"></script>
+<script src="js/app/12f_roller_oneriler.js"></script>
+<script src="js/app/12g_cred_baglanti.js"></script>
+<script src="js/app/13_yonlendirme_baslangic.js"></script>
+<script>
+  // Dosyalardan biri yüklenemezse boş sayfa yerine açıklama göster
+  setTimeout(function () {
+    var l = document.getElementById('loading');
+    if (l && document.getElementById('view').contains(l)) {
+      var eksik = [];
+      if (typeof XLSX === 'undefined') eksik.push('lib/xlsx.full.min.js');
+      if (typeof ISO_BASE === 'undefined') eksik.push('data/iso_veri.js');
+      if (typeof MAP === 'undefined') eksik.push('data/harita.js');
+      if (typeof IHTIYAC === 'undefined') eksik.push('js/kurallar.js');
+      if (typeof YORUM === 'undefined') eksik.push('js/yorum_kurallari.js');
+      if (typeof SEKTOR === 'undefined') eksik.push('js/sektor_tasnifi.js');
+      if (typeof HIZMET === 'undefined') eksik.push('js/hizmet_katalogu.js');
+      if (typeof BUYUME === 'undefined') eksik.push('js/buyume_kurallari.js');
+      if (typeof SEKTOR_GUNDEM === 'undefined') eksik.push('js/sektor_gundem.js');
+      if (typeof renderGiris === 'undefined' || typeof VIEWS === 'undefined') eksik.push('js/app/ klasöründeki uygulama dosyaları');
+      l.innerHTML = '<b>Uygulama başlatılamadı.</b><br>' + (eksik.length ? 'Eksik dosya: ' + eksik.join(', ') + '<br>index.html dosyasını klasörün içinden açın; klasör yapısını bozmayın.' : 'Tarayıcı konsolunu (F12) kontrol edin.');
+    }
+  }, 3000);
+</script>
+</body>
+</html>
