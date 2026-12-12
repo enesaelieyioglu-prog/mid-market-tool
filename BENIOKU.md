@@ -148,3 +148,9 @@ Kabarcıklar, pay/çalışan çubukları, ana mesajlardaki sektör adları ve ta
 - "Bu sayfayı Excel'e aktar": sayfanın tüm satırları + ISO firması, il, EY sektörü sütunları.
 - Bu özellikten önce yüklenmiş dosyalar için sayfalar görünmez: aynı Excel'i bir kez daha yükleyin (kayıtlar çoğalmaz).
 - Partner bilgisi kapalıyken partner ve manager sütunları gizlenir.
+
+## Kişiler ve eski EY'liler
+
+**EY verisi ▸ Kişiler · eski EY'liler** sayfasından kişi listesi yükleyin (Excel/CSV): EY alumni dizini dışa aktarımı, LinkedIn ▸ Verilerinizin kopyası ▸ Bağlantılar (`Connections.csv`) ya da Sales Navigator'da bulduğunuz kişilerden derlediğiniz liste. Araç "güncel şirket" alanını İSO firmaları ve kurumlarla otomatik eşleştirir; önceki şirketlerinde EY / Ernst & Young / Güney geçenleri **eski EY'li**, unvanında müdür/direktör/manager vb. geçenleri **yönetici** olarak işaretler. Firma kartında eşleşen kişiler ve LinkedIn'de hazır arama bağlantıları (eski EY'liler, yöneticiler, tüm çalışanlar) görünür.
+
+LinkedIn otomatik taranmaz (kullanım koşulları ve KVKK). Kişi verisi yalnızca bu bilgisayarda (tarayıcı belleği ve yedek dosyası) tutulur; depoya ve ortak çalışma dosyasına gitmez.

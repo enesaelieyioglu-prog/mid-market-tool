@@ -349,3 +349,9 @@ button.chip{font:inherit;font-size:12.5px;gap:6px}
 .odak-s b{text-align:right;font-variant-numeric:tabular-nums}.odak-s-n{font-size:12px;color:var(--mut)}
 .odak-p{display:flex;align-items:center;gap:10px}.odak-p b{width:36px;text-align:right;font-variant-numeric:tabular-nums}
 .odak-katki{flex:1;display:flex;height:10px;background:var(--line2);border-radius:5px;overflow:hidden}.odak-katki i{display:block;height:100%}
+/* Kişi katmanı: LinkedIn arama bağlantıları */
+.li-ara{display:flex;flex-wrap:wrap;gap:8px}
+.li-ara a.b{display:inline-flex;align-items:center;font-weight:600;font-size:12.5px;padding:5px 12px;border-radius:7px;border:1px solid #D3D3DC;background:#fff;color:var(--ink);text-decoration:none;transition:background .15s,border-color .15s}
+.li-ara a.b:hover{background:#f0f0f4;border-color:#b9b9c4}
+.li-ara a.b:first-child{background:var(--dark);color:#fff;border-color:var(--dark)}
+.li-ara a.b:first-child:hover{background:#45454f}

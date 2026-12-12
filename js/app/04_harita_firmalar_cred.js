@@ -191,6 +191,7 @@ function firmModal(fid) {
   ${(() => { const g = segments().get(fid); const X = S.extra[fid] || {}; if (!g) return `<div class="card" style="margin-top:12px"><h3>İhtiyaç sinyalleri</h3><div class="muted small">Firma ${S.ui.year} listesinde olmadığı için hesaplanmadı.</div></div>`;
     return `<div class="card" style="margin-top:12px"><h3>İhtiyaç sinyalleri <small>${S.ui.base} → ${S.ui.year} · kurallar js/kurallar.js${X.kurulus ? ' · kuruluş ' + X.kurulus : ''}${X.grup ? ' · grup: ' + esc(X.grup) : ''}</small></h3>
     <div class="grid2" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${TEMALAR.map(t => `<div class="kpi"><div class="l">${IHTIYAC[t].ad}</div><div style="margin:4px 0">${segPill(g[t].s)}</div><ul class="small" style="margin:4px 0 0 16px;padding:0;color:var(--ink2)">${g[t].why.map(w => '<li>' + esc(w) + '</li>').join('') || '<li class="muted">Sinyal yok</li>'}</ul></div>`).join('')}</div></div>`; })()}
+  ${kisiKarti(fid)}
   ${duzenleKarti(f)}
   <div class="card" style="margin-top:12px"><h3>EY engagement geçmişi <small>${e ? e.engs.length + ' engagement · son FY ' + e.lastFY + ' · ' + [...e.sls].join(', ') : 'eşleşmiş kazanılmış engagement yok'}</small></h3>
   ${e ? `<div style="margin-bottom:6px">${Object.entries(e.kat).map(([k, v]) => katPill(k) + ' ' + v).join(' &nbsp; ')}</div>` : ''}

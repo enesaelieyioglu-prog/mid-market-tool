@@ -3,8 +3,8 @@
    Bu dosya js/app/ altındaki parçalardan biridir; parçalar index.html'deki sırayla yüklenir ve ortak değişkenleri paylaşır. */
 'use strict';
 // ---------- yönlendirme ----------
-const VIEWS = {odak: renderOdak, tanim: renderTanim, ilg: renderIlGorunumu, oneriler: renderOneriler, headroom: renderHeadroom, buyume: renderBuyume, ham: renderHam, giris: renderGiris, sektorler: renderSektorler, ozet: renderOzet, harita: renderHarita, hikaye: renderHikaye, firmalar: renderFirmalar, cred: renderCred, eslestirme: renderEslestirme, firsatlar: renderFirsatlar, partner: renderPartner, ayarlar: renderAyarlar, veri: renderVeri, kilavuz: renderKilavuz};
-const SAYFALAR = [['giris', 'Giriş'], ['tanim', 'Mid market tanımı'], ['ilg', 'İl görünümü'], ['odak', 'Odak puanı'], ['ozet', 'Özet'], ['oneriler', 'Firma önerileri'], ['buyume', 'Büyüme Alanları'], ['headroom', 'Growth Headroom'], ['sektorler', 'Sektörler'], ['harita', 'Harita'], ['hikaye', 'Hikaye'], ['firmalar', 'Firmalar'], ['cred', 'EY Credentials'], ['ham', 'Ham Veri Analizi'], ['eslestirme', 'Eşleştirme'], ['firsatlar', 'Fırsatlar'], ['partner', 'Partnerler'], ['ayarlar', 'Ayarlar'], ['veri', 'Veri Yönetimi'], ['kilavuz', 'Kılavuz']];
+const VIEWS = {kisiler: renderKisiler, odak: renderOdak, tanim: renderTanim, ilg: renderIlGorunumu, oneriler: renderOneriler, headroom: renderHeadroom, buyume: renderBuyume, ham: renderHam, giris: renderGiris, sektorler: renderSektorler, ozet: renderOzet, harita: renderHarita, hikaye: renderHikaye, firmalar: renderFirmalar, cred: renderCred, eslestirme: renderEslestirme, firsatlar: renderFirsatlar, partner: renderPartner, ayarlar: renderAyarlar, veri: renderVeri, kilavuz: renderKilavuz};
+const SAYFALAR = [['giris', 'Giriş'], ['tanim', 'Mid market tanımı'], ['ilg', 'İl görünümü'], ['odak', 'Odak puanı'], ['kisiler', "Kişiler ve eski EY'liler"], ['ozet', 'Özet'], ['oneriler', 'Firma önerileri'], ['buyume', 'Büyüme Alanları'], ['headroom', 'Growth Headroom'], ['sektorler', 'Sektörler'], ['harita', 'Harita'], ['hikaye', 'Hikaye'], ['firmalar', 'Firmalar'], ['cred', 'EY Credentials'], ['ham', 'Ham Veri Analizi'], ['eslestirme', 'Eşleştirme'], ['firsatlar', 'Fırsatlar'], ['partner', 'Partnerler'], ['ayarlar', 'Ayarlar'], ['veri', 'Veri Yönetimi'], ['kilavuz', 'Kılavuz']];
 const KILITLI = ['ayarlar', 'giris', 'tanim']; // gizlenemez (sayfaları geri açmak için)
 const sayfaAcik = k => KILITLI.includes(k) || (!S.gor.gizli.includes(k) && (k !== 'partner' || P()));
 function render() {
@@ -121,6 +121,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#modal').
   S.ov = (await IDB.get('ov')) || {}; S.ayar = (await IDB.get('ayar')) || {}; applyAyar(); S._ayarPrev = JSON.parse(JSON.stringify(S.ayar));
   S.log = (await IDB.get('log')) || []; S.user = (await IDB.get('kullanici')) || ''; S.gor = Object.assign({gizli: [], ozetGizli: [], partner: false, sl: (typeof HIZMET !== 'undefined' && HIZMET.varsayilanOdak) || 'Tümü'}, (await IDB.get('gorunum')) || {}); await ortakBaslat();
   S.dict = (await IDB.get('dict')) || {}; await tnYukle(); await krYukle(); await odakYukle();
-  buildModel(); recomputeMatches(); render();
+  buildModel(); recomputeMatches(); await ksYukle(); render();
   credLinkBaslat();
 })();
