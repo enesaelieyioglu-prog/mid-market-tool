@@ -126,6 +126,7 @@ function exportPowerBI() {
   XLSX.writeFile(wb, 'ISO_PowerBI_Veri.xlsx');
 }
 async function act(a) {
+  if (a === 'dnExcel') { dnExcel(); return; }
   if (await ekAct(a)) return;
   if (await silAct(a)) return;
   if (await ortakAct(a)) return;
