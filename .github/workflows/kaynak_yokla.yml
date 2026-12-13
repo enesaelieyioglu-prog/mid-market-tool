@@ -1,0 +1,27 @@
+# Geçici: herkese açık liste kaynaklarının biçimini incelemek için (toplayıcılar yazılınca silinecek)
+name: Kaynak yokla
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/kaynak_yokla.yml']
+jobs:
+  yokla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: sudo apt-get -qq install -y poppler-utils >/dev/null
+      - name: Capital 500 PDF
+        run: |
+          for u in "https://www.capital.com.tr/pdf/500ciro2026-7.pdf" "https://www.capital.com.tr/pdf/500TABLO_ciro_2024w.pdf"; do
+            curl -sSL -A "mid-market-tool-collector" -o c.pdf "$u" -w "%{http_code} %{size_download}\n" || true
+            pdfinfo c.pdf | head -5 || true
+            pdftotext -layout c.pdf - | head -80 || true
+            echo ----; pdftotext -layout c.pdf - | sed -n '400,430p' || true
+            echo =====
+          done
+      - name: Fortune Türkiye ve Bilişim 500
+        run: |
+          for u in "https://www.fortuneturkey.com/fortune500" "https://www.fortuneturkey.com" "https://www.bilisim500.com"; do
+            echo "== $u"; curl -sSL -A "mid-market-tool-collector" -m 30 -o p.html "$u" -w "%{http_code} %{url_effective} %{size_download}\n" || true
+            grep -oiE 'href="[^"]*(500|liste|list|siralama|ranking)[^"]*"' p.html | sort -u | head -40 || true
+          done
