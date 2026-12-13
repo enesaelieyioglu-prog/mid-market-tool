@@ -26,8 +26,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: KAP özet finansallar
-        # Kod değişince (push) yalnız 8 şirketle deneme yapar ve dosyaya yazmaz; tam toplama zamanlanmış/elle çalıştırmada
-        run: python toplayicilar/listeler/kap_finansal.py ${{ github.event_name == 'push' && '--limit 8' || (github.event.inputs.limit && format('--limit {0}', github.event.inputs.limit) || '') }}
+        # Kod değişince (push) yalnız 8 şirketle deneme yapar ve dosyaya yazmaz (commit mesajında [tam] varsa hepsini toplar); tam toplama zamanlanmış/elle çalıştırmada
+        run: python toplayicilar/listeler/kap_finansal.py ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[tam]') && '--limit 8' || (github.event.inputs.limit && format('--limit {0}', github.event.inputs.limit) || '') }}
       - name: Değiştiyse kaydet
         run: |
           if git diff --quiet -- data/katman_firmalar.js; then echo "Değişiklik yok."; exit 0; fi

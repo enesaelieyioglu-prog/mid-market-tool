@@ -30,9 +30,9 @@ ALAN = [
     ('brut_kar', [r'^brut kar \(zarar\)$', r'^ticari faaliyetlerden brut kar']),
     ('esas_faaliyet_kari', [r'^esas faaliyet kari \(zarari\)$']),
     ('kar', [r'^surdurulen faaliyetler vergi oncesi kari \(zarari\)$', r'^vergi oncesi kar', r'^surdurulen faaliyetler vergi oncesi k[aâ]r']),
-    ('net_kar', [r'^donem kari \(zarari\)$', r'^donem net kari \(zarari\)$', r'^donem net k[aâ]r']),
-    ('aktif', [r'^toplam varliklar$', r'^varliklar toplami$']),
-    ('ozkaynak', [r'^toplam ozkaynaklar$', r'^ozkaynaklar$']),
+    ('net_kar', [r'^donem kari \(zarari\)$', r'^donem net kari \(zarari\)$', r'^donem net k[aâ]r', r'^surdurulen faaliyetler donem kari \(zarari\)$', r'^donem kari\b']),
+    ('aktif', [r'^toplam varliklar$', r'^varliklar toplami$', r'^toplam aktifler$', r'^aktif toplami$']),
+    ('ozkaynak', [r'^toplam ozkaynaklar$', r'^ozkaynaklar$', r'^ozkaynaklar toplami$']),
 ]
 CARP = {'tl': 1, '1000tl': 1e3, '1000000tl': 1e6}
 
