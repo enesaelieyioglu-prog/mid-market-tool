@@ -50,10 +50,10 @@ function hzTqSektor(tur, ad, sektor) {
 
 // Kurum katmanı + toplayıcı dosyası → tek tip kayıt listesi (kayıt nesneleri yerinde işaretlenir: _isoFid)
 function hariciKayitlar() {
-  const out = [...KR.list];
+  const out = katmanAcik('elle') ? [...KR.list] : [];
   if (typeof KATMAN_FIRMALAR !== 'undefined' && KATMAN_FIRMALAR && Array.isArray(KATMAN_FIRMALAR.kayitlar)) {
     const m = new Map();
-    for (const x of KATMAN_FIRMALAR.kayitlar) { if (!x.ad) continue;
+    for (const x of KATMAN_FIRMALAR.kayitlar) { if (!x.ad || !katmanAcik('src:' + (x.kaynak || 'Toplayıcı'))) continue;
       const id = 'D' + (x.vkn ? keyName(x.vkn) : keyName(x.ad).slice(0, 40) + '-' + keyName(x.il || ''));
       let k = m.get(id); if (!k) { k = {id, ad: x.ad, il: x.il || null, ilce: x.ilce || null, oda: x.oda || null, sektor: x.sektor || null, vkn: x.vkn || null, kod: x.kod || null, web: x.web || null,
         tur: x.tur || hzTurTahmin(x.ad, x.sektor) || 'Diğer hizmet', kaynak: x.kaynak || KATMAN_FIRMALAR.ad || 'Toplayıcı', yillar: {}, _dosya: true}; m.set(id, k); }
@@ -62,6 +62,7 @@ function hariciKayitlar() {
       if (x.ciroOnceki != null && !(k.yillar[y - 1] && k.yillar[y - 1].ciro != null)) k.yillar[y - 1] = Object.assign(k.yillar[y - 1] || {}, {ciro: +x.ciroOnceki, kaynak: x.kaynak}); }
     out.push(...m.values());
   }
+  out.push(...ktbKayitlar());
   return out;
 }
 
@@ -236,6 +237,7 @@ function renderKatmanlar() {
     <div class="kt-sayi">${o.sayi}</div><div class="kt-alt">${o.alt}</div>${o.detay ? `<div class="kt-detay">${o.detay}</div>` : ''}
     <div class="kt-yukle"><span>Elle ekle</span>${o.yukle}</div></div>`;
   $('#view').innerHTML = `<div class="page-head"><div><h2>Veri katmanları</h2><p class="sub">Her kaynak ayrı bir katman; her birine buradan elle dosya ekleyebilirsiniz. İSO firmaları omurga: diğer listelerdeki firmalar İSO'da varsa o firmaya bağlanır, yoksa "Diğer listeler" olarak eklenir. Üst çubuktaki Liste ve Kapsam seçimleri tüm sayfaları süzer.</p></div></div>
+  ${katmanPaneli('Katmanları aç / kapat')}
   <div class="kt-grid">
     ${kart({baslik: 'İSO 500 ve İkinci 500', kaynak: 'İstanbul Sanayi Odası · gömülü + yüklenen yıllar', sayi: fmtN(isoN), alt: `sanayi firması · ${isoY[0]}–${isoY[isoY.length - 1]}`, git: ['veri', 'Veri yönetimi'],
       yukle: yk('iso', 'İSO Excel yükle', true)})}

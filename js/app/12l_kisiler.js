@@ -57,7 +57,7 @@ function liBaglantilari(ad) { const k = firmaKisa(ad);
   return `<div class="li-ara"><a class="b sm" href="${liAra(`"${k}" EY`)}" target="_blank" rel="noopener">Eski EY'lileri ara</a><a class="b sm" href="${liAra(`"${k}" müdür OR direktör OR manager OR director`)}" target="_blank" rel="noopener">Yöneticileri ara</a><a class="b sm" href="${liAra(`"${k}"`)}" target="_blank" rel="noopener">Tüm çalışanlar</a></div>`; }
 
 function kisiKarti(fid) {
-  const f = S.firms.get(fid); if (!f) return '';
+  const f = S.firms.get(fid); if (!f || !katmanAcik('kisiler')) return '';
   const L = KS.list.filter(k => k.fid === fid).sort((a, b) => (ksEskiEY(b) - ksEskiEY(a)) || (ksYonetici(b) - ksYonetici(a)));
   return `<div class="card" style="margin-top:12px"><h3>Kişiler <small>${L.length ? `${L.length} kişi · ${L.filter(ksEskiEY).length} eski EY'li` : 'yüklenen kişi listelerinde eşleşme yok'}</small></h3>
     ${L.length ? `<table class="t"><thead><tr><th>Kişi</th><th>Unvan</th><th>EY geçmişi</th><th></th></tr></thead><tbody>${L.map(k => `<tr><td><b>${esc(k.ad)}</b></td><td>${esc(k.unvan)}${ksYonetici(k) ? ' <span class="pill p-gec">Yönetici</span>' : ''}</td><td>${ksEskiEY(k) ? `<span class="pill p-akt">Eski EY'li</span> <span class="small muted">${esc([k.eyBirim, k.eyBitis && 'ayrılış ' + k.eyBitis].filter(Boolean).join(' · '))}</span>` : '<span class="muted">–</span>'}</td><td>${k.url ? `<a href="${esc(k.url)}" target="_blank" rel="noopener">Profil</a>` : ''}</td></tr>`).join('')}</tbody></table>` : ''}

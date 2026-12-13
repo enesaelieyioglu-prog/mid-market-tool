@@ -176,7 +176,7 @@ function firmYorum(fid) {
 
 // ---------- seçili yıl/filtre yardımcıları ----------
 const kapsamUygun = r => { const k = S.ui.kapsam || 'tumu'; return k === 'tumu' || (k === 'hizmet') === !!r.hz; }; // Kapsam: Tümü / Sanayi / Hizmet (12m_hizmet.js)
-const listeKapsam = r => (S.ui.list === 'all' || String(r.l) === S.ui.list) && kapsamUygun(r); // tanım hariç evren (Liste + Kapsam)
+const listeKapsam = r => (S.ui.list === 'all' || String(r.l) === S.ui.list) && kapsamUygun(r) && (r.l === 2 || katmanAcik(r.l === 0 ? 'iso500' : 'iso2')); // tanım hariç evren (Liste + Kapsam)
 const inList = r => listeKapsam(r) && tanimUygun(r); // + aktif mid market tanımı (12h_tanim.js)
 const rowsOf = (y, kap) => S.rows.filter(r => r.y === y && inList(r) && !isHaric(r.id) && (!kap || kap(r)));
 // harita gösterim seviyesi (il / coğrafi bölge / bölge grubu) ve kapsam (Marmara, Marmara dışı, grup…)

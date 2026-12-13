@@ -95,6 +95,7 @@ function renderIlGorunumu() {
     <div class="ilg-kpi"><b>${fmtN(sanayi.length)}</b><span>İSO sanayi firması</span></div>
     <div class="ilg-kpi"><b>${fmtN(kurum.length)}</b><span>diğer kurum</span></div>
     <div class="ilg-kpi"><b>${fmtN(sum(ilde.map(x => x.calisan)))}</b><span>çalışan (açıklayanlar)</span></div>
+    ${(() => { const iller2 = U.il ? [U.il] : Object.keys((ktbVeri() || {}).iller || {}); const t = iller2.map(ktbIl).filter(Boolean); return t.length ? `<div class="ilg-kpi" title="Kültür ve Turizm Bakanlığı belgeli konaklama tesisleri (işletme + yatırım + basit konaklama belgeli)"><b>${fmtN(sum(t.map(x => x.tesis)))}</b><span>belgeli konaklama tesisi · ${fmtN(sum(t.map(x => x.oda)))} oda</span></div>` : ''; })()}
   </div>
   <div class="ilg-grid">
     <section class="card">
