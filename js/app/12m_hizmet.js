@@ -18,17 +18,18 @@ const HZ_EY = {'Otel / konaklama': 'Gayrimenkul, Turizm ve İnşaat', 'Hastane /
   'İnşaat / müteahhitlik': 'Gayrimenkul, Turizm ve İnşaat', 'Enerji / altyapı hizmeti': 'Enerji ve Kaynaklar', 'Finans / sigorta': 'Finansal Hizmetler', 'Holding / yatırım': 'Holding / çok sektörlü'};
 // Sektör metni veya unvandan tür tahmini (ilk eşleşen kural)
 const HZ_KURAL = [
+  [/elektrik.?elek|beyaz esya|enerji uretim/, 'Sanayi (İSO dışı)'],
   [/otel|hotel|turizm|tatil|resort|konaklama|termal/, 'Otel / konaklama'],
   [/hastane|saglik|medikal|medical|tip merkez|klinik|hospital/, 'Hastane / sağlık'],
   [/universite|egitim|okul|kolej|akademi/, 'Özel üniversite / eğitim'],
-  [/bilisim|yazilim|software|teknoloji|telekom|iletisim|bilgisayar|veri merkez|internet/, 'Bilişim / yazılım'],
+  [/bilisim|yazilim|software|teknoloji|telekom|iletisim|bilgisayar|veri merkez|internet|medya|yayin/, 'Bilişim / yazılım'],
   [/lojistik|tasima|tasimacilik|kargo|nakliyat|havayol|hava yol|denizcilik|liman|ulastirma|transport/, 'Lojistik / taşımacılık'],
   [/insaat|muteahhit|taahhut|gayrimenkul|yapi\b|construction/, 'İnşaat / müteahhitlik'],
   [/elektrik dagitim|enerji|dogalgaz|dogal gaz|akaryakit|elektrik toptan|elektrik perakende/, 'Enerji / altyapı hizmeti'],
   [/banka|bank\b|sigorta|finans|leasing|faktoring|katilim|yatirim menkul|emeklilik/, 'Finans / sigorta'],
   [/holding/, 'Holding / yatırım'],
   [/perakende|market|magaza|ticaret|toptan|dagitim|e-ticaret|retail|otomotiv pazarlama/, 'Ticaret / perakende'],
-  [/sanayi|uretim|imalat|fabrika|tekstil|gida|kimya|metal|celik|makine|plastik|otomotiv|ilac/, 'Sanayi (İSO dışı)']
+  [/sanayi|uretim|imalat|fabrika|tekstil|konfeksiyon|gida|icecek|kimya|metal|celik|makine|plastik|otomotiv|ilac|tutun|cimento|gubre|lastik|kagit|ambalaj|cam|mobilya|maden|kuyum|tarim|savunma|insaat malzeme|seramik|elektronik|kablo|beyaz/, 'Sanayi (İSO dışı)']
 ];
 function hzTurTahmin(ad, sektor) {
   for (const metin of [sektor, ad]) { if (!metin) continue; const t = trl(metin); for (const [re, tur] of HZ_KURAL) if (re.test(t)) return tur; }
@@ -57,6 +58,18 @@ function hariciKayitlar() {
   return out;
 }
 
+// İSO eşleşmesi: kesin eşleşme (AUTO) ya da kısa marka adı ("Ford Otosan" ↔ "Ford Otomotiv Sanayi A.Ş.", "Tüpraş" ↔ "TÜPRAŞ-Türkiye Petrol…"):
+// aynı ayırt edici ilk kelime + en az orta benzerlik
+const HZ_GENEL = new Set(['turk', 'turkiye', 'anadolu', 'istanbul', 'ankara', 'izmir', 'ege', 'marmara', 'akdeniz', 'karadeniz', 'global', 'mega', 'yeni', 'buyuk', 'ozel', 'grup', 'genel', 'uluslararasi', 'dunya', 'yildiz', 'altin', 'can', 'ak', 'aksa', 'koc', 'sabanci']);
+const hzIlkKelime = n => (trl(n).split(/[^a-z0-9]+/).filter(Boolean)[0] || '');
+function hzIsoEsle(ad, m) {
+  for (const x of m.slice(0, 3)) { const f = S.firms.get(x.fid); if (!f) continue;
+    if (x.score >= AUTO) return x.fid;
+    const k1 = hzIlkKelime(ad), k2 = hzIlkKelime(f.name);
+    if (x.score >= 0.58 && k1.length >= 4 && k1 === k2 && !HZ_GENEL.has(k1)) return x.fid; }
+  return null;
+}
+
 // buildModel() sonunda çağrılır: İSO modeli ve eşleştirici hazırken
 function hariciEkle() {
   Object.assign(HZ, {eslesen: 0, yeni: 0, hizmet: 0}); const kay = new Map();
@@ -67,8 +80,8 @@ function hariciEkle() {
     const ks = k.kaynak || 'Diğer'; const ky = kay.get(ks) || {ad: ks, kayit: 0, eslesen: 0, yeni: 0, yillar: new Set()}; kay.set(ks, ky); ky.kayit++;
     const yl = k.yillar && Object.keys(k.yillar).length ? k.yillar : (k.yil ? {[k.yil]: Object.fromEntries(KR_FIN.filter(f => k[f] != null).map(f => [f, k[f]]))} : {});
     Object.keys(yl).forEach(y => ky.yillar.add(+y));
-    const m = matchName(k.ad);
-    if (m.length && m[0].score >= AUTO && S.firms.has(m[0].fid)) { k._isoFid = m[0].fid; const f = S.firms.get(m[0].fid); (f.harici || (f.harici = [])).push(k); HZ.eslesen++; ky.eslesen++; continue; }
+    const m = matchName(k.ad), fid = hzIsoEsle(k.ad, m);
+    if (fid) { k._isoFid = fid; const f = S.firms.get(fid); (f.harici || (f.harici = [])).push(k); HZ.eslesen++; ky.eslesen++; continue; }
     if (!Object.keys(yl).length) continue; // yıl/büyüklük bilgisi olmayan kayıt yalnız il görünümünde kalır
     yeni.push([k, yl]); ky.yeni++;
   }
@@ -120,7 +133,7 @@ function hariciKarti(fid) {
     for (const [y, v] of Object.entries(yl).sort((a, b) => b[0] - a[0])) satir.push(`<tr><td>${y}</td><td>${esc(v.kaynak || k.kaynak || '')}</td><td class="n">${fmtTL(v.ciro)}</td><td class="n">${fmtN(v.calisan)}</td><td class="n">${fmtTL(v.favok)}</td><td class="n">${fmtTL(v.kar)}</td><td class="n">${fmtTL(v.aktif)}</td><td class="n">${fmtTL(v.ozkaynak)}</td><td class="n">${v.ihr != null ? fmtN(v.ihr / 1e6) + ' mn $' : '–'}</td></tr>`); }
   const k0 = f.harici[0];
   return `<div class="card" style="margin-top:12px"><h3>Diğer kaynaklar <small>${f.harici.length} kayıt${k0.tur ? ' · ' + esc(k0.tur) : ''}${k0.sektor ? ' · ' + esc(k0.sektor) : ''}</small></h3>
-    ${satir.length ? `<div class="scroll"><table class="t"><thead><tr><th>Yıl</th><th>Kaynak</th><th class="n">Ciro</th><th class="n">Çalışan</th><th class="n">FAVÖK</th><th class="n">Net kâr</th><th class="n">Aktif</th><th class="n">Özkaynak</th><th class="n">Hizmet ihr.</th></tr></thead><tbody>${satir.join('')}</tbody></table></div>` : '<p class="muted small">Bu kayıtlarda finansal veri yok.</p>'}</div>`;
+    ${satir.length ? `<div class="scroll"><table class="t"><thead><tr><th>Yıl</th><th>Kaynak</th><th class="n">Ciro</th><th class="n">Çalışan</th><th class="n">FAVÖK</th><th class="n">Kâr</th><th class="n">Aktif</th><th class="n">Özkaynak</th><th class="n">İhracat</th></tr></thead><tbody>${satir.join('')}</tbody></table></div>` : '<p class="muted small">Bu kayıtlarda finansal veri yok.</p>'}</div>`;
 }
 
 // Veri katmanları sayfası: hangi katmanda ne var

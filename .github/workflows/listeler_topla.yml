@@ -1,0 +1,38 @@
+# Firma listeleri katmanı: Capital 500 PDF tablolarını OCR ile okur ve data/katman_firmalar.js'i günceller.
+# Elle çalıştırma: GitHub ▸ Actions ▸ "Firma listelerini topla" ▸ Run workflow.
+# Otomatik: her ayın 5'inde (zamanlama yalnız varsayılan dalda çalışır). Yeni yıl PDF'i yayımlanınca kendiliğinden eklenir.
+name: Firma listelerini topla
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5 5 * *'
+  push:
+    paths:
+      - 'toplayicilar/listeler/**'
+      - '.github/workflows/listeler_topla.yml'
+permissions:
+  contents: write
+concurrency:
+  group: listeler-topla-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: OCR araçları
+        run: sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils tesseract-ocr tesseract-ocr-tur >/dev/null
+      - name: Capital 500
+        run: python toplayicilar/listeler/capital500.py
+      - name: Değiştiyse kaydet
+        run: |
+          if git diff --quiet -- data/katman_firmalar.js; then echo "Değişiklik yok."; exit 0; fi
+          git config user.name "liste-toplayici"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/katman_firmalar.js
+          git commit -m "Firma listeleri: Capital 500 verisi güncellendi"
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push
