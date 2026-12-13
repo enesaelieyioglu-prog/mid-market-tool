@@ -27,7 +27,7 @@ SAYFA = 'https://www.capital.com.tr/listeler/capital-500'
 # Sayfada bulunamazsa kullanılacak bilinen PDF'ler
 PDFLER = ['https://www.capital.com.tr/pdf/500ciro2026-7.pdf', 'https://www.capital.com.tr/pdf/500TABLO_ciro_2024w.pdf',
           'https://www.capital.com.tr/pdf/2023_CAP500(ciro).pdf']
-UA = 'mid-market-tool-collector (kurum içi analiz; ayda bir çalışır)'
+UA = 'mid-market-tool-collector (internal analysis; runs monthly)'
 ILLER = ['Adana', 'Adıyaman', 'Afyonkarahisar', 'Ağrı', 'Aksaray', 'Amasya', 'Ankara', 'Antalya', 'Ardahan', 'Artvin', 'Aydın', 'Balıkesir', 'Bartın', 'Batman',
          'Bayburt', 'Bilecik', 'Bingöl', 'Bitlis', 'Bolu', 'Burdur', 'Bursa', 'Çanakkale', 'Çankırı', 'Çorum', 'Denizli', 'Diyarbakır', 'Düzce', 'Edirne', 'Elazığ',
          'Erzincan', 'Erzurum', 'Eskişehir', 'Gaziantep', 'Giresun', 'Gümüşhane', 'Hakkâri', 'Hatay', 'Iğdır', 'Isparta', 'İstanbul', 'İzmir', 'Kahramanmaraş', 'Karabük',
