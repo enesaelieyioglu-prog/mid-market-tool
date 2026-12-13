@@ -1,0 +1,37 @@
+# Turizm (KTB) katmanı: Kültür ve Turizm Bakanlığı belgeli konaklama tesisi verisini toplar → data/katman_ktb.js
+# Elle çalıştırma: GitHub ▸ Actions ▸ "KTB turizm katmanını topla" ▸ Run workflow (varsayılan dalda).
+# Otomatik: her ayın 12'sinde (KTB aylık istatistikleri ayın ilk haftasında yayımlar).
+name: KTB turizm katmanını topla
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 12 * *'
+  push:
+    paths:
+      - 'toplayicilar/ktb/*.py'
+      - '.github/workflows/ktb_topla.yml'
+permissions:
+  contents: write
+concurrency:
+  group: ktb-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q openpyxl xlrd
+      - name: KTB
+        run: python toplayicilar/ktb/ktb_topla.py
+      - name: Değiştiyse kaydet
+        run: |
+          git add -A data/katman_ktb.js toplayicilar/ktb/kesif.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Değişiklik yok."; exit 0; fi
+          git config user.name "ktb-toplayici"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Turizm (KTB) katmanı güncellendi"
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push
