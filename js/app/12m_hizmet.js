@@ -62,9 +62,13 @@ function hariciKayitlar() {
 // aynı ayırt edici ilk kelime + en az orta benzerlik
 const HZ_GENEL = new Set(['turk', 'turkiye', 'anadolu', 'istanbul', 'ankara', 'izmir', 'ege', 'marmara', 'akdeniz', 'karadeniz', 'global', 'mega', 'yeni', 'buyuk', 'ozel', 'grup', 'genel', 'uluslararasi', 'dunya', 'yildiz', 'altin', 'can', 'ak', 'aksa', 'koc', 'sabanci']);
 const hzIlkKelime = n => (trl(n).split(/[^a-z0-9]+/).filter(Boolean)[0] || '');
-function hzIsoEsle(ad, m) {
+// Kısa marka kuralı yalnız kısa adlı listeler (Capital vb.) için: KAP tam unvan verir, orada "BOSCH FREN" ≠ "Bosch San.",
+// "OYAK YATIRIM ORTAKLIĞI" ≠ "OYAK Çimento" olduğundan yalnız kesin eşleşme kabul edilir.
+function hzIsoEsle(ad, m, k) {
+  const tamUnvan = k && (k.kod || /(a\.?\s?ş|a\.?\s?o|t\.?a\.?ş|ltd)\.?\s*$/i.test(String(ad).trim()));
   for (const x of m.slice(0, 3)) { const f = S.firms.get(x.fid); if (!f) continue;
     if (x.score >= AUTO) return x.fid;
+    if (tamUnvan) continue;
     const k1 = hzIlkKelime(ad), k2 = hzIlkKelime(f.name);
     if (x.score >= 0.58 && k1.length >= 4 && k1 === k2 && !HZ_GENEL.has(k1)) return x.fid; }
   return null;
@@ -91,7 +95,7 @@ function hariciEkle() {
     const ks = k.kaynak || 'Diğer'; const ky = kay.get(ks) || {ad: ks, kayit: 0, eslesen: 0, yeni: 0, yillar: new Set()}; kay.set(ks, ky); ky.kayit++;
     const yl = k.yillar && Object.keys(k.yillar).length ? k.yillar : (k.yil ? {[k.yil]: Object.fromEntries(KR_FIN.filter(f => k[f] != null).map(f => [f, k[f]]))} : {});
     Object.keys(yl).forEach(y => ky.yillar.add(+y));
-    const m = matchName(k.ad), fid = hzIsoEsle(k.ad, m);
+    const m = matchName(k.ad), fid = hzIsoEsle(k.ad, m, k);
     if (fid) { k._isoFid = fid; const f = S.firms.get(fid); (f.harici || (f.harici = [])).push(k); HZ.eslesen++; ky.eslesen++; continue; }
     if (!Object.keys(yl).length) continue; // yıl/büyüklük bilgisi olmayan kayıt yalnız il görünümünde kalır
     const [gk, gk2] = hzGrupAnahtar(k, true), g = (gk && grup.get(gk)) || (gk2 && grup.get(gk2));
