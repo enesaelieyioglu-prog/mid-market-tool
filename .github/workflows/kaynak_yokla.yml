@@ -1,26 +1,30 @@
-# Geçici: herkese açık liste kaynaklarının biçimini incelemek için (toplayıcılar yazılınca silinecek)
+# Geçici: Capital 500 PDF'lerinin OCR çıktısını ayrıştırıcı geliştirmek için dala kaydeder (toplayıcı yazılınca silinecek)
 name: Kaynak yokla
 on:
   workflow_dispatch:
   push:
     paths: ['.github/workflows/kaynak_yokla.yml']
+permissions:
+  contents: write
 jobs:
   yokla:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v4
       - run: sudo apt-get -qq install -y poppler-utils tesseract-ocr tesseract-ocr-tur >/dev/null
-      - name: Capital 500 PDF yapısı
+      - name: OCR
         run: |
-          curl -sSL -A "mid-market-tool-collector" -o c.pdf "https://www.capital.com.tr/pdf/500ciro2026-7.pdf"
-          pdfinfo c.pdf | grep -E "Pages|Page size"
-          for p in 1 2 3 4 5 6 7 8 9 10 11 12; do echo "p$p chars: $(pdftotext -f $p -l $p c.pdf - | wc -c)"; done
-          pdfimages -list c.pdf | head -30
-          pdftotext -f 2 -l 2 -layout c.pdf - | head -40
-          pdftoppm -f 3 -l 3 -r 200 -png c.pdf pg
-          ls pg*; tesseract pg-03.png - -l tur --psm 6 2>/dev/null | head -60 || tesseract pg-3.png - -l tur --psm 6 | head -60
-      - name: Bilişim 500 dijital
+          mkdir -p _yokla
+          i=0
+          for u in "https://www.capital.com.tr/pdf/500ciro2026-7.pdf" "https://www.capital.com.tr/pdf/500TABLO_ciro_2024w.pdf" "https://www.capital.com.tr/pdf/2023_CAP500(ciro).pdf"; do
+            i=$((i+1)); curl -sSL -A "mid-market-tool-collector" -o c$i.pdf "$u"
+            pdfinfo c$i.pdf | grep -E "Pages|CreationDate" > _yokla/c${i}_info.txt
+            pdftoppm -r 300 -gray -png c$i.pdf _p$i
+            for f in _p$i-*.png; do b=$(basename $f .png); tesseract $f _yokla/$b -l tur --psm 6 tsv 2>/dev/null; done
+          done
+          ls _yokla | head; du -sh _yokla
+      - name: Dala kaydet
         run: |
-          curl -sSL -A "mid-market-tool-collector" -m 30 -o b.html "https://bilisim500.com/dijital/index_icerik" -w "%{http_code} %{size_download}\n"
-          sed 's/<[^>]*>/ /g' b.html | tr -s ' \n' | head -c 3000; echo
-          grep -oiE '(href|src)="[^"]*"' b.html | sort -u | head -60
+          git config user.name "kaynak-yokla"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add _yokla && git commit -qm "Geçici OCR çıktısı" && git push
