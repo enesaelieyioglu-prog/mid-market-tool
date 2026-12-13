@@ -7,21 +7,20 @@ on:
 jobs:
   yokla:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - run: sudo apt-get -qq install -y poppler-utils >/dev/null
-      - name: Capital 500 PDF
+      - run: sudo apt-get -qq install -y poppler-utils tesseract-ocr tesseract-ocr-tur >/dev/null
+      - name: Capital 500 PDF yapısı
         run: |
-          for u in "https://www.capital.com.tr/pdf/500ciro2026-7.pdf" "https://www.capital.com.tr/pdf/500TABLO_ciro_2024w.pdf"; do
-            curl -sSL -A "mid-market-tool-collector" -o c.pdf "$u" -w "%{http_code} %{size_download}\n" || true
-            pdfinfo c.pdf | head -5 || true
-            pdftotext -layout c.pdf - | head -80 || true
-            echo ----; pdftotext -layout c.pdf - | sed -n '400,430p' || true
-            echo =====
-          done
-      - name: Fortune Türkiye ve Bilişim 500
+          curl -sSL -A "mid-market-tool-collector" -o c.pdf "https://www.capital.com.tr/pdf/500ciro2026-7.pdf"
+          pdfinfo c.pdf | grep -E "Pages|Page size"
+          for p in 1 2 3 4 5 6 7 8 9 10 11 12; do echo "p$p chars: $(pdftotext -f $p -l $p c.pdf - | wc -c)"; done
+          pdfimages -list c.pdf | head -30
+          pdftotext -f 2 -l 2 -layout c.pdf - | head -40
+          pdftoppm -f 3 -l 3 -r 200 -png c.pdf pg
+          ls pg*; tesseract pg-03.png - -l tur --psm 6 2>/dev/null | head -60 || tesseract pg-3.png - -l tur --psm 6 | head -60
+      - name: Bilişim 500 dijital
         run: |
-          for u in "https://www.fortuneturkey.com/fortune500" "https://www.fortuneturkey.com" "https://www.bilisim500.com"; do
-            echo "== $u"; curl -sSL -A "mid-market-tool-collector" -m 30 -o p.html "$u" -w "%{http_code} %{url_effective} %{size_download}\n" || true
-            grep -oiE 'href="[^"]*(500|liste|list|siralama|ranking)[^"]*"' p.html | sort -u | head -40 || true
-          done
+          curl -sSL -A "mid-market-tool-collector" -m 30 -o b.html "https://bilisim500.com/dijital/index_icerik" -w "%{http_code} %{size_download}\n"
+          sed 's/<[^>]*>/ /g' b.html | tr -s ' \n' | head -c 3000; echo
+          grep -oiE '(href|src)="[^"]*"' b.html | sort -u | head -60
