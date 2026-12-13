@@ -1,0 +1,38 @@
+# Firma listeleri katmanı: KAP "Özet finansal bilgiler" (BIST şirketleri) → data/katman_firmalar.js
+# Elle çalıştırma: GitHub ▸ Actions ▸ "KAP finansallarını topla" ▸ Run workflow. Otomatik: her ayın 7'sinde (varsayılan dalda).
+name: KAP finansallarını topla
+on:
+  workflow_dispatch:
+    inputs:
+      limit: {description: 'Deneme için şirket sınırı (boş = hepsi)', required: false, default: ''}
+  schedule:
+    - cron: '0 4 7 * *'
+  push:
+    paths:
+      - 'toplayicilar/listeler/kap_finansal.py'
+      - '.github/workflows/kap_finansal_topla.yml'
+permissions:
+  contents: write
+concurrency:
+  group: firma-listeleri-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: KAP özet finansallar
+        # Kod değişince (push) yalnız 8 şirketle deneme yapar ve dosyaya yazmaz; tam toplama zamanlanmış/elle çalıştırmada
+        run: python toplayicilar/listeler/kap_finansal.py ${{ github.event_name == 'push' && '--limit 8' || (github.event.inputs.limit && format('--limit {0}', github.event.inputs.limit) || '') }}
+      - name: Değiştiyse kaydet
+        run: |
+          if git diff --quiet -- data/katman_firmalar.js; then echo "Değişiklik yok."; exit 0; fi
+          git config user.name "kap-finansal-toplayici"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/katman_firmalar.js
+          git commit -m "Firma listeleri: KAP finansalları güncellendi"
+          git pull --rebase origin "${GITHUB_REF_NAME}" && git push

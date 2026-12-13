@@ -165,20 +165,20 @@ def oku(tsvs, kaynak_url):
     for r in kayit: r['yil'] = yil; r['kaynak'] = KAYNAK; r['kaynak_url'] = kaynak_url
     return [r for r in kayit if r['ad']], yil
 
-def yaz(yeni, yillar):
+def yaz(yeni, yillar, kaynak=KAYNAK, url=SAYFA):
     eski = {'ad': 'Firma listeleri', 'guncelleme': None, 'kaynaklar': [], 'kayitlar': []}
     if os.path.exists(CIKTI):
         m = re.search(r'=\s*(\{.*\});?\s*$', open(CIKTI, encoding='utf-8').read(), re.S)
         if m:
             try: eski = json.loads(m.group(1))
             except Exception: pass
-    kalan = [r for r in eski.get('kayitlar', []) if not (r.get('kaynak') == KAYNAK and r.get('yil') in yillar)]
+    kalan = [r for r in eski.get('kayitlar', []) if not (r.get('kaynak') == kaynak and r.get('yil') in yillar)]
     kayitlar = kalan + yeni
-    kaynaklar = [k for k in eski.get('kaynaklar', []) if k.get('ad') != KAYNAK] + [{'ad': KAYNAK, 'url': SAYFA, 'yillar': sorted({r['yil'] for r in kayitlar if r.get('kaynak') == KAYNAK})}]
+    kaynaklar = [k for k in eski.get('kaynaklar', []) if k.get('ad') != kaynak] + [{'ad': kaynak, 'url': url, 'yillar': sorted({r['yil'] for r in kayitlar if r.get('kaynak') == kaynak})}]
     veri = {'ad': 'Firma listeleri', 'guncelleme': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d'), 'kaynaklar': kaynaklar, 'kayitlar': kayitlar}
     with open(CIKTI, 'w', encoding='utf-8') as f:
         f.write('// Firma listeleri katmanı (Mid Market Tool). GitHub toplayıcıları (toplayicilar/listeler/) bu dosyayı günceller; elle düzenlemeyin.\n')
-        f.write('// Biçim: {ad, guncelleme, kaynaklar, kayitlar: [{ad, il, sektor, yil, ciro, kar, ihr, calisan, sira, kaynak, kaynak_url}]}. Tutarlar TL, ihr USD; kar = vergi öncesi kâr.\n')
+        f.write('// Biçim: {ad, guncelleme, kaynaklar, kayitlar: [{ad, il, sektor, yil, ciro, kar, ihr, calisan, sira, kaynak, kaynak_url}]}. Tutarlar TL, ihr USD; kar = vergi öncesi kâr; KAP kayıtlarında aktif/ozkaynak/net_kar da var.\n')
         f.write('const KATMAN_FIRMALAR = ' + json.dumps(veri, ensure_ascii=False, separators=(',', ':')) + ';\n')
 
 def main():
