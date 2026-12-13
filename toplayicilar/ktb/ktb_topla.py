@@ -102,10 +102,11 @@ def il_tablosu(sayfalar):
     iller = {}
     for ad, rows in sayfalar:
         gruplar = None
-        for r in rows[:15]:
+        for r in rows[:20]:  # başlık satırı: "Tesis", "Oda", "Yatak" ayrı hücrelerde
             m = [sade(c) for c in r]
-            if sum('tesis' in c for c in m) >= 1 and any('yatak' in c for c in m):
-                kol = [i for i, c in enumerate(m) if 'tesis' in c]; gruplar = kol; break
+            ts = [i for i, c in enumerate(m) if 'tesis' in c and 'yatak' not in c and 'oda' not in c and len(c) < 30]
+            ys = [i for i, c in enumerate(m) if 'yatak' in c and 'tesis' not in c and len(c) < 30]
+            if ts and ys: gruplar = ts; break
         ust = ' '.join(sade(c) for r in rows[:10] for c in r if c)
         turler = [t for t in (('isletme', r'isletme belgeli'), ('yatirim', r'yatirim belgeli'), ('basit', r'basit konaklama')) if re.search(t[1], ust)]
         if not gruplar: continue
@@ -154,12 +155,15 @@ def main():
     il_v, tesis_v, okunan = {}, [], []
     for d in adaylar:
         if il_v and tesis_v: break
+        if il_v and okunan and len(okunan) > 6: break
         try: b = open(d['url'], 'rb').read() if os.path.exists(d['url']) else al(d['url'], True); S = tablo_oku(b, d['url'])
         except Exception as e: okunan.append({'url': d['url'], 'hata': str(e)[:120]}); continue
-        bas = [[str(c)[:30] for c in r if c not in (None, '')] for _, rows in S for r in rows[:6]]
-        okunan.append({'url': d['url'], 'sayfa': [n for n, _ in S], 'ilk_satirlar': bas[:8]})
+        bas = [[str(c)[:30] for c in r if c not in (None, '')] for _, rows in S for r in rows[:10]]
+        okunan.append({'url': d['url'], 'sayfa': [n for n, _ in S], 'ilk_satirlar': bas[:10]})
+        print('okundu:', d.get('metin', '')[:60]); [print('    ', x) for x in bas[:10]]
         if not il_v:
             iv, sh = il_tablosu(S)
+            iv = {k: v for k, v in iv.items() if v}
             if len(iv) >= 40: il_v = iv; rapor['il_kaynak'] = {'url': d['url'], 'metin': d.get('metin'), 'sayfa': sh}
         if not tesis_v:
             tv = tesis_listesi(S)

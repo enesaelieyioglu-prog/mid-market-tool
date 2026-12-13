@@ -29,7 +29,7 @@ jobs:
         run: python toplayicilar/ktb/ktb_topla.py
       - name: Değiştiyse kaydet
         run: |
-          git add -A data/katman_ktb.js toplayicilar/ktb/kesif.json 2>/dev/null || true
+          git add -A data/katman_ktb.js; git add -f toplayicilar/ktb/kesif.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "Değişiklik yok."; exit 0; fi
           git config user.name "ktb-toplayici"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
