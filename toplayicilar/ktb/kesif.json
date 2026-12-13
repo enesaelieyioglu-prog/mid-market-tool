@@ -1,0 +1,951 @@
+{
+ "tarih": "2026-12-13",
+ "sayfalar": [
+  {
+   "url": "https://yigm.ktb.gov.tr/",
+   "baslik": "Yatırım ve İşletmeler Genel Müdürlüğü - T.C. Kültür ve Turizm Bakanlığı",
+   "link": 90
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-9851/konaklama-istatistikleri.html",
+   "hata": "HTTP Error 404: Not Found"
+  },
+  {
+   "url": "https://www.ktb.gov.tr/",
+   "baslik": "T.C. Kültür ve Turizm Bakanlığı",
+   "link": 579
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-9851/turizm-istatistikleri.html",
+   "baslik": "Turizm İstatistikleri",
+   "link": 74
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-9579/turizm-tesisleri.html",
+   "baslik": "Turizm Tesisleri",
+   "link": 70
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-437740/2026-yili-turizm-tesisleri-birim-maliyetleri.html",
+   "baslik": "2026 yılı Turizm Tesisleri Birim Maliyetleri",
+   "link": 55
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-135269/turizm-istatistikleri.html",
+   "baslik": "Turizm İstatistikleri",
+   "link": 74
+  },
+  {
+   "url": "https://www.ktb.gov.tr/genel/bakanlikbelgelikonutlarAnasayfa.aspx",
+   "baslik": "T.C. Kültür ve Turizm Bakanlığı",
+   "link": 58
+  },
+  {
+   "url": "https://www.ktb.gov.tr/genel/sertifikalitesisler.aspx",
+   "baslik": "T.C. Kültür ve Turizm Bakanlığı",
+   "link": 63
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-288738/istatistikler.html",
+   "baslik": "İSTATİSTİKLER",
+   "link": 522
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-213203/resmi-turizm-istatistikleri.html",
+   "baslik": "Turizm İstatistikleri",
+   "link": 74
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-96695/istatistikler.html",
+   "baslik": "İstatistikler",
+   "link": 522
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-456343/konaklama-veri-girisi.html",
+   "baslik": "KONAKLAMA VERİ GİRİŞİ",
+   "link": 60
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-256653/resmi-istatistik-kalite-belgeleri.html",
+   "baslik": "RESMİ İSTATİSTİK KALİTE BELGELERİ",
+   "link": 55
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-249702/sinir-istatistikleri.html",
+   "baslik": "SINIR İSTATİSTİKLERİ",
+   "link": 61
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-201120/konaklama-istatistikleri.html",
+   "baslik": "KONAKLAMA İSTATİSTİKLERİ",
+   "link": 58
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-201131/tesis-istatistikleri.html",
+   "baslik": "TESİS İSTATİSTİKLERİ",
+   "link": 61
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-201144/deniz-turizm-isletmeleri-ve-yat-istatistikleri.html",
+   "baslik": "DENİZ TURİZM İŞLETMELERİ VE YAT İSTATİSTİKLERİ",
+   "link": 57
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-201150/turizm-istatistikleri-sisteme-giris.html",
+   "baslik": "Sisteme Giriş",
+   "link": 1
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-212878/turizm-istatistikleri-talebi-e-devlet.html",
+   "baslik": "Turizm İstatistikleri Talebi",
+   "link": 48
+  },
+  {
+   "url": "https://www.ktb.gov.tr/genel/searchhotelgenel.aspx?lang=tr",
+   "baslik": "T.C. Kültür ve Turizm Bakanlığı",
+   "link": 57
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-9579/!fGFQQ",
+   "baslik": "Çevreye Duyarlı Konaklama Tesisi Belgesi",
+   "link": 54
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-9579/!sGFQq",
+   "baslik": "Bisiklet Dostu Konaklama Tesisi Belgesi",
+   "link": 54
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-9579/!sGFQ2",
+   "baslik": "Basit Konaklama Turizm İşletmesi Belgesi",
+   "link": 53
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-9579/!aGFQ6",
+   "baslik": "Turizm Tesisi Tür ve Sınıfları",
+   "link": 53
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-9579/!sGFQg",
+   "baslik": "Tesis Belge Ücretleri",
+   "link": 54
+  },
+  {
+   "url": "https://www.ktb.gov.tr/genel/bakanlikbelgelikonutlar.aspx",
+   "baslik": "T.C. Kültür ve Turizm Bakanlığı",
+   "link": 56
+  },
+  {
+   "url": "https://www.ktb.gov.tr/genel/bakanlikbelgelikonutlariptal.aspx",
+   "baslik": "T.C. Kültür ve Turizm Bakanlığı",
+   "link": 56
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-9851/turizm-istatistikleri.html",
+   "baslik": "Turizm İstatistikleri",
+   "link": 74
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-9579/turizm-tesisleri.html",
+   "baslik": "Turizm Tesisleri",
+   "link": 70
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-437740/2026-yili-turizm-tesisleri-birim-maliyetleri.html",
+   "baslik": "2026 yılı Turizm Tesisleri Birim Maliyetleri",
+   "link": 55
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-456343/konaklama-veri-girisi.html",
+   "baslik": "KONAKLAMA VERİ GİRİŞİ",
+   "link": 60
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-256653/resmi-istatistik-kalite-belgeleri.html",
+   "baslik": "RESMİ İSTATİSTİK KALİTE BELGELERİ",
+   "link": 55
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-249702/sinir-istatistikleri.html",
+   "baslik": "SINIR İSTATİSTİKLERİ",
+   "link": 61
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-201120/konaklama-istatistikleri.html",
+   "baslik": "KONAKLAMA İSTATİSTİKLERİ",
+   "link": 58
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-201131/tesis-istatistikleri.html",
+   "baslik": "TESİS İSTATİSTİKLERİ",
+   "link": 61
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-201144/deniz-turizm-isletmeleri-ve-yat-istatistikleri.html",
+   "baslik": "DENİZ TURİZM İŞLETMELERİ VE YAT İSTATİSTİKLERİ",
+   "link": 57
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-201150/turizm-istatistikleri-sisteme-giris.html",
+   "baslik": "Sisteme Giriş",
+   "link": 1
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-212878/turizm-istatistikleri-talebi-e-devlet.html",
+   "baslik": "Turizm İstatistikleri Talebi",
+   "link": 48
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-135269/turizm-istatistikleri.html",
+   "baslik": "Turizm İstatistikleri",
+   "link": 74
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-249703/onceki-donemlere-ait-istatistikler.html",
+   "baslik": "Önceki Dönemlere Ait İstatistikler",
+   "link": 58
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-201121/bakanlik-belgeli-tesis-konaklama-istatistikleri.html",
+   "baslik": "Bakanlık Belgeli Tesis Konaklama İstatistikleri",
+   "link": 60
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-201122/belediye-belgeli-tesis-konaklama-istatistikleri.html",
+   "baslik": "Belediye Belgeli Tesis Konaklama İstatistikleri",
+   "link": 60
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-201136/bakanlik-belgeli-tesis-istatistikleri.html",
+   "baslik": "Bakanlık Belgeli Tesis İstatistikleri",
+   "link": 60
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-201137/belediye-belgeli-tesis-istatistikleri.html",
+   "baslik": "Belediye Belgeli Tesis İstatistikleri",
+   "link": 59
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-277167/cevreye-duyarli-turizm-isletme-belgeli--konaklama-tesisi-istatistikleri.html",
+   "baslik": "Çevreye Duyarlı Turizm İşletme Belgeli  Konaklama Tesisi İstatistikleri",
+   "link": 64
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-201145/yat-istatistikleri.html",
+   "baslik": "YAT İSTATİSTİKLERİ",
+   "link": 61
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-201146/deniz-turizmi-tesisleri-ve-araclari-istatistikleri.html",
+   "baslik": "Deniz Turizmi Tesisleri ve Araçları İstatistikleri",
+   "link": 66
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-212878/turizm-istatistikleri-talebi-e-devlet.html#pageContentBlock",
+   "baslik": "Turizm İstatistikleri Talebi",
+   "link": 48
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/kultur-bakanligi-turizm-istatistikleri-talebi?lang=en_US",
+   "hata": "HTTP Error 404: Not Found"
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/TR-9579/!Smqe",
+   "baslik": "Turizm Tesisleri",
+   "link": 70
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-9579/!fGFQQ",
+   "baslik": "Çevreye Duyarlı Konaklama Tesisi Belgesi",
+   "link": 54
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-9579/!sGFQq",
+   "baslik": "Bisiklet Dostu Konaklama Tesisi Belgesi",
+   "link": 54
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-9579/!sGFQ2",
+   "baslik": "Basit Konaklama Turizm İşletmesi Belgesi",
+   "link": 53
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-9579/!aGFQ6",
+   "baslik": "Turizm Tesisi Tür ve Sınıfları",
+   "link": 53
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-9579/!sGFQg",
+   "baslik": "Tesis Belge Ücretleri",
+   "link": 54
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-249703/onceki-donemlere-ait-istatistikler.html",
+   "baslik": "Önceki Dönemlere Ait İstatistikler",
+   "link": 58
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-201121/bakanlik-belgeli-tesis-konaklama-istatistikleri.html",
+   "baslik": "Bakanlık Belgeli Tesis Konaklama İstatistikleri",
+   "link": 60
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-201122/belediye-belgeli-tesis-konaklama-istatistikleri.html",
+   "baslik": "Belediye Belgeli Tesis Konaklama İstatistikleri",
+   "link": 60
+  },
+  {
+   "url": "https://www.ktb.gov.tr/TR-201136/bakanlik-belgeli-tesis-istatistikleri.html",
+   "baslik": "Bakanlık Belgeli Tesis İstatistikleri",
+   "link": 60
+  }
+ ],
+ "dosyalar": [
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/155881,2026-kasim-bakanlik-belgelixlsx.xlsx?0",
+   "metin": "Kasım 2026 Bakanlık Belgeli Konaklama Tesisi İstatistikleri",
+   "sayfa": "https://yigm.ktb.gov.tr/TR-201136/bakanlik-belgeli-tesis-istatistikleri.html"
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/145670,konaklama-yillik-b-lten-2025-ver2xlsx.xlsx?0",
+   "metin": "2025 YILI BAKANLIK BELGELİ KONAKLAMA İSTATİSTİKLERİ YILLIK BÜLTEN İÇİN TIKLAYINIZ",
+   "sayfa": "https://yigm.ktb.gov.tr/TR-201121/bakanlik-belgeli-tesis-konaklama-istatistikleri.html"
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/145776,yillik-bulten-2025xlsx.xlsx?0",
+   "metin": "BAKANLIK BELGELİ TESİS İSTATİSTİKLERİ 2025",
+   "sayfa": "https://yigm.ktb.gov.tr/TR-201131/tesis-istatistikleri.html"
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/139157,bakanlik-belgeli-tesis-yillik-bulten-2024xlsx.xlsx?0",
+   "metin": "BAKANLIK BELGELİ TESİS İSTATİSTİKLERİ 2024",
+   "sayfa": "https://yigm.ktb.gov.tr/TR-201131/tesis-istatistikleri.html"
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/155844,konaklama-aylik-b-lten-ekim-2026xlsx.xlsx?0",
+   "metin": "2026 YILI EKİM AYI BAKANLIK BELGELİ KONAKLAMA İSTATİSTİKLERİ AYLIK BÜLTEN İÇİN TIKLAYINIZ",
+   "sayfa": "https://yigm.ktb.gov.tr/TR-201121/bakanlik-belgeli-tesis-konaklama-istatistikleri.html"
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/123355,nisan-2024-isttatistikxlsx.xlsx?0",
+   "metin": "Bakanlığımızdan Belgeli Deniz Turizmi Tesisleri ve Deniz Turizmi Araçları İstatistiki Bilgiler",
+   "sayfa": "https://yigm.ktb.gov.tr/TR-201146/deniz-turizmi-tesisleri-ve-araclari-istatistikleri.html"
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/145395,2025yilliksinirbultenixlsx.xlsx?0",
+   "metin": "SINIR İSTATİSTİKLERİ YILLIK BÜLTENİ (2025)",
+   "sayfa": "https://yigm.ktb.gov.tr/TR-9851/turizm-istatistikleri.html"
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/155462,ekim-2026-haber-bulteni-171126xls.XLS?0",
+   "metin": "SINIR İSTATİSTİKLERİ EKİM AYI BÜLTENİ (2026)",
+   "sayfa": "https://yigm.ktb.gov.tr/TR-9851/turizm-istatistikleri.html"
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/133686,nisan-2025-haber-bultenixls.xls?0",
+   "metin": "",
+   "sayfa": "https://yigm.ktb.gov.tr/TR-9851/turizm-istatistikleri.html"
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/125765,agustos-2024-sinir-bultenixls.xls?0",
+   "metin": "",
+   "sayfa": "https://yigm.ktb.gov.tr/TR-249702/sinir-istatistikleri.html"
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/106454,ekim-2022-belediye-belgeli-aylik-bultenxlsx.xlsx?0",
+   "metin": "2022 YILI EKİM AYI BELEDİYE BELGELİ AYLIK BÜLTEN İÇİN TIKLAYINIZ",
+   "sayfa": "https://yigm.ktb.gov.tr/TR-201122/belediye-belgeli-tesis-konaklama-istatistikleri.html"
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/155880,2026-kasim-cevreye-duyarlixlsx.xlsx?0",
+   "metin": "Kasım 2026 Çevreye Duyarlı Konaklama Tesisi İstatistikleri",
+   "sayfa": "https://yigm.ktb.gov.tr/TR-201136/bakanlik-belgeli-tesis-istatistikleri.html"
+  }
+ ],
+ "il_kaynak": {
+  "url": "https://yigm.ktb.gov.tr/Eklenti/155881,2026-kasim-bakanlik-belgelixlsx.xlsx?0",
+  "metin": "Kasım 2026 Bakanlık Belgeli Konaklama Tesisi İstatistikleri",
+  "sayfa": "Sayfa1"
+ },
+ "okunan": [
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/155881,2026-kasim-bakanlik-belgelixlsx.xlsx?0",
+   "sayfa": [
+    "Sayfa1"
+   ],
+   "ilk_satirlar": [
+    [
+     "BAKANLIK BELGELİ TESİSLERİN OD"
+    ],
+    [
+     "İŞLETME BELGELİ",
+     "YATIRIM BELGELİ",
+     "BASİT KONAKLAMA İŞLETME BELGEL"
+    ],
+    [
+     "Şehir",
+     " Tesis \nSayısı",
+     " Oda \nSayısı",
+     " Yatak\n Sayısı",
+     " Tesis \nSayısı",
+     " Oda \nSayısı",
+     " Yatak\n Sayısı",
+     " Tesis \nSayısı",
+     " Oda \nSayısı",
+     " Yatak\n Sayısı"
+    ],
+    [
+     "Adana",
+     "52",
+     "3811",
+     "7648",
+     "1",
+     "264",
+     "556",
+     "74",
+     "1805",
+     "3610"
+    ],
+    [
+     "Adıyaman",
+     "11",
+     "614",
+     "1232",
+     "3",
+     "344",
+     "698",
+     "7",
+     "182",
+     "364"
+    ],
+    [
+     "Afyonkarahisar",
+     "44",
+     "4419",
+     "9524",
+     "6",
+     "810",
+     "1826",
+     "59",
+     "1839",
+     "4395"
+    ],
+    [
+     "Ağrı",
+     "43",
+     "1156",
+     "2300",
+     "0",
+     "0",
+     "0",
+     "36",
+     "1370",
+     "1849"
+    ],
+    [
+     "Aksaray",
+     "17",
+     "646",
+     "1296",
+     "2",
+     "151",
+     "252",
+     "16",
+     "480",
+     "960"
+    ],
+    [
+     "Amasya",
+     "34",
+     "827",
+     "1673",
+     "1",
+     "53",
+     "100",
+     "42",
+     "468",
+     "938"
+    ],
+    [
+     "Ankara",
+     "221",
+     "16369",
+     "33043",
+     "4",
+     "446",
+     "935",
+     "140",
+     "4957",
+     "8911"
+    ]
+   ]
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/145670,konaklama-yillik-b-lten-2025-ver2xlsx.xlsx?0",
+   "sayfa": [
+    "İçindekiler",
+    "Geliş-Geceleme Yıl",
+    "Geliş-Geceleme Ay",
+    "Yıllara Göre Dağılım",
+    "Ay",
+    "Tür Sınıf",
+    "Ülke Grupları Yıl",
+    "Ülke Grupları Tür",
+    "İl İlçe",
+    "Ankara",
+    "Antalya",
+    "Aydın",
+    "İstanbul",
+    "İzmir",
+    "Muğla"
+   ],
+   "ilk_satirlar": [
+    [
+     "İçindekiler"
+    ],
+    [
+     "1",
+     "İŞLETME VE BASİT BELGELİ  KONA"
+    ],
+    [
+     "2",
+     "İŞLETME VE BASİT BELGELİ  KONA"
+    ],
+    [
+     "3",
+     "İŞLETME VE BASİT BELGELİ  KONA"
+    ],
+    [
+     "4",
+     "İŞLETME VE BASİT BELGELİ  KONA"
+    ],
+    [
+     "5",
+     "İŞLETME VE BASİT BELGELİ  KONA"
+    ],
+    [
+     "6",
+     "İŞLETME VE BASİT BELGELİ  KONA"
+    ],
+    [
+     "7",
+     "İŞLETME VE BASİT BELGELİ  KONA"
+    ],
+    [
+     "8",
+     "İŞLETME VE BASİT BELGELİ  KONA"
+    ],
+    [
+     "9",
+     "ANKARA"
+    ]
+   ]
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/145776,yillik-bulten-2025xlsx.xlsx?0",
+   "sayfa": [
+    "İçindekiler",
+    "Yıllara Göre T.S.",
+    "Yıllara Göre Y.S.",
+    "Kon. Tes.Tür.Göre T.S.",
+    "Kon. Tes.Türlerine Göre Y.S.",
+    "İstatistiki B. B. T.S.",
+    "İstatistiki B. B. Y.S.",
+    "Yeme içme Tes.Tür Göre T.S.",
+    "Eğl Tes.Tür Göre T.S.",
+    "Dğr Tes.Tür Göre T.S.",
+    "Sınıf Göre T. S.",
+    "Sınıf Göre Y.S.",
+    "Yıl",
+    "İst. B.B. Konkalama",
+    "İl",
+    "İl İlçe",
+    "Basit Belge",
+    "Tür  ve Sınıf",
+    "TR1 İstanbul Konaklama",
+    "TR2 Batı Marmara Konaklama",
+    "TR3 Ege Konaklama",
+    "TR4 Doğu Marmara Konaklama",
+    "TR5 Batı Anadolu Konaklama",
+    "TR6 Akdeniz Konaklama",
+    "TR7 Orta Anadolu Konaklama",
+    "TR8 Batı Karadeniz Konaklama",
+    "TR9 Doğu Karadeniz Konaklama",
+    "TRA Kuzeydoğu A. Konaklama",
+    "TRB Ortadoğu A. Konaklama",
+    "TRC Güneydoğu A. Konaklama",
+    "Tr.Snf.  Yemeİçme",
+    "İst. B.B. Yemeİçme",
+    "TR1 İstanbul Yemeİçme",
+    "TR2 Batı Marmara Yemeİçme",
+    "TR3 Ege Yemeİçme",
+    "TR4 Doğu Marmara Yemeİçme",
+    "TR5 Batı A. Yemeİçme",
+    "TR6 Akdeniz Yemeİçme",
+    "TR7 Orta A. Yemeİçme",
+    "TR8 Batı Karadeniz Yemeİçme",
+    "TR9 Doğu Karadeniz Yemeİçme",
+    "TRA Kuzeydoğu A. Yemeİçme",
+    "TRB Ortadoğu A. Yemeİçme",
+    "TRC Güneydoğu A. Yemeİçme",
+    "Tr.Snf. Eğlence",
+    "İst. B.B. Eğlence",
+    "TR1 İstanbul Eğlence",
+    "TR2 Batı Marmara Eğlence",
+    "TR3 Ege Eğlence",
+    "TR4 Doğu Marmara Eğlence",
+    "TR5 Batı A. Eğlence",
+    "TR6 Akdeniz Eğlence",
+    "TR7 Orta A. Eğlence",
+    "TR8 Batı Karadeniz Eğlence",
+    "TR9 Doğu Karadeniz Eğlence",
+    "TRA Kuzeydoğu A. Eğlence",
+    "TRB Ortadoğu A. Eğlence",
+    "TRC Güneydoğu A. Eğlence",
+    "Tr.Snf. Diğer",
+    "İst. B.B. Diğer",
+    "TR1 İstanbul Diğer",
+    "TR2 Batı Marmara Diğer",
+    "TR3 Ege Diğer",
+    "TR4 Doğu Marmara Diğer",
+    "TR5 Batı A. Diğer",
+    "TR6 Akdeniz Diğer",
+    "TR7 Orta A. Diğer",
+    "TR8 Batı Karadeniz Diğer",
+    "TR9 Doğu Karadeniz Diğer",
+    "TRA Kuzeydoğu A. Diğer",
+    "TRB Ortadoğu A. Diğer",
+    "TRC Güneydoğu A. Diğer"
+   ],
+   "ilk_satirlar": [
+    [
+     "İçindekiler"
+    ],
+    [
+     "1",
+     "YILLARA GÖRE TURİZM BELGELİ KO"
+    ],
+    [
+     "2",
+     "YILLARA GÖRE TURİZM BELGELİ KO"
+    ],
+    [
+     "3",
+     "TÜRLERİNE GÖRE TURİZM BELGELİ "
+    ],
+    [
+     "4",
+     "TÜRLERİNE GÖRE TURİZM BELGELİ "
+    ],
+    [
+     "5",
+     "İSTATİSTİKİ BÖLGE BİRİMLERİ SI"
+    ],
+    [
+     "6",
+     "İSTATİSTİKİ BÖLGE BİRİMLERİ SI"
+    ],
+    [
+     "7",
+     "TURİZM BELGELİ YEME_İÇME TESİS"
+    ],
+    [
+     "8",
+     "TURİZM BELGELİ EĞLENCE YERLERİ"
+    ],
+    [
+     "9",
+     "TÜR VE SINIFLARINA GÖRE TURİZM"
+    ]
+   ]
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/139157,bakanlik-belgeli-tesis-yillik-bulten-2024xlsx.xlsx?0",
+   "sayfa": [
+    "İçindekiler",
+    "Yıllara Göre T.S.",
+    "Yıllara Göre Y.S.",
+    "Kon. Tes.Tür.Göre T.S.",
+    "Kon. Tes.Türlerine Göre Y.S.",
+    "İstatistiki B. B. T.S.",
+    "İstatistiki B. B. Y.S.",
+    "Yeme içme Tes.Tür Göre T.S.",
+    "Eğl Tes.Tür Göre T.S.",
+    "Dğr Tes.Tür Göre T.S.",
+    "Sınıf Göre T. S.",
+    "Sınıf Göre Y.S.",
+    "Yıl",
+    "İst. B.B. Konkalama",
+    "İl",
+    "İl İlçe",
+    "Basit Belge",
+    "Tür  ve Sınıf",
+    "TR1 İstanbul Konaklama",
+    "TR2 Batı Marmara Konaklama",
+    "TR3 Ege Konaklama",
+    "TR4 Doğu Marmara Konaklama",
+    "TR5 Batı Anadolu Konaklama",
+    "TR6 Akdeniz Konaklama",
+    "TR7 Orta Anadolu Konaklama",
+    "TR8 Batı Karadeniz Konaklama",
+    "TR9 Doğu Karadeniz Konaklama",
+    "TRA Kuzeydoğu A. Konaklama",
+    "TRB Ortadoğu A. Konaklama",
+    "TRC Güneydoğu A. Konaklama",
+    "Tr.Snf.  Yemeİçme",
+    "İst. B.B. Yemeİçme",
+    "TR1 İstanbul Yemeİçme",
+    "TR2 Batı Marmara Yemeİçme",
+    "TR3 Ege Yemeİçme",
+    "TR4 Doğu Marmara Yemeİçme",
+    "TR5 Batı A. Yemeİçme",
+    "TR6 Akdeniz Yemeİçme",
+    "TR7 Orta A. Yemeİçme",
+    "TR8 Batı Karadeniz Yemeİçme",
+    "TR9 Doğu Karadeniz Yemeİçme",
+    "TRA Kuzeydoğu A. Yemeİçme",
+    "TRB Ortadoğu A. Yemeİçme",
+    "TRC Güneydoğu A. Yemeİçme",
+    "Tr.Snf. Eğlence",
+    "İst. B.B. Eğlence",
+    "TR1 İstanbul Eğlence",
+    "TR2 Batı Marmara Eğlence",
+    "TR3 Ege Eğlence",
+    "TR4 Doğu Marmara Eğlence",
+    "TR5 Batı A. Eğlence",
+    "TR6 Akdeniz Eğlence",
+    "TR7 Orta A. Eğlence",
+    "TR8 Batı Karadeniz Eğlence",
+    "TR9 Doğu Karadeniz Eğlence",
+    "TRA Kuzeydoğu A. Eğlence",
+    "TRB Ortadoğu A. Eğlence",
+    "TRC Güneydoğu A. Eğlence",
+    "Tr.Snf. Diğer",
+    "İst. B.B. Diğer",
+    "TR1 İstanbul Diğer",
+    "TR2 Batı Marmara Diğer",
+    "TR3 Ege Diğer",
+    "TR4 Doğu Marmara Diğer",
+    "TR5 Batı A. Diğer",
+    "TR6 Akdeniz Diğer",
+    "TR7 Orta A. Diğer",
+    "TR8 Batı Karadeniz Diğer",
+    "TR9 Doğu Karadeniz Diğer",
+    "TRA Kuzeydoğu A. Diğer",
+    "TRB Ortadoğu A. Diğer",
+    "TRC Güneydoğu A. Diğer"
+   ],
+   "ilk_satirlar": [
+    [
+     "İçindekiler"
+    ],
+    [
+     "1",
+     "YILLARA GÖRE TURİZM BELGELİ KO"
+    ],
+    [
+     "2",
+     "YILLARA GÖRE TURİZM BELGELİ KO"
+    ],
+    [
+     "3",
+     "TÜRLERİNE GÖRE TURİZM BELGELİ "
+    ],
+    [
+     "4",
+     "TÜRLERİNE GÖRE TURİZM BELGELİ "
+    ],
+    [
+     "5",
+     "İSTATİSTİKİ BÖLGE BİRİMLERİ SI"
+    ],
+    [
+     "6",
+     "İSTATİSTİKİ BÖLGE BİRİMLERİ SI"
+    ],
+    [
+     "7",
+     "TURİZM BELGELİ YEME_İÇME TESİS"
+    ],
+    [
+     "8",
+     "TURİZM BELGELİ EĞLENCE YERLERİ"
+    ],
+    [
+     "9",
+     "TÜR VE SINIFLARINA GÖRE TURİZM"
+    ]
+   ]
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/155844,konaklama-aylik-b-lten-ekim-2026xlsx.xlsx?0",
+   "sayfa": [
+    "İçindekiler",
+    "Geliş-Geceleme Yıl",
+    "Geliş-Geceleme Ay",
+    "Ay",
+    "Tür Sınıf",
+    "Ülke Grupları",
+    "Ülke Grupları Küm.",
+    "İl",
+    "Ankara",
+    "Antalya",
+    "Aydın",
+    "İstanbul",
+    "İzmir",
+    "Muğla"
+   ],
+   "ilk_satirlar": [
+    [
+     "İçindekiler"
+    ],
+    [
+     "1",
+     "İŞLETME VE BASİT BELGELİ  KONA"
+    ],
+    [
+     "2",
+     "İŞLETME VE BASİT BELGELİ  KONA"
+    ],
+    [
+     "3",
+     "İŞLETME VE BASİT BELGELİ  KONA"
+    ],
+    [
+     "4",
+     "İŞLETME VE BASİT BELGELİ  KONA"
+    ],
+    [
+     "5",
+     "İŞLETME VE BASİT BELGELİ  KONA"
+    ],
+    [
+     "6",
+     "İŞLETME VE BASİT BELGELİ  KONA"
+    ],
+    [
+     "7",
+     "İŞLETME VE BASİT BELGELİ  KONA"
+    ],
+    [
+     "8",
+     "ANKARA"
+    ],
+    [
+     "9",
+     "ANTALYA"
+    ]
+   ]
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/123355,nisan-2024-isttatistikxlsx.xlsx?0",
+   "sayfa": [
+    "Sayfa1"
+   ],
+   "ilk_satirlar": [
+    [
+     "BAKANLIĞIMIZDAN BELGELİ DENİZ "
+    ],
+    [
+     "YAT KAPASİTESİ "
+    ],
+    [
+     "TESİS SAYISI",
+     "DENİZDE",
+     "KARADA",
+     "TOPLAM YAT KAPASİTESİ"
+    ],
+    [
+     "TURİZM İŞLETME BELGELİ",
+     "KRUVAZİYER GEMİ LİMANI",
+     "4"
+    ],
+    [
+     "YAT LİMANI",
+     "19",
+     "8376",
+     "2982",
+     "11358"
+    ],
+    [
+     "YAT YANAŞMA YERİ / RIHTIM VE İ",
+     "11",
+     "1295",
+     "63",
+     "1358"
+    ],
+    [
+     "YAT ÇEKEK YERLERİ",
+     "5",
+     "827",
+     "827"
+    ],
+    [
+     "TURİZM YATIRIM BELGELİ",
+     "YAT LİMANI",
+     "5",
+     "1892",
+     "256",
+     "1732"
+    ],
+    [
+     "YAT YANAŞMA YERİ / RIHTIM VE İ",
+     "1",
+     "150",
+     "150"
+    ],
+    [
+     "GENEL TOPLAM",
+     "45",
+     "11713",
+     "4128",
+     "15425"
+    ]
+   ]
+  },
+  {
+   "url": "https://yigm.ktb.gov.tr/Eklenti/145395,2025yilliksinirbultenixlsx.xlsx?0",
+   "sayfa": [
+    "Kapak",
+    "Toplam Ziyaretçi Sayısı",
+    "Kişiler",
+    "Açıklamalar-Yöntem",
+    "Önsöz",
+    "Kavramlar-Tanımlar",
+    "İçindekiler",
+    "A-Yıl-Aya Göre G. Ziyaretçi",
+    "B-Yıl-Ay Göre Günübirlikçi",
+    "C-Mil Göre G.Yabancı",
+    "T1-Yıl-Aya Göre G. Yabancı",
+    "T2-Mil-TaşıtA. Göre G.Yabancı",
+    "T3-Ay-TaşıtA. Göre G.Yabancı",
+    "T4-İl-TaşıtA. Göre G.Yabancı",
+    "T5-SınırK.-Ay Göre G.Yabancı",
+    "T6-Mil-Yıl Göre G.Yabancı",
+    "T7-Mil-Ay Göre G.Yabancı",
+    "T8-Mil-SınırK Göre G.Yabancı",
+    "T9-Ay-Yıl Göre Y.Günübirlikçi",
+    "T10-SınırK. Ay Göre Y.Günübirl.",
+    "T11-GirişK-Mil.GöreY.Günübirl.",
+    "T12-SınırK.-Yıl Göre Y.Günübir.",
+    "T13-Yıl-Ay Göre Ç.Ziyaretçi",
+    "T14-Mil-TaşıtA. Göre Ç.Yabancı",
+    "T15-Ay-TaşıtA. Göre Ç Yabancı",
+    "T16-SınırK.-TaşıtA Göre Ç.Yab.",
+    "T17-SınırK.-Ay Göre Ç.Yabancı"
+   ],
+   "ilk_satirlar": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  }
+ ]
+}
