@@ -127,7 +127,7 @@ function firmRows() {
   for (const f of S.firms.values()) {
     const r = f.by[y]; if (!r || !inList(r)) continue;
     if (isHaric(f.id) && !S.ui.showHaric) continue; if (S.ui.fhedef && !(S.ov[f.id] && S.ov[f.id].hedef)) continue;
-    if (fil && f.il !== fil) continue; if (fs && f.isic !== fs) continue;
+    if (fil && f.il !== fil) continue; if (fs && f.isic !== fs) continue; if (!fskUygun(f) || !sirUygun(r)) continue;
     if (fey && eyStatus(f.id) !== fey) continue;
     if (fes && (fes === 'Kamu Sektörü' ? !f.kamuK : f.eySek !== fes)) continue; if (fal && f.eyAlt !== fal) continue; if (fbg && f.bolgeG !== fbg) continue; if (fof && f.ofis !== fof) continue;
     if (q && !f.names.some(n => trl(n).includes(q))) continue;
@@ -140,11 +140,10 @@ function sortRows(rows, key, getters) { const s = S.ui.sort[key]; if (!s) return
   return rows.sort((a, b) => { const x = g(a), z = g(b); if (x == null && z == null) return 0; if (x == null) return 1; if (z == null) return -1; return (x < z ? -1 : x > z ? 1 : 0) * s.d; }); }
 function th(key, c, label, num) { const s = S.ui.sort[key]; const ar = s && s.c === c ? (s.d > 0 ? ' ▲' : ' ▼') : ''; return `<th class="${num ? 'n' : ''}" data-sort="${key}|${c}">${label}${ar}</th>`; }
 function filterBar() {
-  const sectors = [...new Set([...S.firms.values()].map(f => f.isic))].sort((a, b) => a.localeCompare(b, 'tr'));
   const ils = [...new Set([...S.firms.values()].map(f => f.il).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
-  return `<div class="toolbar"><label>Ara (eski unvanlar dahil)<input type="search" data-ui="q" value="${esc(S.ui.q || '')}" placeholder="firma adı…" style="min-width:240px"></label>
+  return `<div class="fo-ana">${sektorSecici()}${siraSecici()}<label class="fo-ara"><span class="fsk-l">Ara (eski unvanlar dahil)</span><input type="search" data-ui="q" value="${esc(S.ui.q || '')}" placeholder="firma adı…"></label></div>
+  <div class="toolbar fo-ek">
    <label>İl<select data-ui="fil"><option value="">Tümü</option>${ils.map(i => `<option ${i === S.ui.fil ? 'selected' : ''}>${esc(i)}</option>`).join('')}</select></label>
-   <label>Sektör (ISIC)<select data-ui="fsec" style="max-width:260px"><option value="">Tümü</option>${sectors.map(i => `<option ${i === S.ui.fsec ? 'selected' : ''}>${esc(i)}</option>`).join('')}</select></label>
    <label>${sekSisAd()}<select data-ui="fes" style="max-width:240px"><option value="">Tümü</option>${[...Object.keys(SEKTOR.liderler).filter(k => [...S.firms.values()].some(f => f.eySek === k || (k === 'Kamu Sektörü' && f.kamuK)))].map(i => `<option ${i === S.ui.fes ? 'selected' : ''}>${esc(i)}</option>`).join('')}</select></label>
    ${S.ui.fes && S.ui.fes !== 'Kamu Sektörü' ? `<label>Alt sektör<select data-ui="fal" style="max-width:220px"><option value="">Tümü</option>${[...new Set([...S.firms.values()].filter(f => f.eySek === S.ui.fes).map(f => f.eyAlt).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr')).map(i => `<option ${i === S.ui.fal ? 'selected' : ''}>${esc(i)}</option>`).join('')}</select></label>` : ''}
    <label>Bölge grubu<select data-ui="fbg"><option value="">Tümü</option>${grupListesi().map(i => `<option ${i === S.ui.fbg ? 'selected' : ''} value="${esc(i)}">${i === 'Diğer bölgeler' ? 'Çekirdek Marmara dışı' : esc(i)}</option>`).join('')}</select></label>
@@ -153,19 +152,23 @@ function filterBar() {
    <label class="small" style="flex-direction:row;align-items:center;gap:4px;align-self:flex-end"><input type="checkbox" data-chk="showHaric" ${S.ui.showHaric ? 'checked' : ''}> Analiz dışını da göster</label>
    <label>EY durumu<select data-ui="fey"><option value="">Tümü</option><option value="aktif" ${S.ui.fey === 'aktif' ? 'selected' : ''}>EY · aktif</option><option value="gecmis" ${S.ui.fey === 'gecmis' ? 'selected' : ''}>EY · geçmiş</option><option value="yok" ${S.ui.fey === 'yok' ? 'selected' : ''}>EY yok</option></select></label></div>`;
 }
+const FIRMA_G = {ad: x => x.f.name, il: x => x.f.il, sira: x => x.r.cr, d: x => x.d, ns: x => x.r.ns, g: x => x.g, emp: x => x.r.emp, de: x => x.de, ey: x => eyStatus(x.f.id)};
 function renderFirmalar() {
   const y = S.ui.year, by = S.ui.base;
   let rows = firmRows();
-  const G = {ad: x => x.f.name, il: x => x.f.il, sira: x => x.r.cr, d: x => x.d, ns: x => x.r.ns, g: x => x.g, emp: x => x.r.emp, de: x => x.de, ey: x => eyStatus(x.f.id)};
   if (!S.ui.sort.firm) S.ui.sort.firm = {c: 'sira', d: 1};
-  rows = sortRows(rows, 'firm', G);
+  rows = sortRows(rows, 'firm', FIRMA_G);
+  const LIM = 2500;
   $('#view').innerHTML = `<h2>Firmalar</h2><p class="sub">${y} listesindeki firmalar. Bir firmaya tıklayın: yıllara göre veriler, kaynaklar ve EY engagement geçmişi açılır.</p>
   ${toolbarYears(false)}
   ${filterBar()}
-  <p class="muted small">${rows.length} firma</p>
+  ${sektorCipleri()}
+  ${firmaOzet(rows)}
+  <div class="fo-bar"><span class="muted small">${fmtN(rows.length)} firma${rows.length > LIM ? ` · ilk ${fmtN(LIM)} gösteriliyor, Excel'e tümü aktarılır` : ''}</span>
+   <button class="b pri" data-fxl title="Görünen listenin (ya da seçili firmaların) bütün yıllardaki verisini Excel'e aktarır">⤓ Excel'e aktar · ${S.sel.size ? S.sel.size + ' seçili' : 'tüm veri'}</button></div>
   <div id="bulkwrap">${topluBar()}</div>
   <div class="scroll" style="max-height:640px"><table class="t"><thead><tr><th style="width:22px"><input type="checkbox" id="selAll" title="Görünen tümünü seç"></th>${th('firm', 'ad', 'Firma')}${th('firm', 'il', 'İl')}<th style="min-width:200px">Liste · ${sekSisAd()}</th>${th('firm', 'sira', 'Sıra ' + y, 1)}${th('firm', 'd', 'Δ sıra (' + by + ')', 1)}${th('firm', 'ns', 'Net satış ' + y, 1)}${th('firm', 'g', 'YBBO ' + by + '→' + y, 1)}${th('firm', 'emp', 'Çalışan ' + y, 1)}${th('firm', 'de', 'Δ çalışan', 1)}${th('firm', 'ey', 'EY')}</tr></thead><tbody>
-  ${rows.slice(0, 1200).map(x => `<tr class="click${isHaric(x.f.id) ? ' haric' : ''}" data-fid="${x.f.id}"><td>${selBox(x.f.id)}</td><td>${esc(x.f.name)}${x.f.names.length > 1 ? '<div class="src">eski: ' + esc(x.f.names.slice(0, -1).join(' | ')) + '</div>' : ''}</td><td>${esc(x.f.il || '–')}<div class="src">${esc(x.f.ofis)} ofisi</div></td><td>${listPill(x.r.l)}<div class="src">${esc(x.f.eySek)}</div></td><td class="n">${x.r.cr}</td><td class="n">${x.d == null ? '<span class="muted">yeni</span>' : x.d > 0 ? '▲' + x.d : x.d < 0 ? '▼' + (-x.d) : '–'}</td><td class="n">${fmtTL(x.r.ns)}</td><td class="n">${fmtP(x.g)}</td><td class="n">${fmtN(x.r.emp)}</td><td class="n">${x.de == null ? '–' : (x.de > 0 ? '+' : '') + fmtN(x.de)}</td><td>${eyPill(x.f.id)}</td></tr>`).join('')}
+  ${rows.slice(0, LIM).map(x => `<tr class="click${isHaric(x.f.id) ? ' haric' : ''}" data-fid="${x.f.id}"><td>${selBox(x.f.id)}</td><td>${esc(x.f.name)}${x.f.names.length > 1 ? '<div class="src">eski: ' + esc(x.f.names.slice(0, -1).join(' | ')) + '</div>' : ''}</td><td>${esc(x.f.il || '–')}<div class="src">${esc(x.f.ofis)} ofisi</div></td><td>${listPill(x.r.l)}<div class="src">${esc(x.r.l === 2 && x.f.tur ? x.f.tur : x.f.eySek)}</div></td><td class="n">${x.r.cr}</td><td class="n">${x.d == null ? '<span class="muted">yeni</span>' : x.d > 0 ? '▲' + x.d : x.d < 0 ? '▼' + (-x.d) : '–'}</td><td class="n">${fmtTL(x.r.ns)}</td><td class="n">${fmtP(x.g)}</td><td class="n">${fmtN(x.r.emp)}</td><td class="n">${x.de == null ? '–' : (x.de > 0 ? '+' : '') + fmtN(x.de)}</td><td>${eyPill(x.f.id)}</td></tr>`).join('')}
   </tbody></table></div><p class="src">YBBO: yıllık bileşik büyüme (nominal TL). Δ çalışan yalnızca iki yılda da açıklayan firmalar için. Boş (–) = veri açıklanmamış.</p>`;
 }
 
