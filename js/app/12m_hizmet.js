@@ -70,11 +70,22 @@ function hzIsoEsle(ad, m) {
   return null;
 }
 
+// Kaynaklar arası aynı firma anahtarı: unvan kökü (genel ekler atılır); kök tek kelimeyse il de eklenir
+const HZ_EK = new Set(['ao', 'tao', 'tas', 'ab', 'aas']);
+function hzGrupAnahtar(k, ikisi) {
+  const w = (typeof dnKok === 'function' ? dnKok(k.ad) : trl(k.ad).split(/[^a-z0-9]+/)).filter(x => x && !HZ_EK.has(x));
+  if (!w.length || w.join('').length < 4) return ikisi ? [null, null] : null;
+  const a = w.slice(0, 3).join(' ') + (w.length === 1 ? '|' + keyName(k.il || '') : '');
+  // yedek anahtar: ayırt edici ilk kelime (≥5 harf, genel değil) + il — "Turkcell" ↔ "TURKCELL İLETİŞİM HİZMETLERİ A.Ş."
+  const b = w[0].length >= 5 && !HZ_GENEL.has(w[0]) && k.il ? 'i:' + w[0] + '|' + keyName(k.il) : null;
+  return ikisi ? [a, b] : a;
+}
+
 // buildModel() sonunda çağrılır: İSO modeli ve eşleştirici hazırken
 function hariciEkle() {
   Object.assign(HZ, {eslesen: 0, yeni: 0, hizmet: 0}); const kay = new Map();
   for (const f of S.firms.values()) delete f.harici;
-  const yeni = [];
+  const yeni = [], grup = new Map(); // kaynaklar arası tekilleştirme (Capital "Migros" = KAP "MİGROS TİCARET A.Ş.")
   for (const k of hariciKayitlar()) {
     k._isoFid = null; if (!k.ad) continue;
     const ks = k.kaynak || 'Diğer'; const ky = kay.get(ks) || {ad: ks, kayit: 0, eslesen: 0, yeni: 0, yillar: new Set()}; kay.set(ks, ky); ky.kayit++;
@@ -83,16 +94,21 @@ function hariciEkle() {
     const m = matchName(k.ad), fid = hzIsoEsle(k.ad, m);
     if (fid) { k._isoFid = fid; const f = S.firms.get(fid); (f.harici || (f.harici = [])).push(k); HZ.eslesen++; ky.eslesen++; continue; }
     if (!Object.keys(yl).length) continue; // yıl/büyüklük bilgisi olmayan kayıt yalnız il görünümünde kalır
-    yeni.push([k, yl]); ky.yeni++;
+    const [gk, gk2] = hzGrupAnahtar(k, true), g = (gk && grup.get(gk)) || (gk2 && grup.get(gk2));
+    if (g) { // aynı firma başka kaynakta: yılları birleştir (önce gelen kaynağın değeri öncelikli)
+      g[2].push(k); for (const [y, v] of Object.entries(yl)) { const h = g[1][y] || (g[1][y] = {});
+        for (const [f, x] of Object.entries(v)) if (h[f] == null) h[f] = x; else if (f === 'kaynak' && !String(h.kaynak).includes(x)) h.kaynak += ' · ' + x; }
+      if (!g[0].sektor && k.sektor) g[0].sektor = k.sektor; if (!g[0].kod && k.kod) g[0].kod = k.kod; continue; }
+    const yl2 = JSON.parse(JSON.stringify(yl)), e = [k, yl2, [k]]; yeni.push(e); if (gk) grup.set(gk, e); if (gk2 && !grup.has(gk2)) grup.set(gk2, e); ky.yeni++;
   }
   const rows = [];
-  for (const [k, yl] of yeni) {
+  for (const [k, yl, kl] of yeni) {
     const tur = k.tur || 'Diğer hizmet', hz = hizmetMi(tur);
     for (const [y, v] of Object.entries(yl)) {
       if (v.ciro == null && v.calisan == null && v.kapasite == null && v.aktif == null) continue;
       rows.push({id: k.id, y: +y, l: 2, rk: null, prk: null, nm: k.ad, il: k.il || null, ilsrc: 0, ilce: k.ilce || null, isic: k.sektor || tur, nace: null, oda: k.oda || null, web: k.web || null,
         ns: v.ciro ?? null, ps: null, bkd: null, oz: v.ozkaynak ?? null, akt: v.aktif ?? null, vok: v.kar ?? v.net_kar ?? null, favok: v.favok ?? null, ihr: v.ihr != null ? v.ihr / 1e3 : null, emp: v.calisan ?? null,
-        kamu: 0, yab: 0, halka: k.kod ? 1 : 0, src: v.kaynak || k.kaynak, origin: 'harici', hz, tur, kap: v.kapasite ?? null, _k: k});
+        kamu: 0, yab: 0, halka: k.kod ? 1 : 0, src: v.kaynak || k.kaynak, origin: 'harici', hz, tur, kap: v.kapasite ?? null, _k: k, _kl: kl});
     }
   }
   // yıl içinde ciroya göre sıra (birleşik sıra 1000+)
@@ -100,13 +116,13 @@ function hariciEkle() {
   for (const L of Object.values(byY)) { L.sort((a, b) => (b.ns || 0) - (a.ns || 0) || (b.emp || 0) - (a.emp || 0)); L.forEach((r, i) => { r.rk = i + 1; r.cr = 1000 + i + 1; }); }
   for (const r of rows) {
     if (r._ilOrj === undefined) r._ilOrj = r.il; const oi = S.ov[r.id] && S.ov[r.id].il; r.il = oi || r._ilOrj;
-    let f = S.firms.get(r.id); if (!f) { f = {id: r.id, by: {}, names: [], harici: [r._k]}; S.firms.set(r.id, f); } f.by[r.y] = r;
+    let f = S.firms.get(r.id); if (!f) { f = {id: r.id, by: {}, names: [], harici: r._kl}; S.firms.set(r.id, f); } f.by[r.y] = r;
   }
   S.rows = S.rows.concat(rows);
   const yeniIds = new Set(rows.map(r => r.id));
   for (const id of yeniIds) { const f = S.firms.get(id), ys = Object.keys(f.by).map(Number).sort(), last = f.by[ys[ys.length - 1]], k = last._k;
     Object.assign(f, {ys, lastY: ys[ys.length - 1], name: last.nm, names: [last.nm], il: last.il, ilce: last.ilce, isic: last.isic, nace: null, oda: last.oda, web: last.web,
-      own: 'Yerli özel', halka: !!last.halka, hz: last.hz, tur: last.tur, harici: [k]});
+      own: 'Yerli özel', halka: !!last.halka, hz: last.hz, tur: last.tur, harici: last._kl});
     const es = eySektor(f.name, last.tur === 'Sanayi (İSO dışı)' ? (k.sektor || '') : '', null, f.own);
     f.eySek = HZ_EY[last.tur] || (es.sek !== 'Sınıflandırılmamış' ? es.sek : 'Diğer hizmetler'); f.eyAlt = k.sektor || last.tur; f.eyLider = SEKTOR.liderler[f.eySek] || ''; f.eyKay = 'Tür: ' + last.tur; f.kamuK = false;
     f.bolge = MAPREG[f.il] || ''; f.bolgeG = bolgeGrubu(f.il, f.ilce); f.ofis = eyOfis(f.il);
