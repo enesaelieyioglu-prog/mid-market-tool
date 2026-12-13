@@ -67,8 +67,16 @@ def kesfet(sinir=60):
             if DOSYA.search(v): dosyalar.append({'url': v, 'metin': txt, 'sayfa': u}); continue
             if ILGI.search(txt + ' ' + v) and v not in gor and v not in kuyruk and not re.search(r'\.(pdf|docx?|jpe?g|png|zip)(\?|$)', v, re.I): kuyruk.append(v)
         time.sleep(1.5)
-    tek = {d['url']: d for d in dosyalar}
-    return sayfalar, list(tek.values())
+    tek = {}
+    for d in dosyalar:  # aynı ek dosya (Eklenti/<no>) iki alan adında da görünür; birini tut
+        k = re.sub(r'^https?://[^/]+', '', d['url']).lower()
+        if k not in tek or (not tek[k]['metin'] and d['metin']): tek[k] = d
+    def oncelik(d):
+        m = sade(d['metin'] + ' ' + d['url'])
+        if re.search(r'bakanlik belgeli konaklama tesisi istatistik|bakanlik belgelixlsx', m): return 0
+        if 'belgeli' in m and ('konaklama' in m or 'tesis' in m) and 'cevreye' not in m and 'belediye' not in m: return 1
+        return 2
+    return sayfalar, sorted(tek.values(), key=oncelik)
 
 def tablo_oku(b, url):
     """xls/xlsx → [[hücre…]…] (ilk sayfa ve diğer sayfalar birleşik, sayfa adıyla)"""
