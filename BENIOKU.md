@@ -164,3 +164,7 @@ LinkedIn otomatik taranmaz (kullanım koşulları ve KVKK). Kişi verisi yalnız
 - Tür (otel, sağlık, bilişim, lojistik, perakende, enerji, finans, sanayi…) sektör metninden ya da unvandan tahmin edilir.
 - Üst çubuktaki **Kapsam** seçimi: Tümü / Sanayi (mal) / Hizmet. **Liste** seçimine "Diğer listeler" eklenir.
 - GitHub toplayıcıları `data/katman_firmalar.js` dosyasını (KATMAN_FIRMALAR) doldurduğunda uygulama açılışta okur.
+
+### Otomatik firma listeleri (GitHub toplayıcısı)
+
+`toplayicilar/listeler/capital500.py`, Capital 500 PDF tablolarını (2022, 2023, 2025 verileri; yeni yıl yayımlanınca kendiliğinden) OCR ile okuyup `data/katman_firmalar.js` dosyasına yazar. GitHub ▸ Actions ▸ **Firma listelerini topla** ayda bir kendiliğinden çalışır, istediğinizde **Run workflow** ile elle de çalıştırabilirsiniz. Güncel veriyi almak için depoyu çekmeniz (GitHub Desktop ▸ Pull) yeterli. OCR nadiren yanlış okuyabilir; şüpheli değeri firma kartındaki kaynaktan kontrol edin. Fortune 500 Türkiye otomatik erişime kapalı; Excel ile yükleyin.
