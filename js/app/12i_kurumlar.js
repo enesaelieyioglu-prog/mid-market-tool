@@ -4,7 +4,7 @@
    İL GÖRÜNÜMÜ: seçilen ildeki tüm olasılıklar (İSO sanayi firmaları + kurum katmanı) tek listede; tür, oda ve oda türüne göre süzülür. */
 'use strict';
 
-const KR_TURLER = ['Otel / konaklama', 'Hastane / sağlık', 'Özel üniversite / eğitim', 'Bilişim / yazılım', 'Lojistik / taşımacılık', 'Ticaret / perakende', 'İnşaat / müteahhitlik', 'Enerji / altyapı hizmeti',
+const KR_TURLER = ['Otel / konaklama', 'Seyahat / tur operatörü', 'Hastane / sağlık', 'Özel üniversite / eğitim', 'Bilişim / yazılım', 'Lojistik / taşımacılık', 'Ticaret / perakende', 'İnşaat / müteahhitlik', 'Enerji / altyapı hizmeti',
   'Finans / sigorta', 'Holding / yatırım', 'Hizmet ihracatçısı', 'Diğer hizmet', 'Sanayi (İSO dışı)', 'Ticaret odası üyesi', 'Sanayi odası üyesi', 'Diğer'];
 const KR_SUT = { // Excel başlığı (sadeleştirilmiş) → alan
   tur: ['tur', 'kurumturu', 'tip', 'kategori'], ad: ['kurumadi', 'firmaadi', 'unvan', 'ad', 'kurulusadi', 'isletmeadi', 'tesisadi'],
@@ -68,7 +68,7 @@ function ilKayitlari() {
   return L;
 }
 
-const KR_RENK = {'Sanayi (İSO 500)': '#23232C', 'Sanayi (İSO İkinci 500)': '#6B6B78', 'Otel / konaklama': '#2457A6', 'Hastane / sağlık': '#147A4A', 'Özel üniversite / eğitim': '#7A4FB5',
+const KR_RENK = {'Sanayi (İSO 500)': '#23232C', 'Sanayi (İSO İkinci 500)': '#6B6B78', 'Otel / konaklama': '#2457A6', 'Seyahat / tur operatörü': '#5B86C9', 'Hastane / sağlık': '#147A4A', 'Özel üniversite / eğitim': '#7A4FB5',
   'Hizmet ihracatçısı': '#C27C0E', 'Ticaret odası üyesi': '#0F6E8C', 'Sanayi odası üyesi': '#8C5A3C', 'Diğer': '#A3A3B0'};
 const krRenk = t => KR_RENK[t] || '#A3A3B0';
 const odaKisa = o => String(o || '').replace(' Ticaret ve Sanayi Odası', ' TSO').replace(' Sanayi Odası', ' SO').replace(' Ticaret Odası', ' TO');

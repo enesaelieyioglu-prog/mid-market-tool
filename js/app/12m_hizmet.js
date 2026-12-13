@@ -13,13 +13,14 @@
 const HZ = {eslesen: 0, yeni: 0, hizmet: 0, kaynaklar: []};
 const HZ_HIZMET_DISI = new Set(['Sanayi (İSO dışı)', 'Sanayi odası üyesi']);
 const hizmetMi = tur => !HZ_HIZMET_DISI.has(tur);
-const HZ_EY = {'Otel / konaklama': 'Gayrimenkul, Turizm ve İnşaat', 'Hastane / sağlık': 'Sağlık ve Yaşam Bilimleri', 'Özel üniversite / eğitim': 'Kamu ve Sosyal Sektör',
+const HZ_EY = {'Otel / konaklama': 'Gayrimenkul, Turizm ve İnşaat', 'Seyahat / tur operatörü': 'Gayrimenkul, Turizm ve İnşaat', 'Hastane / sağlık': 'Sağlık ve Yaşam Bilimleri', 'Özel üniversite / eğitim': 'Kamu ve Sosyal Sektör',
   'Bilişim / yazılım': 'Teknoloji, Medya ve Telekom', 'Lojistik / taşımacılık': 'İleri Üretim, Otomotiv ve Mobilite', 'Ticaret / perakende': 'Tüketici Ürünleri ve Perakende',
   'İnşaat / müteahhitlik': 'Gayrimenkul, Turizm ve İnşaat', 'Enerji / altyapı hizmeti': 'Enerji ve Kaynaklar', 'Finans / sigorta': 'Finansal Hizmetler', 'Holding / yatırım': 'Holding / çok sektörlü'};
 // Sektör metni veya unvandan tür tahmini (ilk eşleşen kural)
 const HZ_KURAL = [
   [/elektrik.?elek|beyaz esya|enerji uretim/, 'Sanayi (İSO dışı)'],
-  [/otel|hotel|turizm|tatil|resort|konaklama|termal/, 'Otel / konaklama'],
+  [/otel|hotel|resort|konaklama|termal|tatil koy/, 'Otel / konaklama'],
+  [/seyahat|acente|tur operat|servis turistik|odeon turizm|ekim turizm|gezinomi|jolly|etstur|ets ersoy/, 'Seyahat / tur operatörü'],
   [/hastane|saglik|medikal|medical|tip merkez|klinik|hospital/, 'Hastane / sağlık'],
   [/universite|egitim|okul|kolej|akademi/, 'Özel üniversite / eğitim'],
   [/bilisim|yazilim|software|teknoloji|telekom|iletisim|bilgisayar|veri merkez|internet|medya|yayin/, 'Bilişim / yazılım'],
@@ -29,9 +30,15 @@ const HZ_KURAL = [
   [/banka|bank\b|sigorta|finans|leasing|faktoring|katilim|yatirim menkul|emeklilik/, 'Finans / sigorta'],
   [/holding/, 'Holding / yatırım'],
   [/perakende|market|magaza|ticaret|toptan|dagitim|e-ticaret|retail|otomotiv pazarlama/, 'Ticaret / perakende'],
-  [/sanayi|uretim|imalat|fabrika|tekstil|konfeksiyon|gida|icecek|kimya|metal|celik|makine|plastik|otomotiv|ilac|tutun|cimento|gubre|lastik|kagit|ambalaj|cam|mobilya|maden|kuyum|tarim|savunma|insaat malzeme|seramik|elektronik|kablo|beyaz/, 'Sanayi (İSO dışı)']
+  [/turizm tasimacilik|personel tasima|servis ticaret/, 'Lojistik / taşımacılık'],
+  [/sanayi|uretim|imalat|fabrika|tekstil|konfeksiyon|gida|icecek|kimya|metal|celik|makine|plastik|otomotiv|ilac|tutun|cimento|gubre|lastik|kagit|ambalaj|cam|mobilya|maden|kuyum|tarim|savunma|insaat malzeme|seramik|elektronik|kablo|beyaz/, 'Sanayi (İSO dışı)'],
+  [/turizm|tatil/, 'Otel / konaklama']   // yalnız "turizm" geçen unvan: başka faaliyet kelimesi yoksa konaklama say
 ];
 function hzTurTahmin(ad, sektor) {
+  const a = ad ? trl(ad) : ''; // unvan açıkça otel/acente diyorsa genel sektör metninden önce gelir
+  if (/otel|hotel|resort|konaklama/.test(a)) return 'Otel / konaklama';
+  if (/seyahat|acente|tur operat|servis turistik|odeon turizm|ekim turizm|gezinomi|jolly|etstur|ets ersoy/.test(a)) return 'Seyahat / tur operatörü';
+  if (/turizm tasimacilik|personel tasima/.test(a)) return 'Lojistik / taşımacılık';
   for (const metin of [sektor, ad]) { if (!metin) continue; const t = trl(metin); for (const [re, tur] of HZ_KURAL) if (re.test(t)) return tur; }
   return null;
 }

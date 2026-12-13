@@ -55,6 +55,6 @@ const TQ_SEKTOR = {
   hizmet: ['Turizm ve konaklama', 'Sağlık turizmi ve sağlık hizmetleri', 'Eğitim', 'Bilişim ve yazılım', 'Film, dizi ve yayıncılık', 'Oyun ve e-spor',
     'Lojistik ve taşımacılık', 'Yönetim danışmanlığı', 'Tasarım', 'Yurt dışı müteahhitlik, mühendislik ve mimarlık', 'Diğer hizmetler'],
   // Kurum katmanındaki tür → hizmet sektörü
-  kurumTur: {'Otel / konaklama': 'Turizm ve konaklama', 'Hastane / sağlık': 'Sağlık turizmi ve sağlık hizmetleri', 'Özel üniversite / eğitim': 'Eğitim',
+  kurumTur: {'Otel / konaklama': 'Turizm ve konaklama', 'Seyahat / tur operatörü': 'Turizm ve konaklama', 'Hastane / sağlık': 'Sağlık turizmi ve sağlık hizmetleri', 'Özel üniversite / eğitim': 'Eğitim',
     'Hizmet ihracatçısı': 'Diğer hizmetler', 'Ticaret odası üyesi': 'Diğer hizmetler', 'Sanayi odası üyesi': null, 'Diğer': null}
 };
