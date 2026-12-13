@@ -12,11 +12,11 @@ const KR_SUT = { // Excel başlığı (sadeleştirilmiş) → alan
   ciro: ['ciro', 'cirotl', 'netsatistl', 'netsatis', 'gelirtl'], ihr: ['hizmetihracatiusd', 'ihracatusd', 'ihracat', 'hizmetihracati'],
   kapasite: ['kapasite', 'yatak', 'yataksayisi', 'odasayisi', 'ogrencisayisi'], web: ['web', 'webadresi', 'internetadresi'], kaynak: ['kaynak', 'liste'], yil: ['yil', 'veriyili', 'donem'],
   sektor: ['sektor', 'faaliyetalani', 'sektoru', 'alan'], sira: ['sira', 'siralama', 'rank'], ciroOnceki: ['oncekiyilciro', 'ciroonceki', 'oncekiyilnetsatis', 'gecenyilciro'],
-  favok: ['favok', 'favoktl', 'ebitda'], kar: ['netkar', 'netkartl', 'donemnetkari', 'kar', 'vergiöncesikar', 'vergioncesikar'], aktif: ['aktif', 'aktiftoplami', 'toplamvarlik', 'toplamaktif'],
+  favok: ['favok', 'favoktl', 'ebitda'], kar: ['kar', 'vergioncesikar', 'vergioncesikartl', 'vok'], net_kar: ['netkar', 'netkartl', 'donemnetkari', 'donemkari'], esas_faaliyet_kari: ['esasfaaliyetkari', 'faaliyetkari', 'ebit'], aktif: ['aktif', 'aktiftoplami', 'toplamvarlik', 'toplamaktif'],
   ozkaynak: ['ozkaynak', 'ozkaynaklar', 'ozsermaye'], vkn: ['vkn', 'vergino', 'vergikimlikno'], kod: ['borsakodu', 'kod', 'hisse']
 };
 // Kaydın yıllık finansalları: kayit.yillar[yıl] = {ciro, calisan, ihr, favok, kar, aktif, ozkaynak, sira, kaynak}
-const KR_FIN = ['ciro', 'calisan', 'ihr', 'favok', 'kar', 'aktif', 'ozkaynak', 'sira', 'kapasite'];
+const KR_FIN = ['ciro', 'calisan', 'ihr', 'favok', 'esas_faaliyet_kari', 'kar', 'net_kar', 'aktif', 'ozkaynak', 'sira', 'kapasite'];
 const KR = {list: [], dosyalar: []};
 const odaTuru = o => { const s = String(o || ''); if (!s) return 'Bilinmiyor'; if (s === 'Kamu') return 'Kamu';
   if (/ticaret ve sanayi odas/i.test(s)) return 'Ticaret ve sanayi odası'; if (/sanayi odas/i.test(s)) return 'Sanayi odası'; if (/ticaret odas/i.test(s)) return 'Ticaret odası'; return 'Diğer'; };
@@ -36,7 +36,7 @@ async function krDosyaOku(file, varsayilanTur, varsayilanKaynak) {
       const tur = KR_TURLER.find(t => trl(t).startsWith(trl(String(o.tur || '')).slice(0, 4)) && o.tur) || varsayilanTur;
       const yil = numv(o.yil) || (typeof S !== 'undefined' && S.years ? Math.max(...S.years.filter(y => y < 2100)) : null);
       const rec = {id: 'K' + keyName(o.ad).slice(0, 40) + '-' + keyName(il || ''), tur: o.tur ? tur : (typeof hzTurTahmin === 'function' ? hzTurTahmin(o.ad, o.sektor) || varsayilanTur : varsayilanTur), ad: String(o.ad).trim(), il, ilce: o.ilce ? String(o.ilce).trim() : null, oda: o.oda ? String(o.oda).trim() : null,
-        calisan: numv(o.calisan), ciro: numv(o.ciro), ihr: numv(o.ihr), kapasite: numv(o.kapasite), favok: numv(o.favok), kar: numv(o.kar), aktif: numv(o.aktif), ozkaynak: numv(o.ozkaynak), sira: numv(o.sira),
+        calisan: numv(o.calisan), ciro: numv(o.ciro), ihr: numv(o.ihr), kapasite: numv(o.kapasite), favok: numv(o.favok), kar: numv(o.kar), net_kar: numv(o.net_kar), esas_faaliyet_kari: numv(o.esas_faaliyet_kari), aktif: numv(o.aktif), ozkaynak: numv(o.ozkaynak), sira: numv(o.sira),
         sektor: o.sektor ? String(o.sektor).trim() : null, vkn: o.vkn ? String(o.vkn).trim() : null, kod: o.kod ? String(o.kod).trim() : null, web: o.web ? String(o.web) : null, yil,
         kaynak: o.kaynak ? String(o.kaynak) : (varsayilanKaynak || file.name.replace(/\.(xlsx|xls|csv)$/i, '')), dosya: file.name};
       rec.yillar = {}; if (yil) { rec.yillar[yil] = {kaynak: rec.kaynak}; for (const k of KR_FIN) if (rec[k] != null) rec.yillar[yil][k] = rec[k];

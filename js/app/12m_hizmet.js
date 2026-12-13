@@ -91,7 +91,7 @@ function hariciEkle() {
     for (const [y, v] of Object.entries(yl)) {
       if (v.ciro == null && v.calisan == null && v.kapasite == null && v.aktif == null) continue;
       rows.push({id: k.id, y: +y, l: 2, rk: null, prk: null, nm: k.ad, il: k.il || null, ilsrc: 0, ilce: k.ilce || null, isic: k.sektor || tur, nace: null, oda: k.oda || null, web: k.web || null,
-        ns: v.ciro ?? null, ps: null, bkd: null, oz: v.ozkaynak ?? null, akt: v.aktif ?? null, vok: v.kar ?? null, favok: v.favok ?? null, ihr: v.ihr != null ? v.ihr / 1e3 : null, emp: v.calisan ?? null,
+        ns: v.ciro ?? null, ps: null, bkd: null, oz: v.ozkaynak ?? null, akt: v.aktif ?? null, vok: v.kar ?? v.net_kar ?? null, favok: v.favok ?? null, ihr: v.ihr != null ? v.ihr / 1e3 : null, emp: v.calisan ?? null,
         kamu: 0, yab: 0, halka: k.kod ? 1 : 0, src: v.kaynak || k.kaynak, origin: 'harici', hz, tur, kap: v.kapasite ?? null, _k: k});
     }
   }
@@ -130,10 +130,10 @@ function hariciKarti(fid) {
   const f = S.firms.get(fid); if (!f || !f.harici || !f.harici.length) return '';
   const satir = [];
   for (const k of f.harici) { const yl = k.yillar && Object.keys(k.yillar).length ? k.yillar : (k.yil ? {[k.yil]: k} : {});
-    for (const [y, v] of Object.entries(yl).sort((a, b) => b[0] - a[0])) satir.push(`<tr><td>${y}</td><td>${esc(v.kaynak || k.kaynak || '')}</td><td class="n">${fmtTL(v.ciro)}</td><td class="n">${fmtN(v.calisan)}</td><td class="n">${fmtTL(v.favok)}</td><td class="n">${fmtTL(v.kar)}</td><td class="n">${fmtTL(v.aktif)}</td><td class="n">${fmtTL(v.ozkaynak)}</td><td class="n">${v.ihr != null ? fmtN(v.ihr / 1e6) + ' mn $' : '–'}</td></tr>`); }
+    for (const [y, v] of Object.entries(yl).sort((a, b) => b[0] - a[0])) satir.push(`<tr><td>${y}</td><td>${esc(v.kaynak || k.kaynak || '')}</td><td class="n">${fmtTL(v.ciro)}</td><td class="n">${fmtN(v.calisan)}</td><td class="n">${fmtTL(v.favok ?? v.esas_faaliyet_kari)}</td><td class="n">${fmtTL(v.kar)}</td><td class="n">${fmtTL(v.net_kar)}</td><td class="n">${fmtTL(v.aktif)}</td><td class="n">${fmtTL(v.ozkaynak)}</td><td class="n">${v.ihr != null ? fmtN(v.ihr / 1e6) + ' mn $' : '–'}</td></tr>`); }
   const k0 = f.harici[0];
   return `<div class="card" style="margin-top:12px"><h3>Diğer kaynaklar <small>${f.harici.length} kayıt${k0.tur ? ' · ' + esc(k0.tur) : ''}${k0.sektor ? ' · ' + esc(k0.sektor) : ''}</small></h3>
-    ${satir.length ? `<div class="scroll"><table class="t"><thead><tr><th>Yıl</th><th>Kaynak</th><th class="n">Ciro</th><th class="n">Çalışan</th><th class="n">FAVÖK</th><th class="n">Kâr</th><th class="n">Aktif</th><th class="n">Özkaynak</th><th class="n">İhracat</th></tr></thead><tbody>${satir.join('')}</tbody></table></div>` : '<p class="muted small">Bu kayıtlarda finansal veri yok.</p>'}</div>`;
+    ${satir.length ? `<div class="scroll"><table class="t"><thead><tr><th>Yıl</th><th>Kaynak</th><th class="n">Ciro</th><th class="n">Çalışan</th><th class="n" title="FAVÖK; yoksa esas faaliyet kârı (KAP)">FAVÖK / EFK</th><th class="n">Vergi öncesi kâr</th><th class="n">Net kâr</th><th class="n">Aktif</th><th class="n">Özkaynak</th><th class="n">İhracat</th></tr></thead><tbody>${satir.join('')}</tbody></table></div>` : '<p class="muted small">Bu kayıtlarda finansal veri yok.</p>'}</div>`;
 }
 
 // ---------- Elle yükleme: toplayıcı dosyası ve KAP denetçi listesi ----------

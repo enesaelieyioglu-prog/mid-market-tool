@@ -168,3 +168,5 @@ LinkedIn otomatik taranmaz (kullanım koşulları ve KVKK). Kişi verisi yalnız
 ### Otomatik firma listeleri (GitHub toplayıcısı)
 
 `toplayicilar/listeler/capital500.py`, Capital 500 PDF tablolarını (2022, 2023, 2025 verileri; yeni yıl yayımlanınca kendiliğinden) OCR ile okuyup `data/katman_firmalar.js` dosyasına yazar. GitHub ▸ Actions ▸ **Firma listelerini topla** ayda bir kendiliğinden çalışır, istediğinizde **Run workflow** ile elle de çalıştırabilirsiniz. Güncel veriyi almak için depoyu çekmeniz (GitHub Desktop ▸ Pull) yeterli. OCR nadiren yanlış okuyabilir; şüpheli değeri firma kartındaki kaynaktan kontrol edin. Fortune 500 Türkiye otomatik erişime kapalı; Excel ile yükleyin.
+
+**KAP finansalları:** `toplayicilar/listeler/kap_finansal.py` her ay borsa şirketlerinin KAP'taki özet finansal bilgilerini (hasılat, brüt kâr, esas faaliyet kârı, vergi öncesi kâr, net kâr, aktif, özkaynak; 2023–2025) toplar. İSO'daki şirketlerin kartında "Diğer kaynaklar" altında, İSO dışındakiler (oteller, hastaneler, perakende, enerji, holdingler…) "Diğer listeler" firması olarak görünür.
