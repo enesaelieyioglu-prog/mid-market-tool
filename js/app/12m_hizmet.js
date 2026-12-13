@@ -136,23 +136,98 @@ function hariciKarti(fid) {
     ${satir.length ? `<div class="scroll"><table class="t"><thead><tr><th>Yıl</th><th>Kaynak</th><th class="n">Ciro</th><th class="n">Çalışan</th><th class="n">FAVÖK</th><th class="n">Kâr</th><th class="n">Aktif</th><th class="n">Özkaynak</th><th class="n">İhracat</th></tr></thead><tbody>${satir.join('')}</tbody></table></div>` : '<p class="muted small">Bu kayıtlarda finansal veri yok.</p>'}</div>`;
 }
 
-// Veri katmanları sayfası: hangi katmanda ne var
-function renderKatmanlar() {
-  const y = S.ui.year, isoN = new Set(S.rows.filter(r => r.l !== 2).map(r => r.id)).size;
-  const isoY = [...new Set(S.rows.filter(r => r.l !== 2).map(r => r.y))].sort();
-  const kart = (baslik, sayi, alt, detay, dugme) => `<div class="card kt-kart"><div class="kt-ust"><h3>${baslik}</h3>${dugme || ''}</div><div class="kt-sayi">${sayi}</div><div class="kt-alt">${alt}</div>${detay ? `<div class="kt-detay">${detay}</div>` : ''}</div>`;
-  const dn = typeof KATMAN_DENETIM !== 'undefined' && KATMAN_DENETIM ? KATMAN_DENETIM : null;
-  const kfd = typeof KATMAN_FIRMALAR !== 'undefined' && KATMAN_FIRMALAR ? KATMAN_FIRMALAR : null;
-  $('#view').innerHTML = `<div class="page-head"><div><h2>Veri katmanları</h2><p class="sub">Araçtaki her kaynak ayrı bir katman. İSO firmaları omurga; diğer listelerdeki firmalar İSO'da varsa o firmaya bağlanır, yoksa "Diğer listeler" olarak eklenir. Üst çubuktaki Liste ve Kapsam seçimleri tüm sayfaları süzer.</p></div>
-    <div class="row"><button class="b pri" data-krekle>Firma / kurum listesi yükle</button></div></div>
-  <div class="kt-grid">
-    ${kart('İSO 500 ve İkinci 500', fmtN(isoN), `sanayi firması · ${isoY[0]}–${isoY[isoY.length - 1]}`, 'Yeni yıl: Veri yönetimi ▸ İSO listesi yükle.', '<button class="b sm" data-go="veri">Veri yönetimi</button>')}
-    ${kart('Diğer listeler (hizmet ve İSO dışı)', fmtN(HZ.yeni), `yeni firma · ${fmtN(HZ.hizmet)} hizmet · ${fmtN(HZ.eslesen)} kayıt İSO firmasına bağlandı`, HZ.kaynaklar.length ? `<table class="t kt-t"><thead><tr><th>Kaynak</th><th class="n">Kayıt</th><th class="n">İSO'ya bağlanan</th><th class="n">Yeni firma</th><th>Yıllar</th></tr></thead><tbody>${HZ.kaynaklar.map(k => `<tr><td>${esc(k.ad)}</td><td class="n">${fmtN(k.kayit)}</td><td class="n">${fmtN(k.eslesen)}</td><td class="n">${fmtN(k.yeni)}</td><td>${k.yillar.join(', ') || '–'}</td></tr>`).join('')}</tbody></table>` : 'Henüz liste yok. Fortune 500 Türkiye, Capital 500, Bilişim 500, HİB, KAP finansalları ya da otel/hastane/üniversite listelerini yükleyin.', '<button class="b sm" data-krekle>Liste yükle</button>')}
-    ${kart('Toplayıcı verisi', kfd ? fmtN((kfd.kayitlar || []).length) : '–', kfd && kfd.guncelleme ? `kayıt · güncelleme ${esc(kfd.guncelleme)}` : 'toplayıcı henüz çalışmadı', kfd && kfd.kaynaklar ? kfd.kaynaklar.map(k => esc(k.ad || k)).join(' · ') : 'GitHub toplayıcıları çalıştığında bu dosyayı doldurur; uygulama açılışta okur.')}
-    ${kart('KAP denetçileri', dn ? fmtN((dn.kayitlar || []).length) : '–', dn ? `şirket · güncelleme ${esc(dn.guncelleme || '')}` : 'veri yok', 'Borsa şirketleri ve bağımsız denetim kuruluşları.', '<button class="b sm" data-go="denetim">Denetçiler</button>')}
-    ${kart('Kurumlar (il görünümü)', fmtN(KR.list.length), `kayıt · ${fmtN(KR.dosyalar.length)} dosya`, 'Otel, hastane, üniversite, oda üyesi listeleri. Büyüklük bilgisi olanlar firma listelerine de girer.', '<button class="b sm" data-go="ilg">İl görünümü</button>')}
-    ${kart('Kişiler', fmtN(typeof KS !== 'undefined' ? KS.list.length : 0), `kişi · ${fmtN(typeof KS !== 'undefined' ? KS.list.filter(ksEskiEY).length : 0)} eski EY'li`, 'Yalnızca bu bilgisayarda saklanır.', '<button class="b sm" data-go="kisiler">Kişiler</button>')}
-    ${kart('EY credentials', fmtN(S.creds.length), 'kayıt', 'EY verisi ▸ EY credentials.', '<button class="b sm" data-go="cred">Credentials</button>')}
-  </div>
-  <input type="file" id="fKurum" accept=".xlsx,.xls,.csv" hidden>`;
+// ---------- Elle yükleme: toplayıcı dosyası ve KAP denetçi listesi ----------
+// GitHub'dan indirilen data/katman_firmalar.js (ya da .json) dosyası depoyu çekmeden yüklenebilir; daha yeni olan kullanılır.
+async function hzYukle() {
+  const kf = await IDB.get('katmanFirmalarElle');
+  if (kf && typeof KATMAN_FIRMALAR !== 'undefined' && (kf.guncelleme || '') > (KATMAN_FIRMALAR.guncelleme || '')) Object.assign(KATMAN_FIRMALAR, kf, {_elle: true});
+  const dn = await IDB.get('denetimElle'); if (dn && dn.length) dnElleUygula(dn);
 }
+async function toplayiciDosyaOku(file) {
+  const t = await file.text(), m = t.match(/=\s*(\{[\s\S]*\})\s*;?\s*$/) || t.match(/^\s*(\{[\s\S]*\})\s*$/);
+  if (!m) throw new Error('Dosyada KATMAN_FIRMALAR verisi bulunamadı (katman_firmalar.js ya da .json bekleniyor).');
+  const d = JSON.parse(m[1]); if (!Array.isArray(d.kayitlar)) throw new Error('"kayitlar" listesi yok.');
+  d.guncelleme = d.guncelleme || new Date().toISOString().slice(0, 10);
+  await IDB.set('katmanFirmalarElle', d); Object.assign(KATMAN_FIRMALAR, d, {_elle: true}); return d.kayitlar.length;
+}
+const DN_GRUP_RE = [['EY', /^G[ÜU]NEY BA[ĞG]IMSIZ|ERNST/], ['Deloitte', /^DRT BA[ĞG]IMSIZ|DELOITTE/], ['PwC', /^PWC|PRICEWATERHOUSE/], ['KPMG', /^KPMG|AK[İI]S BA[ĞG]IMSIZ/], ['BDO', /^BDO /],
+  ['Grant Thornton', /GRANT THORNTON/], ['Mazars', /MAZARS|FORV[İI]S/], ['Baker Tilly', /BAKER T[İI]LLY/], ['PKF', /^PKF /], ['RSM', /^RSM /], ['Crowe', /CROWE|HSY DANI/], ['Nexia', /NEX[İI]A/]];
+const dnGrup = d => { const u = String(d || '').toLocaleUpperCase('tr'); for (const [g, re] of DN_GRUP_RE) if (re.test(u)) return g; return u ? 'Diğer' : ''; };
+function dnElleUygula(L) {
+  if (typeof KATMAN_DENETIM === 'undefined' || !KATMAN_DENETIM) return; const K = KATMAN_DENETIM;
+  K._orj = K._orj || K.kayitlar.slice(); const al = K.alanlar;
+  const satir = r => al.map(f => ({kod: r.kod, ad: r.ad, il: r.il, denetci: r.denetci, denetci_grup: dnGrup(r.denetci), uye_turu: 'Elle', yil: r.yil, kaynak_url: r.kaynak || 'Elle yükleme', guncelleme: r.at})[f] ?? null);
+  K.kayitlar = K._orj.concat(L.map(satir));
+  if (typeof DN !== 'undefined') { DN.hazir = false; DN.adIdx = null; }
+}
+async function dnDosyaOku(file) {
+  const wb = /\.(csv|txt)$/i.test(file.name) ? XLSX.read((await file.text()).replace(/^﻿/, ''), {type: 'string'}) : XLSX.read(await file.arrayBuffer(), {type: 'array'});
+  const SUT = {kod: ['kod', 'borsakodu', 'hisse', 'hissekodu'], ad: ['sirket', 'unvan', 'sirketunvani', 'firma', 'firmaadi', 'ad'], il: ['il', 'sehir'], denetci: ['denetci', 'denetimkurulusu', 'bagimsizdenetimkurulusu', 'denetcifirma'], yil: ['yil', 'donem']};
+  const out = [];
+  for (const sn of wb.SheetNames) { const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, raw: false, defval: null});
+    const hi = aoa.findIndex(r => r && r.some(c => SUT.denetci.includes(keyName(c)))); if (hi < 0) continue;
+    const map = aoa[hi].map(c => { const k = keyName(c); for (const [f, a] of Object.entries(SUT)) if (a.includes(k)) return f; return null; });
+    for (const a of aoa.slice(hi + 1)) { if (!a) continue; const o = {}; map.forEach((f, j) => { if (f && a[j] != null && a[j] !== '') o[f] = String(a[j]).trim(); });
+      if (!o.ad || !o.denetci) continue; out.push({kod: o.kod || ('E' + keyName(o.ad).slice(0, 12)).toUpperCase(), ad: o.ad, il: o.il || null, denetci: o.denetci, yil: +o.yil || new Date().getFullYear(), kaynak: file.name, at: new Date().toISOString()}); } }
+  if (!out.length) throw new Error('"Şirket" ve "Denetçi" (ya da Denetim kuruluşu) sütunları bulunamadı.');
+  const eski = ((await IDB.get('denetimElle')) || []).filter(r => r.kaynak !== file.name), L = eski.concat(out);
+  await IDB.set('denetimElle', L); dnElleUygula(L); return out.length;
+}
+function dnSablonIndir() {
+  const ws = XLSX.utils.aoa_to_sheet([['Borsa kodu', 'Şirket', 'İl', 'Denetçi', 'Yıl'], ['', 'Örnek Otelcilik A.Ş.', 'Antalya', 'Güney Bağımsız Denetim ve SMMM A.Ş.', 2025]]);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Denetçiler'); XLSX.writeFile(wb, 'Mid_Market_denetci_sablonu.xlsx');
+}
+function hzListeSablonIndir() {
+  const ws = XLSX.utils.aoa_to_sheet([['Firma adı', 'Sektör', 'İl', 'Yıl', 'Ciro (TL)', 'Önceki yıl ciro', 'Çalışan', 'FAVÖK', 'Net kâr', 'Aktif', 'Özkaynak', 'İhracat (USD)', 'VKN', 'Borsa kodu', 'Kaynak'],
+    ['Örnek Bilişim A.Ş.', 'Bilişim', 'İstanbul', 2025, 3100000000, 2000000000, 640, 700000000, 400000000, 2500000000, 1400000000, 12000000, '', '', 'Bilişim 500']]);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Firmalar'); XLSX.writeFile(wb, 'Mid_Market_firma_listesi_sablonu.xlsx');
+}
+// Tek dosya seçici: tür → okuyucu
+async function hzDosyaSec(tur) {
+  const inp = Object.assign(document.createElement('input'), {type: 'file', accept: tur === 'toplayici' ? '.js,.json' : '.xlsx,.xls,.csv', multiple: tur === 'iso' || tur === 'cred'});
+  inp.onchange = async () => {
+    for (const f of inp.files) { try {
+      if (tur === 'iso') { const r = await loadIsoFile(f); toast(`${f.name}: ${LISTNAME[r.l]} ${r.y} · ${fmtN(r.n)} firma`, 6000); }
+      else if (tur === 'cred') { const r = await loadCredFile(f); toast(`${f.name}: ${fmtN(r.n)} satır credential`, 6000); }
+      else if (tur === 'toplayici') { const n = await toplayiciDosyaOku(f); toast(`${fmtN(n)} kayıt toplayıcı verisi yüklendi.`); }
+      else if (tur === 'denetim') { const n = await dnDosyaOku(f); toast(`${fmtN(n)} şirket–denetçi kaydı yüklendi.`); }
+    } catch (e) { toast('Yüklenemedi: ' + e.message, 7000); } }
+    modelYenile();
+  };
+  inp.click();
+}
+
+// Veri katmanları sayfası: her katman, kaynağı ve elle yükleme yolu
+function renderKatmanlar() {
+  const isoN = new Set(S.rows.filter(r => r.l !== 2).map(r => r.id)).size, isoY = [...new Set(S.rows.filter(r => r.l !== 2).map(r => r.y))].sort();
+  const dn = typeof KATMAN_DENETIM !== 'undefined' && KATMAN_DENETIM ? KATMAN_DENETIM : null, kfd = typeof KATMAN_FIRMALAR !== 'undefined' && KATMAN_FIRMALAR ? KATMAN_FIRMALAR : null;
+  const dnElle = dn ? dn.kayitlar.filter(a => a[dn.alanlar.indexOf('uye_turu')] === 'Elle').length : 0;
+  const ks = typeof KS !== 'undefined' ? KS : {list: [], dosyalar: []};
+  const yk = (t, l, pri) => `<button class="b sm${pri ? ' pri' : ''}" data-hzyukle="${t}">${l}</button>`;
+  const kart = (o) => `<div class="card kt-kart${o.genis ? ' kt-genis' : ''}">
+    <div class="kt-ust"><div><h3>${o.baslik}</h3><div class="kt-kaynak">${o.kaynak}</div></div>${o.git ? `<button class="b sm" data-go="${o.git[0]}">${o.git[1]}</button>` : ''}</div>
+    <div class="kt-sayi">${o.sayi}</div><div class="kt-alt">${o.alt}</div>${o.detay ? `<div class="kt-detay">${o.detay}</div>` : ''}
+    <div class="kt-yukle"><span>Elle ekle</span>${o.yukle}</div></div>`;
+  $('#view').innerHTML = `<div class="page-head"><div><h2>Veri katmanları</h2><p class="sub">Her kaynak ayrı bir katman; her birine buradan elle dosya ekleyebilirsiniz. İSO firmaları omurga: diğer listelerdeki firmalar İSO'da varsa o firmaya bağlanır, yoksa "Diğer listeler" olarak eklenir. Üst çubuktaki Liste ve Kapsam seçimleri tüm sayfaları süzer.</p></div></div>
+  <div class="kt-grid">
+    ${kart({baslik: 'İSO 500 ve İkinci 500', kaynak: 'İstanbul Sanayi Odası · gömülü + yüklenen yıllar', sayi: fmtN(isoN), alt: `sanayi firması · ${isoY[0]}–${isoY[isoY.length - 1]}`, git: ['veri', 'Veri yönetimi'],
+      yukle: yk('iso', 'İSO Excel yükle', true)})}
+    ${kart({baslik: 'Diğer listeler (hizmet ve İSO dışı)', kaynak: 'Capital 500 (otomatik) · Fortune 500, Bilişim 500, HİB, KAP finansalları (elle)', sayi: fmtN(HZ.yeni), genis: true,
+      alt: `yeni firma · ${fmtN(HZ.hizmet)} hizmet · ${fmtN(HZ.eslesen)} kayıt İSO firmasına bağlandı`,
+      detay: HZ.kaynaklar.length ? `<table class="t kt-t"><thead><tr><th>Kaynak</th><th class="n">Kayıt</th><th class="n">İSO'ya bağlanan</th><th class="n">Yeni firma</th><th>Yıllar</th></tr></thead><tbody>${HZ.kaynaklar.map(k => `<tr><td>${esc(k.ad)}</td><td class="n">${fmtN(k.kayit)}</td><td class="n">${fmtN(k.eslesen)}</td><td class="n">${fmtN(k.yeni)}</td><td>${k.yillar.join(', ') || '–'}</td></tr>`).join('')}</tbody></table>` : '',
+      yukle: `<button class="b sm pri" data-krekle>Firma listesi yükle</button><button class="b sm" data-hzsablon>Şablon</button>`})}
+    ${kart({baslik: 'Toplayıcı verisi', kaynak: 'GitHub ▸ Actions ▸ Firma listelerini topla (ayda bir)', sayi: kfd ? fmtN((kfd.kayitlar || []).length) : '–',
+      alt: kfd && kfd.guncelleme ? `kayıt · güncelleme ${esc(kfd.guncelleme)}${kfd._elle ? ' · elle yüklendi' : ''}` : 'toplayıcı henüz çalışmadı',
+      detay: 'Depoyu çekmeden güncellemek için GitHub\'daki data/katman_firmalar.js dosyasını indirip buraya yükleyebilirsiniz.', yukle: yk('toplayici', 'katman_firmalar.js yükle')})}
+    ${kart({baslik: 'KAP denetçileri', kaynak: 'KAP BIST şirketleri (otomatik, ayda bir) + elle', sayi: dn ? fmtN(dn.kayitlar.length) : '–', alt: dn ? `kayıt · ${dnElle ? fmtN(dnElle) + ' elle · ' : ''}güncelleme ${esc(String(dn.guncelleme || '').slice(0, 10))}` : 'veri yok', git: ['denetim', 'Denetçiler'],
+      yukle: yk('denetim', 'Denetçi listesi yükle') + '<button class="b sm" data-dnsablon>Şablon</button>'})}
+    ${kart({baslik: 'Yüklenen kurum ve firma kayıtları', kaynak: 'KTB tesis listeleri, Sağlık Bakanlığı, YÖK, oda üye listeleri (elle)', sayi: fmtN(KR.list.length), alt: `kayıt · ${fmtN(KR.dosyalar.length)} dosya`, git: ['ilg', 'İl görünümü'],
+      yukle: `<button class="b sm pri" data-krekle>Kurum listesi yükle</button><button class="b sm" data-krsablon>Şablon</button>`})}
+    ${kart({baslik: 'Kişiler', kaynak: 'LinkedIn bağlantılarınız, EY alumni dizini, Sales Navigator listeleri (elle)', sayi: fmtN(ks.list.length), alt: `kişi · ${fmtN(ks.list.filter(ksEskiEY).length)} eski EY'li · ${fmtN(ks.list.filter(k => k.fid || k.kid).length)} firmayla eşleşti`, git: ['kisiler', 'Kişiler'],
+      detay: 'Yalnızca bu bilgisayarda saklanır.', yukle: `<button class="b sm pri" data-ksekle>Kişi listesi yükle</button><button class="b sm" data-kssablon>Şablon</button>`})}
+    ${kart({baslik: 'EY credentials', kaynak: 'EY iç kayıtları (elle)', sayi: fmtN(S.creds.length), alt: 'kayıt', git: ['cred', 'Credentials'], yukle: yk('cred', 'Credential Excel yükle', true)})}
+  </div>
+  <input type="file" id="fKurum" accept=".xlsx,.xls,.csv" hidden><input type="file" id="fKisi" accept=".xlsx,.xls,.csv" hidden>`;
+}
+document.addEventListener('click', e => { const el = e.target.closest('[data-hzyukle]'); if (el) { hzDosyaSec(el.dataset.hzyukle); return; }
+  if (e.target.closest('[data-dnsablon]')) { dnSablonIndir(); return; } if (e.target.closest('[data-hzsablon]')) { hzListeSablonIndir(); return; } });

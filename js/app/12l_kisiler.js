@@ -29,7 +29,7 @@ function ksEslestir() {
     const m = matchName(k.sirket); if (m.length && m[0].score >= REVIEW) { k.fid = m[0].fid; k.skor = m[0].score; }
     if (!k.fid) { const kk = keyName(k.sirket); for (const [key, id] of kur) if (kk.length >= 5 && (key.includes(kk) || kk.includes(key))) { k.kid = id; k.skor = 0.7; break; } } }
 }
-async function ksDosyaOku(file, hepsiEY) {
+async function ksDosyaOku(file, hepsiEY, kaynak) {
   const wb = /\.(csv|txt)$/i.test(file.name) ? XLSX.read((await file.text()).replace(/^\uFEFF/, ''), {type: 'string'}) : XLSX.read(await file.arrayBuffer(), {type: 'array'}); const out = [];
   for (const sn of wb.SheetNames) {
     const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, raw: false, defval: null});
@@ -39,11 +39,11 @@ async function ksDosyaOku(file, hepsiEY) {
       const ad = o.ad || [o.adi, o.soyad].filter(Boolean).join(' '); if (!ad) continue;
       const eyIsaret = hepsiEY || /^(evet|yes|true|1|x)$/i.test(o.ey || '');
       out.push({id: 'P' + keyName(ad) + '-' + keyName(o.url || o.sirket || ''), ad, unvan: o.unvan || '', sirket: o.sirket || '', onceki: o.onceki || '', eyIsaret,
-        eyBitis: o.eyBitis || '', eyBirim: o.eyBirim || '', yil: numv(o.yil), url: o.url || '', il: o.il || '', dosya: file.name}); }
+        eyBitis: o.eyBitis || '', eyBirim: o.eyBirim || '', yil: numv(o.yil), url: o.url || '', il: o.il || '', dosya: file.name, kaynak: kaynak || ''}); }
   }
   if (!out.length) throw new Error('"Ad Soyad" (veya First Name / Last Name) başlıklı sütun bulunamadı.');
   const m = new Map(KS.list.map(k => [k.id, k])); for (const k of out) m.set(k.id, Object.assign(m.get(k.id) || {}, k));
-  KS.list = [...m.values()]; KS.dosyalar = KS.dosyalar.filter(d => d.ad !== file.name).concat([{ad: file.name, n: out.length, ey: hepsiEY, at: new Date().toISOString()}]);
+  KS.list = [...m.values()]; KS.dosyalar = KS.dosyalar.filter(d => d.ad !== file.name).concat([{ad: file.name, n: out.length, ey: hepsiEY, kaynak: kaynak || '', at: new Date().toISOString()}]);
   ksEslestir(); await ksKaydet(); return out.length;
 }
 function ksSablonIndir() {
@@ -82,18 +82,29 @@ function renderKisiler() {
   : bosDurum('Henüz kişi listesi yok', `Kaynak önerileri: <b>EY alumni dizini</b> dışa aktarımı (en iyi kaynak), LinkedIn ▸ Ayarlar ▸ Verilerinizin kopyası ▸ <b>Bağlantılar</b> (Connections.csv), ya da Sales Navigator'da bulduğunuz kişilerle doldurduğunuz şablon. Firma kartlarındaki "Eski EY'lileri ara" bağlantıları aramayı LinkedIn'de sizin hesabınızla açar.`, '', '')}
   <input type="file" id="fKisi" accept=".xlsx,.xls,.csv" hidden>`;
 }
-function ksYukleModal() {
-  $('#mbody').innerHTML = `<h2>Kişi listesi yükle</h2><p class="sub">Excel veya CSV. "Ad Soyad" (ya da First Name + Last Name) zorunlu; Unvan/Position, Güncel şirket/Company, Önceki şirketler, Eski EY, EY ayrılış yılı, LinkedIn/URL varsa okunur. LinkedIn'in Connections.csv dosyası olduğu gibi yüklenebilir.</p>
-    <label class="chip" style="margin-bottom:14px"><input type="checkbox" id="ksHepsiEY">Bu listedeki herkes eski EY'li (ör. EY alumni dizini)</label>
-    <div><button class="b pri" data-kssec>Dosya seç</button></div>
-    <p class="small muted" style="margin-top:12px">Kişi verisi kişisel veridir: yalnızca bu bilgisayarda saklanır, ortak çalışma dosyasına ve depoya eklenmez.</p>`;
+const KS_KAYNAK = {
+  baglanti: {ad: 'LinkedIn bağlantılarım', ey: false, nasil: 'LinkedIn ▸ Ayarlar ve Gizlilik ▸ Veri gizliliği ▸ <b>Verilerinizin bir kopyasını alın</b> ▸ "Bağlantılar" seçin. E-postayla gelen arşivdeki <b>Connections.csv</b> dosyasını yükleyin. Önceki şirket bilgisi olmadığı için eski EY\'liler bu dosyadan çıkmaz; güncel şirketle eşleşme yapılır.'},
+  alumni: {ad: "EY alumni dizini", ey: true, nasil: 'EY Alumni ağı (alumni portalı / dizin) dışa aktarımını yükleyin. Listedeki herkes eski EY\'li sayılır; "Güncel şirket" sütunu firmalarla eşleşir.'},
+  salesnav: {ad: 'Sales Navigator listesi', ey: false, nasil: 'Sales Navigator\'da kaydettiğiniz kişi listesini (Ad, Unvan, Şirket, Önceki şirketler) Excel\'e aktarın ya da şablona yapıştırın. "Past company: EY" filtresiyle bulduklarınız için aşağıdaki kutuyu işaretleyin.'},
+  diger: {ad: 'Diğer liste', ey: false, nasil: 'Şablondaki sütunlarla hazırladığınız herhangi bir kişi listesi.'}
+};
+function ksYukleModal(tip) {
+  tip = tip || (S.ui.ksTip) || 'baglanti'; const k = KS_KAYNAK[tip];
+  $('#mbody').innerHTML = `<h2>Kişi listesi yükle</h2>
+    <div class="seg" role="tablist" style="margin:6px 0 12px">${Object.entries(KS_KAYNAK).map(([t, x]) => `<button class="${t === tip ? 'on' : ''}" data-kstip="${t}">${esc(x.ad)}</button>`).join('')}</div>
+    <p class="sub">${k.nasil}</p>
+    <p class="small muted">Okunan sütunlar: Ad Soyad (ya da First Name + Last Name, zorunlu), Unvan/Position, Güncel şirket/Company, Önceki şirketler, Eski EY, EY ayrılış yılı, Deneyim yılı, İl, LinkedIn/URL.</p>
+    <label class="chip ${k.ey ? 'on' : ''}" style="margin:6px 0 14px"><input type="checkbox" id="ksHepsiEY" ${k.ey ? 'checked' : ''}>Bu listedeki herkes eski EY'li</label>
+    <div class="row"><button class="b pri" data-kssec data-kskaynak="${esc(k.ad)}">Dosya seç</button><button class="b" data-kssablon>Şablon indir</button></div>
+    <p class="small muted" style="margin-top:12px">Kişi verisi kişisel veridir: yalnızca bu bilgisayarda saklanır, ortak çalışma dosyasına ve depoya eklenmez. LinkedIn otomatik taranmaz.</p>`;
   $('#modal').style.display = 'flex';
 }
 document.addEventListener('click', async e => { const q = s => e.target.closest(s); let el;
   if (q('[data-kssablon]')) { ksSablonIndir(); return; }
   if (q('[data-ksekle]')) { ksYukleModal(); return; }
-  if (q('[data-kssec]')) { const ey = $('#ksHepsiEY').checked, inp = $('#fKisi') || Object.assign(document.body.appendChild(document.createElement('input')), {type: 'file', id: 'fKisi', hidden: true}); inp.value = '';
-    inp.onchange = async () => { try { const n = await ksDosyaOku(inp.files[0], ey); $('#modal').style.display = 'none'; render(); toast(`${fmtN(n)} kişi yüklendi.`); } catch (err) { toast('Yüklenemedi: ' + err.message, 6000); } }; inp.click(); return; }
+  if ((el = q('[data-kstip]'))) { S.ui.ksTip = el.dataset.kstip; ksYukleModal(el.dataset.kstip); return; }
+  if ((el = q('[data-kssec]'))) { const ey = $('#ksHepsiEY').checked, kay = el.dataset.kskaynak || '', inp = $('#fKisi') || Object.assign(document.body.appendChild(document.createElement('input')), {type: 'file', id: 'fKisi', hidden: true}); inp.value = '';
+    inp.onchange = async () => { try { const n = await ksDosyaOku(inp.files[0], ey, kay); $('#modal').style.display = 'none'; render(); toast(`${fmtN(n)} kişi yüklendi.`); } catch (err) { toast('Yüklenemedi: ' + err.message, 6000); } }; inp.click(); return; }
   if ((el = q('[data-kssil]'))) { const ad = el.dataset.kssil; if (!confirm(`"${ad}" dosyasından yüklenen kişiler silinsin mi?`)) return; KS.list = KS.list.filter(k => k.dosya !== ad); KS.dosyalar = KS.dosyalar.filter(d => d.ad !== ad); await ksKaydet(); render(); return; }
 });
 document.addEventListener('change', e => { if (e.target.dataset.ksf) { S.ui.ks[e.target.dataset.ksf] = e.target.checked; render(); } });

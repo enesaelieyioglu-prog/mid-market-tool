@@ -120,7 +120,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#modal').
   S.extra = (await IDB.get('extra')) || {};
   S.ov = (await IDB.get('ov')) || {}; S.ayar = (await IDB.get('ayar')) || {}; applyAyar(); S._ayarPrev = JSON.parse(JSON.stringify(S.ayar));
   S.log = (await IDB.get('log')) || []; S.user = (await IDB.get('kullanici')) || ''; S.gor = Object.assign({gizli: [], ozetGizli: [], partner: false, sl: (typeof HIZMET !== 'undefined' && HIZMET.varsayilanOdak) || 'Tümü'}, (await IDB.get('gorunum')) || {}); await ortakBaslat();
-  S.dict = (await IDB.get('dict')) || {}; await tnYukle(); await krYukle(); await odakYukle();
+  S.dict = (await IDB.get('dict')) || {}; await tnYukle(); await krYukle(); await odakYukle(); if (typeof hzYukle === 'function') await hzYukle();
   buildModel(); recomputeMatches(); await ksYukle(); render();
   credLinkBaslat();
 })();

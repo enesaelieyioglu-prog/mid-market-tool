@@ -24,7 +24,7 @@ const ODA_TURLERI = ['Sanayi odası', 'Ticaret ve sanayi odası', 'Ticaret odas�
 async function krYukle() { KR.list = (await IDB.get('kurumlar')) || []; KR.dosyalar = (await IDB.get('kurumDosyalar')) || []; }
 async function krKaydet() { await IDB.set('kurumlar', KR.list); await IDB.set('kurumDosyalar', KR.dosyalar); }
 
-async function krDosyaOku(file, varsayilanTur) {
+async function krDosyaOku(file, varsayilanTur, varsayilanKaynak) {
   const wb = XLSX.read(await file.arrayBuffer(), {type: 'array'}); const out = [];
   for (const sn of wb.SheetNames) {
     const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, raw: true, defval: null});
@@ -38,7 +38,7 @@ async function krDosyaOku(file, varsayilanTur) {
       const rec = {id: 'K' + keyName(o.ad).slice(0, 40) + '-' + keyName(il || ''), tur: o.tur ? tur : (typeof hzTurTahmin === 'function' ? hzTurTahmin(o.ad, o.sektor) || varsayilanTur : varsayilanTur), ad: String(o.ad).trim(), il, ilce: o.ilce ? String(o.ilce).trim() : null, oda: o.oda ? String(o.oda).trim() : null,
         calisan: numv(o.calisan), ciro: numv(o.ciro), ihr: numv(o.ihr), kapasite: numv(o.kapasite), favok: numv(o.favok), kar: numv(o.kar), aktif: numv(o.aktif), ozkaynak: numv(o.ozkaynak), sira: numv(o.sira),
         sektor: o.sektor ? String(o.sektor).trim() : null, vkn: o.vkn ? String(o.vkn).trim() : null, kod: o.kod ? String(o.kod).trim() : null, web: o.web ? String(o.web) : null, yil,
-        kaynak: o.kaynak ? String(o.kaynak) : file.name.replace(/\.(xlsx|xls|csv)$/i, ''), dosya: file.name};
+        kaynak: o.kaynak ? String(o.kaynak) : (varsayilanKaynak || file.name.replace(/\.(xlsx|xls|csv)$/i, '')), dosya: file.name};
       rec.yillar = {}; if (yil) { rec.yillar[yil] = {kaynak: rec.kaynak}; for (const k of KR_FIN) if (rec[k] != null) rec.yillar[yil][k] = rec[k];
         const co = numv(o.ciroOnceki); if (co != null) rec.yillar[yil - 1] = {ciro: co, kaynak: rec.kaynak}; }
       out.push(rec); }
@@ -119,7 +119,7 @@ function renderIlGorunumu() {
 }
 function krYukleModal() {
   $('#mbody').innerHTML = `<h2>Kurum / firma listesi yükle</h2><p class="sub">Excel veya CSV: otel, hastane, üniversite listeleri ya da Fortune 500 Türkiye, Capital 500, Bilişim 500, HİB, KAP finansalları gibi firma listeleri. "Kurum adı / Firma adı / Unvan" sütunu zorunlu; İl, Sektör, Yıl, Ciro (TL), Önceki yıl ciro, Çalışan, FAVÖK, Net kâr, Aktif, Özkaynak, Hizmet ihracatı (USD), Kapasite, Kaynak varsa okunur. İSO'da zaten olan firmalar otomatik eşleşir ve çift sayılmaz; diğerleri firma listelerine eklenir. "Tür" sütunu yoksa sektörden tahmin edilir, edilemezse aşağıdaki tür kullanılır.</p>
-    <div class="toolbar"><label>Varsayılan tür<select id="krTur">${KR_TURLER.map(t => `<option>${esc(t)}</option>`).join('')}</select></label><button class="b pri" data-krsec>Dosya seç</button></div>`;
+    <div class="toolbar"><label>Kaynak<select id="krKaynak"><option value="">Dosya adı</option>${['Fortune 500 Türkiye', 'Capital 500', 'Bilişim 500', 'HİB hizmet ihracatçıları', 'KAP finansalları', 'KTB belgeli tesisler', 'YÖK vakıf üniversiteleri', 'Sağlık Bakanlığı özel hastaneler', 'Oda üye listesi'].map(t => `<option>${esc(t)}</option>`).join('')}</select></label><label>Tür (sütun yoksa, tahmin edilemezse)<select id="krTur">${KR_TURLER.map(t => `<option ${t === 'Diğer hizmet' ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label><button class="b pri" data-krsec>Dosya seç</button></div>`;
   $('#modal').style.display = 'flex';
 }
 
@@ -127,7 +127,7 @@ document.addEventListener('click', async e => {
   const q = s => e.target.closest(s); let el;
   if (q('[data-krsablon]')) { krSablonIndir(); return; }
   if (q('[data-krekle]')) { krYukleModal(); return; }
-  if (q('[data-krsec]')) { const tur = $('#krTur').value, inp = $('#fKurum'); inp.value = ''; inp.onchange = async () => { try { const n = await krDosyaOku(inp.files[0], tur); $('#modal').style.display = 'none'; modelYenile(); toast(`${fmtN(n)} kayıt yüklendi.`); } catch (err) { toast('Yüklenemedi: ' + err.message, 6000); } }; inp.click(); return; }
+  if (q('[data-krsec]')) { const tur = $('#krTur').value, kay = $('#krKaynak').value, inp = $('#fKurum') || Object.assign(document.body.appendChild(document.createElement('input')), {type: 'file', id: 'fKurum', hidden: true}); inp.value = ''; inp.onchange = async () => { try { const n = await krDosyaOku(inp.files[0], tur, kay); $('#modal').style.display = 'none'; modelYenile(); toast(`${fmtN(n)} kayıt yüklendi.`); } catch (err) { toast('Yüklenemedi: ' + err.message, 6000); } }; inp.click(); return; }
   if ((el = q('[data-ilgtur]'))) { const U = S.ui.ilg, t = el.dataset.ilgtur; U.tur = U.tur.includes(t) ? U.tur.filter(x => x !== t) : [...U.tur, t]; render(); return; }
   if ((el = q('[data-ilgoda]'))) { const U = S.ui.ilg; U.oda = U.oda === el.dataset.ilgoda ? '' : el.dataset.ilgoda; render(); return; }
   if ((el = q('[data-ilgodatur]'))) { const U = S.ui.ilg, v = el.dataset.ilgodatur; U.odaTur = !v ? [] : U.odaTur.includes(v) ? U.odaTur.filter(x => x !== v) : [...U.odaTur, v]; render(); return; }

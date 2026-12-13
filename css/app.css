@@ -382,3 +382,9 @@ button.chip{font:inherit;font-size:12.5px;gap:6px}
 /* üst çubuk: Kapsam eklenince tek satırda kalsın; durum metni gerekirse kısalır */
 .topbar{gap:12px}.topbar .status{flex:1 1 0;min-width:0;text-align:right}
 .tsec select{max-width:220px}.donem select{padding:5px 3px}.donem label{padding-left:8px}
+.kt-genis{grid-column:span 2}@media (max-width:1100px){.kt-genis{grid-column:auto}}
+.kt-kart:nth-child(2){grid-column:auto}.kt-kart.kt-genis{grid-column:span 2}
+.kt-kaynak{font-size:12px;color:var(--mut);margin-top:2px}
+.kt-yukle{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)}
+.kt-yukle>span{font-size:11.5px;font-weight:600;color:var(--mut);margin-right:4px}
+.kt-ust .b{white-space:nowrap}
