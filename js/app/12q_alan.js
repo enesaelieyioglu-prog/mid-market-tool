@@ -48,11 +48,16 @@ function listeSecici() {
       <p class="small muted">${esc(alanTanim().acik)}</p>
     </div></details>`;
 }
+const alanFirmaMetni = () => ({sanayi: 'İSO 500 ve İkinci 500 firmalarının', borsa: 'halka açık firmaların', hizmet: 'hizmet ve turizm firmalarının', tumu: 'listelerdeki firmaların'})[alanAktif()];
+const alanBaslik = () => alanAktif() === 'sanayi' ? 'İSO 500 ve İkinci 500' : alanTanim().ad;
+// İSO dışı kaynakların (Capital, KAP) verisi 2022'den başlıyor: o alanlarda baz yılı daha eskiyse büyüme yanlış şişer
+function alanIlkYil() { let m = Infinity; for (const r of S.rows) if (r.l === 2 && r.ns > 0 && r.y < m) m = r.y; return isFinite(m) ? m : null; }
 async function alanAyarla(k) {
   S.gor.alan = k; await IDB.set('gorunum', S.gor);
+  let bazNot = ''; if (k !== 'sanayi') { const ilk = alanIlkYil(); if (ilk && S.ui.base < ilk && ilk < S.ui.year) { S.ui.base = ilk; bazNot = ` Baz yılı ${ilk} yapıldı: İSO dışı kaynakların verisi ${ilk}'den başlıyor.`; } }
   if (typeof SEG !== 'undefined') SEG.key = null; if (typeof YC !== 'undefined') YC.key = '';
   S.ui.list = 'all'; render(); const t = tnAktif();
-  toast(`Çalışma alanı: ${alanTanim().ad}. ${alanTanim().acik}${k === 'borsa' && t && t.denetim ? ' Bu alandaki firmalar halka açık olduğu için tanımdaki “halka açık değil” şartı burada uygulanmaz.' : ''}`, 5000);
+  toast(`Çalışma alanı: ${alanTanim().ad}. ${alanTanim().acik}${k === 'borsa' && t && t.denetim ? ' Bu alandaki firmalar halka açık olduğu için tanımdaki “halka açık değil” şartı burada uygulanmaz.' : ''}${bazNot}`, 6000);
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-alan]'); if (b) { alanAyarla(b.dataset.alan); return; }

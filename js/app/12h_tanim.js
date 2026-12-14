@@ -44,14 +44,14 @@ function tnUyar(t, r) {
 const TN = {liste: [], aktif: null, v: 0, taslak: null};
 const tnAktif = () => TN.liste.find(t => t.id === TN.aktif) || null;
 function tanimUygun(r) { const t = tnAktif(); return !t || tnUyar(t, r); }
-async function tnKaydet() { await IDB.set('tanimlar', {liste: TN.liste, aktif: TN.aktif, v2: true}); TN.v++; }
+async function tnKaydet() { await IDB.set('tanimlar', {liste: TN.liste, aktif: TN.aktif, v2: true, v3: true}); TN.v++; }
 async function tnYukle() { const d = (await IDB.get('tanimlar')) || {}; TN.liste = d.liste || []; TN.aktif = d.aktif || null;
   if (!TN.liste.length) { // ilk açılışta örnek bir başlangıç tanımı (kullanıcı değiştirebilir / silebilir)
     TN.liste = [Object.assign(tnBos(), {id: 'Tornek', ad: 'Örnek: 250–1.000 çalışan', emp: [250, 1000]})]; }
-  // 2. sürüm: varsayılan mid market tanımı = KGK/TTK eşiklerine göre bağımsız denetime tabi, halka açık olmayan firmalar.
-  // Bir kez eklenir ve aktif yapılır; kullanıcı silerse ya da başka tanım seçerse geri gelmez.
-  if (!d.v2) { if (!TN.liste.some(t => t.id === 'Tdenetim')) TN.liste.unshift(Object.assign(tnBos(), {id: 'Tdenetim', ad: 'Denetime tabi, halka açık değil', denetim: 'tabi'}));
-    TN.aktif = 'Tdenetim'; await IDB.set('tanimlar', {liste: TN.liste, aktif: TN.aktif, v2: true}); } }
+  // 2. sürüm: hazır tanım = KGK/TTK eşiklerine göre bağımsız denetime tabi, halka açık olmayan firmalar (listede hazır, aktif değil).
+  // Tanım genelden özele gidilirken kullanıcı açınca uygulanır: varsayılan görünüm filtresizdir.
+  if (!d.v3) { if (!TN.liste.some(t => t.id === 'Tdenetim')) TN.liste.unshift(Object.assign(tnBos(), {id: 'Tdenetim', ad: 'Denetime tabi, halka açık değil', denetim: 'tabi'}));
+    if (!d.v2 || TN.aktif === 'Tdenetim') TN.aktif = null; await IDB.set('tanimlar', {liste: TN.liste, aktif: TN.aktif, v2: true, v3: true}); } }
 async function tnAktifEt(id) { TN.aktif = id || null; await tnKaydet(); render(); toast(id ? `Aktif tanım: ${tnAktif().ad}` : 'Tanım filtresi kapatıldı; tüm firmalar gösteriliyor.'); }
 
 // Üst çubuktaki tanım seçicisi

@@ -6,7 +6,9 @@ Mid Market Tool, EY Opportunities uygulamasının üzerine kurulmuş ayrı bir a
 Eski sürüm `surum-1` dalında olduğu gibi duruyor.
 - **Çalışma alanı** (üst çubuk): Sanayi (yalnız İSO 500 + İkinci 500), Borsa (halka açık firmalar), Hizmet ve turizm, Tümü. Harita, il sıralaması ve büyüme yalnız seçili alanın firmalarıyla hesaplanır.
 - **Liste** artık çoklu seçim: İSO 500, İkinci 500, Capital 500, KAP, KTB ve elle yüklenen listeler ayrı ayrı işaretlenir; "İSO 1 + 2" hazır düğmesi var.
-- **Varsayılan tanım**: "Denetime tabi, halka açık değil" (TTK eşikleri, iki yıl üst üste 3 ölçütün 2'si). Tanım ekranında "Bağımsız denetim" seçeneği.
+- **Hazır tanım**: "Denetime tabi, halka açık değil" (TTK eşikleri, iki yıl üst üste 3 ölçütün 2'si). Varsayılan görünüm filtresizdir; tanım sol üstteki Tanım seçicisinden açılır. Tanım ekranında "Bağımsız denetim" seçeneği.
+- **Odak çalışma alanı** (Fırsat ▸ Odak çalışma alanı): firma kartından ya da Firmalar listesinden eklenen firmalar için firma bilgi formu ve Excel şablonu, denetçi döngüsü gün sayacı (genel kurul, teklif penceresi, rotasyon), gerekçeli hizmet önerileri, benzer iş (benzer firmalarda EY işleri; EY müşterisine benzeyen, EY'nin olmadığı firmalar). Bilgiler yalnız bu bilgisayarda; Excel ile SharePoint'te paylaşılabilir.
+- **Harita**: yıl ve karşılaştırma yılı seçicileri; tanım açıkken il sıralamasında "Δ liste" (tanımsız gerçek değişim) sütunu.
 - **Bağımsızlık uyarısı**: KAP denetçisi Güney (EY) olan, credential'da denetim işi bulunan ya da elle işaretlenen firmalarda firma kartında kırmızı uyarı ve listede "Bağımsızlık" etiketi.
 - Capital 500 PDF okumasından gelen hatalı çalışan sayıları (250 binin üstü) artık yok sayılıyor.
 

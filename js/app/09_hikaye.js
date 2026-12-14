@@ -63,7 +63,7 @@ function renderHikaye() {
   const tr = engTrend(lvl);
   const skl = k => `<a href="#" data-hsek="${esc(k)}"><b>${esc(k)}</b></a>`;
   const anl = [];
-  anl.push(`<b>${b}–${y} döneminde</b> ISO 500 ve İkinci 500 firmalarının net satışları yıllık ortalama <b>${fmtP(all.ybbo)}</b> büyüdü (nominal). En hızlı büyüyen ${lvl === 'eySek' ? 'sektörler' : 'alt sektörler'}: ${fast.map(a => `${skl(a.k)} (${fmtP(a.ybbo)})`).join(', ')}.`);
+  anl.push(`<b>${b}–${y} döneminde</b> ${alanFirmaMetni()} net satışları yıllık ortalama <b>${fmtP(all.ybbo)}</b> büyüdü (nominal). En hızlı büyüyen ${lvl === 'eySek' ? 'sektörler' : 'alt sektörler'}: ${fast.map(a => `${skl(a.k)} (${fmtP(a.ybbo)})`).join(', ')}.`);
   anl.push(`Türkiye 1000 içindeki payını en çok artıranlar: ${shareUp.map(a => `${skl(a.k)} (${a.dShare >= 0 ? '+' : ''}${NF1.format(a.dShare * 100)} puan)`).join(', ')}.`);
   if (hasEY) {
     anl.push(`EY'nin ${y} listesindeki firmalara erişimi ortalama <b>${fmtPct(penAvg)}</b> (firma bazında).`);

@@ -61,7 +61,7 @@ function renderOzet() {
     ${DV ? `<div class="kpi"><div class="l">Kazanılan contracted value</div><div class="v" style="font-size:18px">${fmtPara(vW)}</div><div class="d">mükerrerler hariç · ${PB()}</div></div>
     <div class="kpi"><div class="l">Açık pipeline</div><div class="v" style="font-size:18px">${fmtPara(vA)}</div><div class="d">${yakR.length} fırsat ${DEG().gun} gün içinde kapanıyor (${fmtPara(sum(yakR.map(r => r.value || 0)))})</div></div>` : ''}</div>`);
   if (on('mesaj')) { const m = [];
-    m.push(`${b}–${y} döneminde ISO firmalarının net satışları yıllık <b>${fmtP(all.ybbo)}</b> büyüdü (nominal); aynı firmalarda istihdam <b>${fmtP(all.empChg)}</b> değişti.`);
+    m.push(`${b}–${y} döneminde ${alanFirmaMetni()} net satışları yıllık <b>${fmtP(all.ybbo)}</b> büyüdü (nominal); aynı firmalarda istihdam <b>${fmtP(all.empChg)}</b> değişti.`);
     if (fast.length) m.push(`En hızlı büyüyen EY sektörleri: ${fast.map(a => `<b>${esc(a.k)}</b> (${fmtP(a.ybbo)})`).join(', ')}.`);
     if (DV && (vW || vA)) m.push(`Credential'da kazanılmış işlerin contracted value toplamı <b>${fmtPara(vW)}</b>; açık pipeline <b>${fmtPara(vA)}</b>${yakR.length ? `, bunun ${fmtPara(sum(yakR.map(r => r.value || 0)))}'lik kısmı (${yakR.length} fırsat) önümüzdeki ${DEG().gun} gün içinde kapanacak` : ''}${gecR.length ? `; ${gecR.length} açık fırsatın Eff Close Date'i geçmiş, güncellenmeli` : ''}.`);
     if (hasEY) { m.push(`EY bu firmaların <b>${fmtPct(penAvg)}</b>'ine erişiyor.`);

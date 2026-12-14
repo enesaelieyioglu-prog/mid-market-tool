@@ -11,7 +11,10 @@ const BG_DENETIM_KELIME = /\b(audit|denetim|statutory|ifrs\s*audit|bagimsiz dene
 function bagimsizlik(fid) {
   const k = [];
   const d = typeof dnFirma === 'function' ? dnFirma(fid) : null;
-  if (d && d.r && d.r.denetci_grup === 'EY') k.push(`KAP: denetçisi ${d.r.denetci || 'Güney (EY)'}${d.r.yil ? ' (' + d.r.yil + ')' : ''}`);
+  // senin girdiğin denetçi KAP'tan önce gelir (odak çalışma alanı firma bilgisi)
+  const elleDn = typeof fbAl === 'function' && FB.d ? fbAl(fid).denetci : '';
+  if (elleDn && denetciGrup(elleDn) === 'EY') k.push(`Firma bilgisi: denetçisi ${elleDn}`);
+  else if (!elleDn && d && d.r && d.r.denetci_grup === 'EY') k.push(`KAP: denetçisi ${d.r.denetci || 'Güney (EY)'}${d.r.yil ? ' (' + d.r.yil + ')' : ''}`);
   const e = S.firmEY && S.firmEY.get(fid);
   if (e && e.engs) { const a = e.engs.filter(r => typeof slOf === 'function' && slOf(r) === 'Assurance' && BG_DENETIM_KELIME.test(trl([r.ename, r.ssl].join(' '))));
     if (a.length) { const fy = Math.max(...a.map(r => r.fy || 0)); k.push(`Credential: ${a.length} denetim işi${fy ? ', son FY' + String(fy).slice(-2) : ''}`); } }

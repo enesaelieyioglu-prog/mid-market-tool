@@ -37,7 +37,7 @@ function renderHarita() {
   const tot = rowsOf(y, kap), totB = rowsOf(b, kap), totAll = rowsOf(y);
   const track = tot.filter(r => !String(r.id).startsWith('G'));
   const nEY = track.filter(r => eyHas(r.id)).length, isimsiz = tot.length - track.length;
-  let h = `<h2>Türkiye haritası — ISO 500 ve İkinci 500</h2>
+  let h = `<h2>Türkiye haritası — ${esc(alanBaslik())}</h2>
   ${nasilKutusu(['<b>Gösterge</b> seçin (firma sayısı, büyüme, USD YBBO, EY erişimi…); <b>Seviye</b> ile il / coğrafi bölge / bölge grubu arasında geçin.', '<b>Kapsam</b> düğmeleriyle İstanbul dışı, Marmara dışı veya bir grubu seçin; tüm tablolar o kapsama göre hesaplanır.', 'Bir ile tıklayın: sağ panelde firmalar ve EY durumları, aşağıda o ilin sektör potansiyeli açılır.', 'Aşağı inin: <b>Bölge büyümesi (YBBO)</b> → <b>Sektör potansiyeli</b> → <b>EY gelişim haritası</b> ve <b>Sektör odakları</b> (sektöre tıklayınca odak paneli) → il tablosu.'])}
   <p class="sub">${sv === 'il' ? 'İl bazında firma sayısı, büyüme ve EY erişimi. Bir ile tıklayın: sağda ildeki firmalar ve EY durumları listelenir.' : `${esc(SV.ad)} bazında toplu görünüm: her il bağlı olduğu ${sv === 'bolge' ? 'coğrafi bölgenin' : 'bölge grubunun'} değeriyle boyanır. Bir ile tıklayınca o ${sv === 'bolge' ? 'bölgenin' : 'grubun'} illerine inilir.`} Gösterim ve kapsam haritanın üstündeki düğmelerden seçilir. ${S.creds.length ? '' : '<b>Henüz credential yüklenmedi</b> — EY göstergeleri için <a href="#" data-go="cred">EY Credentials</a> sekmesinden dosya yükleyin.'}</p>
   ${toolbarYears(true)}
@@ -75,7 +75,10 @@ function renderHarita() {
 function toolbarYears(withMetric) {
   // Yıl, karşılaştırma yılı ve liste seçimi üst çubukta (donemSecici); burada yalnızca sayfaya özel seçimler kalır
   if (!withMetric) return '';
+  const o = (v, c) => `<option value="${v}" ${c ? 'selected' : ''}>${v}</option>`;
   return `<div class="toolbar">
+   <label>Yıl<select data-ui="year">${S.years.map(v => o(v, v === S.ui.year)).join('')}</select></label>
+   <label>Karşılaştırma yılı<select data-ui="base">${S.years.map(v => o(v, v === S.ui.base)).join('')}</select></label>
    <label>Harita göstergesi<select data-ui="metric">${Object.entries(METRICS).map(([k, m]) => `<option value="${k}" ${k === S.ui.metric ? 'selected' : ''}>${m.l}</option>`).join('')}</select></label>
    ${S.ui.il ? `<button class="b sm" data-act="clearil">${IC.x} ${esc(S.ui.il)} seçimini kaldır</button>` : ''}</div>`;
 }
@@ -92,11 +95,16 @@ function ilTable(GR, sv = 'il') { const lbl = sv === 'il' ? 'İl' : sv === 'bolg
   </tbody></table></div>
   <p class="src"><b>YBBO</b> = yıllık bileşik büyüme oranı = (${y} / ${b})^(1/${y - b}) − 1. <b>Net satış YBBO</b> ildeki listedeki tüm firmaların toplamıdır (listeye giren/çıkan firmalar dahil). <b>Aynı firmalarda</b> sütunları yalnızca iki yılda da listede olan ve veriyi açıklayan firmaları karşılaştırır — gerçek büyümeyi daha iyi gösterir. TL tutarlar nominaldir (enflasyon dahil); <b>USD YBBO</b> TL ciroyu yıllık ortalama USD/TRY kuruyla çevirir (js/buyume_kurallari.js) ve enflasyon etkisini büyük ölçüde ayıklar. Reel karşılaştırma için Türkiye payı değişimi ve $ bazında ihracat YBBO'su daha anlamlıdır. 5'ten az firmalı illerde oranlar gösterilmez (tek firmanın etkisi çok büyük olur).</p></div>`;
 }
+// Aktif tanım her yıl kendi TL değerleriyle uygulanır: enflasyon yüzünden eski yıllarda eşiği geçen firma azdır.
+// Bu yüzden tanım açıkken il sayısındaki değişim, tanımsız (seçili alan + liste) karşılaştırmayla yan yana gösterilir.
+function tanimsiz(fn) { const a = TN.aktif; TN.aktif = null; try { return fn(); } finally { TN.aktif = a; } }
 function ilRanking(A, B, sv = 'il') { const lbl = sv === 'il' ? 'İl' : sv === 'bolge' ? 'Coğrafi bölge' : 'Bölge grubu';
+  const tn = tnAktif(), SVk = HSEV[sv] && HSEV[sv].k, kap = kapsamFn(S.ui.hkap || ''), LA = tn ? tanimsiz(() => ilAgg(S.ui.year, SVk, kap)) : null, LB = tn ? tanimsiz(() => ilAgg(S.ui.base, SVk, kap)) : null;
+  const dl = il => { const a = LA.get(il), b = LB.get(il), d = (a ? a.n : 0) - (b ? b.n : 0); return `<td class="n muted" title="Tanım uygulanmadan, seçili alan ve listelerde: ${b ? b.n : 0} → ${a ? a.n : 0}">${d > 0 ? '+' : ''}${d}</td>`; };
   const rows = [...A.entries()].sort((a, b) => b[1].n - a[1].n);
-  return `<div class="card"><h3>${lbl} sıralaması <small>${sv === 'il' ? 'tıklayınca il detayı açılır' : 'tıklayınca illerine inilir'}</small></h3><div class="scroll" style="max-height:600px"><table class="t"><thead><tr><th>${lbl}</th><th class="n">Firma ${S.ui.year}</th><th class="n">Δ ${S.ui.base}</th><th class="n">Net satış</th><th class="n">Çalışan*</th>${S.creds.length ? '<th class="n">EY</th>' : ''}</tr></thead><tbody>
-  ${rows.map(([il, a]) => { const b = B.get(il); return `<tr class="click" ${sv === 'il' ? `data-il="${esc(il)}"` : `data-hdrill="${sv}|${esc(il)}"`}><td>${esc(il)}</td><td class="n">${a.n}</td><td class="n">${(a.n - (b ? b.n : 0)) > 0 ? '+' : ''}${a.n - (b ? b.n : 0)}</td><td class="n">${fmtTL(a.ns)}</td><td class="n">${fmtN(a.emp)}</td>${S.creds.length ? `<td class="n">${a.ey}/${a.firms.length}</td>` : ''}</tr>`; }).join('')}
-  </tbody></table></div><p class="src">* Yalnızca çalışan sayısını açıklayan firmaların toplamı. TL tutarlar nominaldir.</p></div>`;
+  return `<div class="card"><h3>${lbl} sıralaması <small>${sv === 'il' ? 'tıklayınca il detayı açılır' : 'tıklayınca illerine inilir'}</small></h3><div class="scroll" style="max-height:600px"><table class="t"><thead><tr><th>${lbl}</th><th class="n">Firma ${S.ui.year}</th><th class="n" title="Tanıma uyan firma sayısındaki değişim">Δ ${S.ui.base}</th>${tn ? `<th class="n" title="Tanım uygulanmadan, seçili alan ve listelerdeki firma sayısı değişimi">Δ liste</th>` : ''}<th class="n">Net satış</th><th class="n">Çalışan*</th>${S.creds.length ? '<th class="n">EY</th>' : ''}</tr></thead><tbody>
+  ${rows.map(([il, a]) => { const b = B.get(il); return `<tr class="click" ${sv === 'il' ? `data-il="${esc(il)}"` : `data-hdrill="${sv}|${esc(il)}"`}><td>${esc(il)}</td><td class="n">${a.n}</td><td class="n">${(a.n - (b ? b.n : 0)) > 0 ? '+' : ''}${a.n - (b ? b.n : 0)}</td>${tn ? dl(il) : ''}<td class="n">${fmtTL(a.ns)}</td><td class="n">${fmtN(a.emp)}</td>${S.creds.length ? `<td class="n">${a.ey}/${a.firms.length}</td>` : ''}</tr>`; }).join('')}
+  </tbody></table></div><p class="src">* Yalnızca çalışan sayısını açıklayan firmaların toplamı. TL tutarlar nominaldir.${tn ? ` <b>Δ ${S.ui.base}</b> “${esc(tn.ad)}” tanımına uyan firma sayısının değişimidir. Tanımdaki TL eşikleri her yıl aynı nominal değerle uygulandığı için enflasyon yüzünden ${S.ui.base}'de eşiği geçen firma daha azdır; bu sütun artışı abartır. <b>Δ liste</b> tanım uygulanmadan seçili alan ve listelerdeki gerçek değişimi gösterir.` : ''}</p></div>`;
 }
 function ilPanel(il, a, b, g) {
   const y = S.ui.year, by = S.ui.base;
@@ -165,6 +173,7 @@ function renderFirmalar() {
   ${sektorCipleri()}
   ${firmaOzet(rows)}
   <div class="fo-bar"><span class="muted small">${fmtN(rows.length)} firma${rows.length > LIM ? ` · ilk ${fmtN(LIM)} gösteriliyor, Excel'e tümü aktarılır` : ''}</span>
+   ${S.sel.size ? `<button class="b" data-calsec title="Seçili firmaları odak çalışma alanına ekler">+ Odak alanına ekle (${S.sel.size})</button>` : ''}
    <button class="b pri" data-fxl title="Görünen listenin (ya da seçili firmaların) bütün yıllardaki verisini Excel'e aktarır">⤓ Excel'e aktar · ${S.sel.size ? S.sel.size + ' seçili' : 'tüm veri'}</button></div>
   <div id="bulkwrap">${topluBar()}</div>
   <div class="scroll" style="max-height:640px"><table class="t firma-t"><thead><tr><th style="width:22px"><input type="checkbox" id="selAll" title="Görünen tümünü seç"></th>${th('firm', 'ad', 'Firma')}${th('firm', 'il', 'İl')}<th style="min-width:200px">Liste · ${sekSisAd()}</th>${th('firm', 'sira', 'Sıra ' + y, 1)}${th('firm', 'd', 'Δ sıra (' + by + ')', 1)}${th('firm', 'ns', 'Net satış ' + y, 1)}${th('firm', 'g', 'YBBO ' + by + '→' + y, 1)}${th('firm', 'emp', 'Çalışan ' + y, 1)}${th('firm', 'de', 'Δ çalışan', 1)}${th('firm', 'ey', 'EY')}</tr></thead><tbody>
@@ -186,6 +195,7 @@ function firmModal(fid) {
   <b>EY sektörü:</b> ${esc(f.eySek)}${f.eyAlt ? ' ▸ ' + esc(f.eyAlt) : ''}${f.eyLider ? ' · lider: ' + esc(f.eyLider) : ''}${f.kamuK ? ' · <b>Kamu katmanı</b> (' + esc(SEKTOR.liderler['Kamu Sektörü']) + ')' : ''} · EY ofisi: ${esc(f.ofis)} · ${esc(f.bolgeG)} <span class="src">(tasnif: ${esc(f.eyKay)})</span><br>
   Firma ID: ${esc(f.id)}${f.names.length > 1 ? ' · Önceki unvanlar: ' + esc(f.names.slice(0, -1).join(' | ')) : ''}</p>
   ${bagimsizlikUyari(fid)}
+  ${typeof calismaKarti === 'function' ? calismaKarti(fid) : ''}
   <div class="grid2"><div class="card"><h3>Net satışlar <small>nominal</small></h3>${bars('ns', nsMax, v => NF0.format(v / 1e9) + ' mlr')}</div>
   <div class="card"><h3>Ücretli çalışan <small>açıklanan</small></h3>${bars('emp', emMax, fmtN)}</div></div>
   <div class="card" style="margin-top:12px"><h3>Yıllara göre İSO verisi</h3><div class="scroll"><table class="t"><thead><tr><th>Yıl</th><th>Liste</th><th class="n">Sıra</th><th class="n">Net satış</th><th class="n">Brüt katma değer</th><th class="n">Vergi öncesi kâr</th><th class="n">FAVÖK</th><th class="n">İhracat</th><th class="n">Çalışan</th><th>Kaynak</th></tr></thead><tbody>
