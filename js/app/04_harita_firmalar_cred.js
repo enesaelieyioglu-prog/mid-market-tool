@@ -47,6 +47,7 @@ function renderHarita() {
   <div class="kpis">
    <div class="kpi hl"><div class="l">Firma (${y}) · ${esc(kapAd)}</div><div class="v">${fmtN(tot.length)}</div><div class="d">${isimsiz ? `${isimsiz}'i adını açıklamayan firma · ` : ''}${kapK ? 'Türkiye\'nin ' + fmtPct(tot.length / (totAll.length || 1)) + '\'i · net satış payı ' + fmtPct(sum(tot.map(r => r.ns)) / (sum(totAll.map(r => r.ns)) || 1)) : listeEtiketi()}</div></div>
    <div class="kpi"><div class="l">Net satış (${y})</div><div class="v">${fmtTL(sum(tot.map(r => r.ns)))}</div><div class="d">${b} → ${y}: ${fmtP(sum(tot.map(r => r.ns)) / sum(totB.map(r => r.ns)) - 1)} (nominal)</div></div>
+   ${(() => { const T = !kapK && turkiyePayi(y); return T ? `<div class="kpi"><div class="l">Türkiye içindeki payı (${y})</div><div class="v">${fmtPct(T.pay)}</div><div class="d">${esc(T.refAd)} ${fmtTL(T.ref)} · TÜİK</div></div>` : ''; })()}
    <div class="kpi"><div class="l">EY ilişkili firma</div><div class="v">${S.creds.length ? fmtN(nEY) : '–'}</div><div class="d">${S.creds.length ? fmtPct(nEY / (track.length || 1)) + ` erişim · ${fmtN(nEY)} / ${fmtN(track.length)} isimli firma` : 'credential yok'}</div></div>
    <div class="kpi"><div class="l">EY ilişkisi olmayan</div><div class="v">${S.creds.length ? fmtN(track.length - nEY) : '–'}</div><div class="d">${y} listesinde</div></div>
   </div>

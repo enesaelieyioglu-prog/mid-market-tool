@@ -19,6 +19,7 @@ function renderGiris() {
   const H = HIZMET.serviceLines[sec], engBy = {}; for (const r of S.creds) if (slOf(r) === sec) for (const k of hizmetBul(r)) engBy[k] = (engBy[k] || 0) + 1;
   $('#view').innerHTML = `<div class="portal-hero"><h1>Mid Market Tool</h1><p>Kendi mid market tanımınızla ISO 500 ve İkinci 500 firmalarının büyümesini, ihtiyaçlarını ve EY'nin bu firmalardaki varlığını service line odağında gösterir. Bir service line seçerek girin: tüm sayfalar (EY erişimi, fırsatlar, partner performansı) o service line'ın credential'larına göre hesaplanır. Odak istenildiği an üst çubuktan değiştirilebilir.</p></div>
   ${katmanPaneli('Katmanlar')}
+  ${turkiyePayiKarti()}
   ${statuPaneli()}
   <div class="sl-grid">${SLS().map((k, i) => { const o = O[k]; return `<div class="sl-card ${i === 0 ? 'ana' : ''} ${k === sec ? 'on' : ''}" style="--slc:${o.H.renk}" data-gsl="${k}">
     <h3>${esc(o.H.ad)} ${k === odak() ? '<span class="pill p-akt">aktif odak</span>' : ''}</h3><div class="tr">${esc(o.H.baslik)} · ${o.H.hizmetler.length} hizmet</div><p>${esc(o.H.aciklama)}</p>

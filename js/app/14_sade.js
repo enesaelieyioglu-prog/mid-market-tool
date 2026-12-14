@@ -45,6 +45,7 @@ function renderPano() {
     <div><b>${eyN == null ? fmtN(emp) : fmtN(eyN)}</b><span>${eyN == null ? 'çalışan (açıklayanlar)' : 'firmada EY ilişkisi var'}</span></div>
   </div>
   ${statuPaneli()}
+  ${turkiyePayiKarti()}
   <div class="sp-grid">
     <section class="sp-kart"><header><h2>Büyüyen sektörler</h2><span>USD bazında yıllık büyüme, aynı firmalar · tıklayınca firmalar açılır</span></header>
       <div class="sp-sek">${SK.filter(s => s.g != null).slice(0, 9).map(s => `<button class="sp-s" data-sadesek="${esc(s.k)}"><span class="sp-s-ad">${esc(s.k)}<i>${fmtN(s.n)} firma${s.pay != null ? ' · %' + Math.round(s.pay * 100) + ' büyüdü' : ''}</i></span>

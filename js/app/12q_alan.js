@@ -68,3 +68,23 @@ document.addEventListener('click', e => {
   for (const d of document.querySelectorAll('details.lsec[open]')) if (!d.contains(e.target)) d.open = false;
 });
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('lsec')) S.ui.lsecAcik = e.target.open; }, true);
+
+// ---------- Türkiye içindeki pay (TÜİK toplam cirosuna göre) ----------
+// Sanayi alanı TÜİK sanayi cirosuyla (madencilik, imalat, enerji, su), diğer alanlar toplam ciroyla karşılaştırılır.
+function turkiyePayi(y) {
+  const T = typeof TURKIYE_TOPLAM !== 'undefined' && TURKIYE_TOPLAM.yillar[y]; if (!T) return null;
+  const san = alanAktif() === 'sanayi', ref = san ? T.ciro * T.pay.sanayi : T.ciro;
+  const ns = sum(rowsOf(y).map(r => r.ns || 0));
+  return {y, ns, ref, pay: ref ? ns / ref : null, toplam: T.ciro, payToplam: ns / T.ciro, refAd: san ? 'Türkiye sanayi cirosu' : 'Türkiye toplam cirosu', url: T.url};
+}
+function turkiyePayiKarti() {
+  if (typeof TURKIYE_TOPLAM === 'undefined') return '';
+  const Y = S.years.map(turkiyePayi).filter(Boolean); if (!Y.length) return '';
+  const son = Y.find(x => x.y === S.ui.year) || Y[Y.length - 1], mx = Math.max(...Y.map(x => x.pay || 0), 0.01);
+  return `<section class="card tp"><div class="tp-ust"><div><h3>Türkiye içindeki payı <small>${esc(alanBaslik())}${tnAktif() ? ' · ' + esc(tnAktif().ad) : ''} · net satış, nominal TL</small></h3>
+    <p class="small muted">Seçili alandaki firmaların net satışı, TÜİK'in açıkladığı ${son.refAd} ile karşılaştırılır. TÜİK kapsamı tarım ve finans dışındaki tüm girişimlerdir.</p></div>
+    <div class="tp-big"><b>${fmtPct(son.pay)}</b><span>${son.y} · ${fmtTL(son.ns)} / ${fmtTL(son.ref)}</span></div></div>
+    <table class="t"><thead><tr><th>Yıl</th><th class="n">Bu verinin net satışı</th><th class="n">${esc(son.refAd)}</th><th class="n">Payı</th><th style="width:30%"></th><th class="n">Türkiye toplam cirosu</th><th class="n">Toplamdaki payı</th></tr></thead><tbody>
+    ${Y.map(x => `<tr${x.y === S.ui.year ? ' class="hl-row"' : ''}><td>${x.y}</td><td class="n">${fmtTL(x.ns)}</td><td class="n">${fmtTL(x.ref)}</td><td class="n"><b>${fmtPct(x.pay)}</b></td><td><div class="tp-bar"><i style="width:${(x.pay / mx * 100).toFixed(1)}%"></i></div></td><td class="n">${fmtTL(x.toplam)}</td><td class="n">${fmtPct(x.payToplam)}</td></tr>`).join('')}</tbody></table>
+    <p class="src">Kaynak: ${esc(TURKIYE_TOPLAM.kaynak)} (geçici sonuçlar; ${Y.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${x.y}</a>`).join(', ')}). Sanayi cirosu = toplam ciro × TÜİK sanayi payı. Firmaların net satışı ticari faaliyetlerini de içerebildiği için pay üst sınır olarak okunmalıdır. İSO dışı listeler 2022'den itibaren vardır.</p></section>`;
+}
