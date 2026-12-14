@@ -34,7 +34,7 @@ function hrHesapla() {
   // aynı firmaların USD büyümesi (sektör bazında, kapsam içi)
   const sekG = {}; for (const x of ic) { const k = x.f.eySek; const a = sekG[k] = sekG[k] || {u0: 0, u1: 0, n: 0}; if (x.u0) { a.u0 += x.u0; a.u1 += x.u1; a.n++; } }
   const sg = k => sekG[k] && sekG[k].n >= 3 && n > 0 ? cagr(sekG[k].u0, sekG[k].u1, n) : null;
-  return {kap, K, y, b, Z, TR, IST, iller, hr: {tema: [...st.values()], il: [...is.values()]}, sg, hasCred, M};
+  return {kap, K, y, b, Z, TR, IST, iller, firmalar, hr: {tema: [...st.values()], il: [...is.values()]}, sg, hasCred, M};
 }
 function renderHeadroom() {
   const R = hrHesapla(), m = S.ui.hrm || 'pot', O = HR_OLCU[m], birim = S.ui.hrb || 'tema', Z = R.Z, TR = R.TR, hasCred = R.hasCred, selIl = S.ui.hril || '';
@@ -81,6 +81,7 @@ function renderHeadroom() {
     <div class="kpi"><div class="l">Erişilmemiş satış</div><div class="v" style="font-size:17px">${fmtTL(Z.nsYok)}</div><div class="d">${fmtN(Z.nYok)} firma · ${fmtN(Z.empYok)} çalışan</div></div>` : ''}
     <div class="kpi hl"><div class="l">Tahmini potansiyel</div><div class="v" style="font-size:17px">${usdGoster(Z.pot)}</div><div class="d">${R.kap ? 'Türkiye payı ' + pay(Z.pot, TR.pot) : ''}</div></div></div>
    <div class="note">${Y.join(' ')}</div>
+   ${typeof potAcilim === 'function' ? potAcilim(R) : ''}
    <div class="row"><div class="card mapwrap" style="margin:0"><h3>${esc(O.l)} — il bazında <small>gri: kapsam dışı · ile tıklayınca headroom kartları o ile süzülür</small></h3>
      <svg class="map" viewBox="15 140 1020 455">${MAP.map(c => { const a = byIl.get(c.name); return `<path d="${c.path}" fill="${fill(c.name)}" ${a ? `data-hril="${esc(c.name)}" style="cursor:pointer"` : ''} ${selIl === c.name ? 'stroke="#161D23" stroke-width="2.5"' : ''}><title>${esc(a ? `${a.il}: ${a.n} firma · satış ${fmtTL(a.ns)} · çalışan ${fmtN(a.emp)}${hasCred ? ` · EY ${a.ey}/${a.n} · EY'siz satış ${fmtTL(a.nsYok)}` : ''} · potansiyel ${usdGoster(a.pot)}${a.usdG != null ? ` · USD YBBO ${fmtP(a.usdG)}` : ''}` : c.name)}</title></path>`; }).join('')}${MAP.map(lab).join('')}</svg>
      <div class="legend"><span>Düşük</span><span class="bar" style="background:linear-gradient(90deg,#fff8b3,#ffe600,#161d23)"></span><span>Yüksek</span><span style="margin-left:10px">Etiket: ${m === 'pot' ? 'potansiyel ($)' : m === 'nsYok' ? 'satış (mlr TL)' : m === 'empYok' ? 'çalışan (bin)' : 'firma'} · 6+ firmalı iller</span></div></div>
@@ -110,4 +111,20 @@ function hrExport() {
     ['İller', R.iller.sort((p, q) => q.pot - p.pot).map(a => ({'İl': a.il, 'Bölge': MAPREG[a.il] || '', 'Firma': a.n, [`Satış ${R.y} (TL)`]: a.ns, 'Çalışan': a.emp, 'İhracat ($)': a.ihr * 1000, 'USD YBBO': a.usdG, 'Çalışan YBBO': a.empG, 'EY ilişkili': R.hasCred ? a.ey : null, "EY'siz satış (TL)": a.nsYok, "EY'siz çalışan": a.empYok, 'Tahmini potansiyel (USD)': Math.round(a.pot), 'Potansiyelli sektörler': a.sekler.slice(0, 3).map(([k]) => k).join(', ')}))],
     ['Headroom sektör×tema', hr(R.hr.tema)], ['Headroom il×sektör', hr(R.hr.il)],
     ['Özet', [{'Alan': 'Kapsam', 'Değer': R.K.ad}, {'Alan': 'Firma', 'Değer': R.Z.n}, {'Alan': 'Satış (TL)', 'Değer': R.Z.ns}, {'Alan': 'Çalışan', 'Değer': R.Z.emp}, {'Alan': 'USD YBBO (aynı firmalar)', 'Değer': R.Z.usdG}, {'Alan': "EY'siz satış (TL)", 'Değer': R.Z.nsYok}, {'Alan': 'Tahmini potansiyel (USD)', 'Değer': Math.round(R.Z.pot)}]]]);
+}
+
+// "Tahmini potansiyel" rakamının açılımı: hangi firmadan, hangi temadan, hangi varsayımla
+function potAcilim(R) {
+  const P = BUYUME.odul.kazanmaOlasiligi, hasCred = S.creds.length > 0, A = {};
+  const ic = (R.firmalar || []).filter(x => x.ic); let N = 0, Ng = 0;
+  for (const x of ic) { N++; if (!x.pot) continue; Ng++; const k = x.pot.t + '|' + x.pot.tip; const a = A[k] || (A[k] = {t: x.pot.t, tip: x.pot.tip, n: 0, v: 0}); a.n++; a.v += x.pot.v; }
+  const L = Object.values(A).sort((p, q) => q.v - p.v), top = sum(L.map(a => a.v));
+  const kaynak = t => (R.M && R.M.medKay && R.M.medKay[t]) || (hasCred ? 'credential medyanı ya da varsayılan' : 'varsayılan (credential yok)');
+  return `<details class="card" style="margin:10px 0" ${S.ui.potAc ? 'open' : ''}><summary><b>Tahmini potansiyel nasıl çıktı?</b> <span class="small muted">${fmtN(N)} firmanın ${fmtN(Ng)}'inde en az bir temada güçlü ihtiyaç var · toplam ${usdGoster(top)}</span></summary>
+    <div class="small" style="line-height:1.55">
+    <p><b>Formül:</b> her firma için yalnız <b>en güçlü ihtiyaç teması</b> alınır → o temanın <b>tipik iş büyüklüğü</b> × <b>kazanma olasılığı</b> (yeni müşteri ${fmtPct(P.yeniMusteri)}, EY müşterisine çapraz satış ${fmtPct(P.caprazSatis)}). Güçlü ihtiyaç sinyali olmayan firma 0 sayılır. Denetim ücreti bu hesapta <b>yoktur</b>; denetim için Denetim fırsatları sayfasına bakın.</p>
+    ${hasCred ? '' : '<p class="note" style="margin:6px 0"><b>Credential yüklü değil:</b> bütün firmalar "EY yok" sayılıyor, iş büyüklükleri sabit varsayım. Rakam bir üst sınır gibi okunmalı.</p>'}
+    <table class="t" style="max-width:820px"><thead><tr><th>Tema</th><th>Tip</th><th class="n">Firma</th><th class="n">Tipik iş</th><th class="n">Olasılık</th><th class="n">Katkı</th></tr></thead><tbody>
+    ${L.map(a => `<tr><td>${esc(GH_TEMA_AD(a.t))}</td><td>${esc(a.tip)}</td><td class="n">${fmtN(a.n)}</td><td class="n">${usdGoster(R.M.medIs[a.t])}<div class="src">${esc(kaynak(a.t))}</div></td><td class="n">${fmtPct(a.tip === 'Yeni müşteri' ? P.yeniMusteri : P.caprazSatis)}</td><td class="n"><b>${usdGoster(a.v)}</b></td></tr>`).join('')}</tbody></table>
+    <p class="src">Örnek: ${L[0] ? `${fmtN(L[0].n)} firma × ${usdGoster(R.M.medIs[L[0].t])} × ${fmtPct(L[0].tip === 'Yeni müşteri' ? P.yeniMusteri : P.caprazSatis)} = ${usdGoster(L[0].v)}` : '–'}. Varsayımlar js/buyume_kurallari.js dosyasında (odul.kazanmaOlasiligi, odul.varsayilanIsBuyuklugu).</p></div></details>`;
 }

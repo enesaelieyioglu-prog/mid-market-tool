@@ -15,7 +15,8 @@
     <nav aria-label="Sayfalar">
       <div class="ngrp"><button data-tab="giris" class="on">Başlangıç</button><button data-tab="ozet">Özet</button></div>
       <div class="ngrp"><div class="nlbl">Keşfet</div><button data-tab="tanim">Mid market tanımı</button><button data-tab="firmalar">Firmalar</button><button data-tab="harita">Harita</button><button data-tab="ilg">İl görünümü</button><button data-tab="sektorler">Sektörler</button><button data-tab="hikaye">Hikaye</button></div>
-      <div class="ngrp"><div class="nlbl">Fırsat</div><button data-tab="calisma">Odak çalışma alanı</button><button data-tab="odak">Odak puanı</button><button data-tab="firsatlar">Fırsatlar</button><button data-tab="oneriler">Firma önerileri</button><button data-tab="buyume">Büyüme alanları</button><button data-tab="headroom">Growth headroom</button><button data-tab="denetim">Denetçiler</button></div>
+      <div class="ngrp"><div class="nlbl">Denetim</div><button data-tab="denfirsat">Denetim fırsatları</button><button data-tab="denetim">Denetçiler</button></div>
+      <div class="ngrp"><div class="nlbl">Fırsat</div><button data-tab="calisma">Odak çalışma alanı</button><button data-tab="odak">Odak puanı</button><button data-tab="firsatlar">Fırsatlar</button><button data-tab="oneriler">Firma önerileri</button><button data-tab="buyume">Büyüme alanları</button><button data-tab="headroom">Growth headroom</button></div>
       <div class="ngrp"><div class="nlbl">EY verisi</div><button data-tab="cred">EY credentials</button><button data-tab="ham">Ham veri analizi</button><button data-tab="eslestirme" id="nav-esl">Eşleştirme</button><button data-tab="partner">Partnerler</button><button data-tab="kisiler">Kişiler · eski EY'liler</button></div>
       <div class="ngrp"><div class="nlbl">Yönetim</div><button data-tab="katmanlar">Veri katmanları</button><button data-tab="veri">Veri yönetimi</button><button data-tab="ayarlar">Ayarlar</button><button data-tab="kilavuz">Kılavuz</button></div>
     </nav>
@@ -84,7 +85,10 @@
 <script src="js/app/12r_bagimsizlik.js"></script>  <!-- Şirket türü: halka açık / bağımsız denetime tabi (tahmini) -->
 <script src="js/app/12n_firma_secici.js"></script>  <!-- Firmalar: sektör seçici, sıra aralığı, Excel tüm veri -->
 <script src="js/app/13_yonlendirme_baslangic.js"></script>
-<script src="js/app/15_calisma_alani.js"></script>        <!-- Odak çalışma alanı, firma bilgi şablonu, denetçi gün sayacı, benzer iş -->
+<script src="js/app/15_calisma_alani.js"></script>
+<script src="js/app/16_denetim_akisi.js"></script>
+<script src="js/app/17_eslestirme_toplu.js"></script>
+<script src="js/app/18_firsatlar.js"></script>        <!-- Denetim fırsatları: harita → il → firma → gün sayacı -->        <!-- Odak çalışma alanı, firma bilgi şablonu, denetçi gün sayacı, benzer iş -->
 <script>
   // Dosyalardan biri yüklenemezse boş sayfa yerine açıklama göster
   setTimeout(function () {

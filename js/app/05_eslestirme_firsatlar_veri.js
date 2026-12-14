@@ -13,8 +13,9 @@ function renderEslestirme() {
   <p class="sub">Credential'daki müşteri adları ISO firmalarıyla eşleştirilir. Motor; unvan eklerini (A.Ş., Ltd. Şti., San. ve Tic.), Türkçe karakterleri ve yazım farklarını ayıklar, nadir kelimelere daha çok ağırlık verir, firmaların <b>eski unvanlarını</b> ve gerekirse <b>Account</b> (grup) adını da dener. Benzerlik ≥ ${Math.round(AUTO * 100)} ve açık ara öndeyse — ya da kısa adın tüm kelimeleri tek bir firmanın unvanında birebir geçiyorsa (ör. "Aselsan") — otomatik eşleşir; ${Math.round(REVIEW * 100)}–${Math.round(AUTO * 100)} arası ve holding/grup adları onayınıza düşer. Verdiğiniz her karar kaydedilir ve sonraki yüklemelerde tekrar sorulmaz.</p>
   <div class="tabs2">${[['inceleme', 'Onay bekleyen'], ['otomatik', 'Otomatik eşleşen'], ['onay', 'Onaylı'], ['yok', 'Eşleşmeyen'], ['isodisi', 'ISO dışı'], ['all', 'Tümü']].map(([k, l]) => `<button class="${flt === k ? 'on' : ''}" data-mf="${k}">${l} (${k === 'all' ? S.clients.length : counts[k]})</button>`).join('')}
   ${flt === 'otomatik' && counts.otomatik ? '<button class="b sm ok" data-act="approveAuto" style="margin-left:auto">Tüm otomatikleri onayla</button>' : ''}</div>
-  <div class="scroll" style="max-height:680px"><table class="t"><thead><tr><th style="width:24%">Credential müşterisi</th><th style="width:30%">En iyi ISO adayı</th><th>Benzerlik</th><th>Diğer adaylar</th><th style="width:230px">Karar</th></tr></thead><tbody>
-  ${list.slice(0, 400).map(c => matchRow(c)).join('') || '<tr><td colspan="5" class="empty">Bu filtrede kayıt yok.</td></tr>'}
+  ${typeof esTopluBar === 'function' ? esTopluBar(list, flt) : ''}
+  <div class="scroll" style="max-height:680px"><table class="t"><thead><tr><th style="width:28px"><input type="checkbox" data-mchkall title="Görünenlerin hepsini seç"></th><th style="width:24%">Credential müşterisi</th><th style="width:30%">En iyi ISO adayı</th><th>Benzerlik</th><th>Diğer adaylar</th><th style="width:230px">Karar</th></tr></thead><tbody>
+  ${list.slice(0, 400).map(c => matchRow(c)).join('') || '<tr><td colspan="6" class="empty">Bu filtrede kayıt yok.</td></tr>'}
   </tbody></table></div>${list.length > 400 ? '<p class="src">İlk 400 kayıt gösteriliyor.</p>' : ''}`;
 }
 function matchRow(c) {
@@ -22,7 +23,7 @@ function matchRow(c) {
   const sc = r.st === 'onay' ? 1 : (top ? top.score : 0);
   const col = sc >= AUTO ? 'var(--ok)' : sc >= REVIEW ? '#e0a000' : '#c9c9d3';
   const others = (r.cands || []).slice(1, 4).map(x => { const ff = S.firms.get(x.fid); return `<div class="small"><a href="#" data-pick="${esc(c.key)}|${x.fid}" title="Bu firmayla eşleştir">${esc(ff.name)}</a> <span class="muted">${NF0.format(x.score * 100)} · ${esc(ff.il || '')}</span></div>`; }).join('');
-  return `<tr><td><b>${esc(c.name)}</b>${c.accounts.size ? '<div class="src">Account: ' + esc([...c.accounts].join(', ')) + '</div>' : ''}<div class="src">${esc([...c.sectors].join(', '))} · ${c.engs.length} engagement · son FY ${c.lastFY || '–'}</div></td>
+  return `<tr><td>${r.st === 'onay' || r.st === 'isodisi' ? '' : `<input type="checkbox" data-mchk="${esc(c.key)}" ${ES_SEC.has(c.key) ? 'checked' : ''}>`}</td><td><b>${esc(c.name)}</b>${c.accounts.size ? '<div class="src">Account: ' + esc([...c.accounts].join(', ')) + '</div>' : ''}<div class="src">${esc([...c.sectors].join(', '))} · ${c.engs.length} engagement · son FY ${c.lastFY || '–'}</div></td>
   <td>${f ? `<a href="#" data-fid="${f.id}">${esc(f.name)}</a><div class="src">${esc(f.il || '')} · ${esc(f.isic)}${top && top.via !== f.name && r.st !== 'onay' ? ' · eşleşen unvan: ' + esc(top.via) : ''}</div>` : '<span class="muted">—</span>'}<div class="src">${esc(r.how)}</div></td>
   <td><span class="score"><i style="width:${sc * 100}%;background:${col}"></i></span>${NF0.format(sc * 100)}${top && top.hit && r.st !== 'onay' ? '<div class="src">ortak: ' + esc(top.hit.join(', ')) + '</div>' : ''}</td>
   <td>${others || '<span class="muted small">—</span>'}</td>

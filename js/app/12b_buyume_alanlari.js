@@ -116,6 +116,7 @@ function renderBuyume() {
        <div class="kpi"><div class="l">Hedef firma</div><div class="v" style="font-size:18px">${c.yeni.length + (R.hasCred ? c.capraz.length : 0)}</div></div>
        <div class="kpi hl"><div class="l">Beklenen gelir</div><div class="v" style="font-size:18px">${usdGoster(c.odul)}</div></div></div>
       <p class="small" style="margin:6px 0">${ghTez(c, R)}</p>
+      ${ghPuanDokum(c, R)}
       ${hz.length ? `<div class="small"><b>Teklif:</b> ${hz.map(h => esc(h.ad)).join(' · ')}</div>` : ''}
       <div class="small" style="margin-top:4px"><b>İlk hedefler:</b> ${c.yeni.concat(c.capraz).sort((p, q) => (q.by[R.y].ns || 0) - (p.by[R.y].ns || 0)).slice(0, 4).map(f => `<a href="#" data-fid="${f.id}">${esc(f.name)}</a>`).join(', ') || '–'}</div>
       <div class="src" style="margin-top:6px">${esc(K.hamle)} Ayrıntı için tıklayın.</div></div>`; };
@@ -315,4 +316,19 @@ function konumKontrol(K) {
    <p class="small">Uygulama ISO'nun verdiği <b>merkez adresi ilini</b> kullanır. Bazı firmaların üretimi ve oda kaydı başka ildedir (ör. Arca Savunma: merkez Ankara/Çankaya, fabrika ve oda kaydı Sungurlu/Çorum). İl düzeltmek için firmayı açıp <b>Düzenle ▸ İl (düzeltme)</b> alanını değiştirin; değişiklik harita, sektör ve büyüme hesaplarına yansır ve ortak çalışma geçmişine yazılır.</p>
    ${A.length ? `<h4>${K.fn ? `Kapsamda sayılan ama oda kaydı kapsam dışında olan (${A.length})` : `Tüm firmalar (${A.length})`}</h4><div class="scroll" style="max-height:300px">${tablo(A)}</div>` : ''}
    ${B.length ? `<h4>Kapsam dışında sayılan ama oda kaydı kapsamda olan (${B.length})</h4><div class="scroll" style="max-height:300px">${tablo(B)}</div>` : ''}</details>`;
+}
+
+// Puan dökümü: her bileşen sektörler/adaylar arası yüzdelik (0–100) × ağırlık. Kartta "neden bu alan?" sorusunun cevabı.
+function ghPuanDokum(c, R) {
+  const W1 = BUYUME.cekicilik, W2 = BUYUME.kazanma, WS = BUYUME.skor, P = BUYUME.odul.kazanmaOlasiligi, y = v => v == null ? '–' : NF0.format(v);
+  const sat = (ad, p, w, ham) => `<tr><td>${ad}${ham ? `<div class="src">${ham}</div>` : ''}</td><td class="n">${y(p)}</td><td class="n">%${w}</td></tr>`;
+  return `<details class="gh-dokum" onclick="event.stopPropagation()"><summary class="small"><b>Neden bu alan? Puan dökümü</b></summary>
+   <table class="t small" style="margin-top:4px"><thead><tr><th>Bileşen</th><th class="n">Yüzdelik</th><th class="n">Ağırlık</th></tr></thead><tbody>
+   <tr><td colspan="3"><b>Çekicilik ${y(c.cek)}</b></td></tr>
+   ${sat('USD büyüme (aynı firmalar)', c.a.p.usdG, W1.usdBuyume, c.a.usdG != null ? 'yıllık ' + fmtP(c.a.usdG) : '')}${sat('Büyüyen firma oranı', c.a.p.genislik, W1.genislik)}${sat('Sektörün ciro payı', c.a.p.pay, W1.olcek)}${sat('FAVÖK marjı değişimi', c.a.p.marjD, W1.karlilik)}
+   ${sat('Güçlü ihtiyaç yoğunluğu', c.pIht, W1.ihtiyac, `${fmtN(c.guclu.length)} / ${fmtN(c.a.firms.length)} firma (${fmtPct(c.yog)})`)}
+   ${R.hasCred ? `<tr><td colspan="3"><b>Kazanma gücü ${y(c.kaz)}</b></td></tr>${sat('EY penetrasyonu', c.a.p.pen, W2.penetrasyon)}${sat('Bu temada referans iş', c.pRef, W2.temaReferansi, fmtN(c.ref) + ' iş')}${sat('Fırsat kazanma oranı', c.a.p.kazOran, W2.kazanmaOrani)}` : ''}
+   <tr><td colspan="3"><b>Ödül ${usdGoster(c.odul)}</b> <span class="src">${fmtN(c.yeni.length)} yeni × ${usdGoster(c.med)} × ${fmtPct(P.yeniMusteri)}${R.hasCred ? ` + ${fmtN(c.capraz.length)} çapraz × ${usdGoster(c.med)} × ${fmtPct(P.caprazSatis)}` : ''} · iş büyüklüğü: ${esc(c.medKay || '')}</span></td></tr>
+   </tbody></table>
+   <div class="src">Skor ${y(c.skor)} = çekicilik ×%${WS.cekicilik}${R.hasCred ? ` + kazanma gücü ×%${WS.kazanma}` : ''} + ödül yüzdeliği ×%${WS.odul}. Yüzdelik: bu adayın değeri diğer adayların yüzde kaçından yüksek. Kutu: çekicilik ≥ ${BUYUME.esik.cekicilik}${R.hasCred ? ` ve kazanma gücü ≥ ${BUYUME.esik.kazanma}` : ''} → Hücum et.</div></details>`;
 }
