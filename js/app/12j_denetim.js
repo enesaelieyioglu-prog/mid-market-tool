@@ -80,7 +80,7 @@ const dnRotMetin = A => !A ? '' : `${A.altSinir ? 'en az ' : ''}${A.sure}. yıl 
 const dnGunMetin = n => n > 0 ? fmtN(n) + ' gün kaldı' : n === 0 ? 'bugün' : fmtN(-n) + ' gün geçti';
 function dnTarihDetay(A) {
   if (!A) return ''; const d = t => t.toLocaleDateString('tr-TR');
-  const bas = A.altSinir ? `en geç ${A.bas} döneminden beri (arşiv ${A.bas}'den başlıyor)` : `${A.bas} hesap döneminden beri (KAP'ta ilk görüldüğü: ${dnTarihMetin(A.ilkTarih, A.ilkKesin)}${A.oncekiTarih ? `; öncesinde ${dnTarihMetin(A.oncekiTarih, A.oncekiKesin)}:  ${dnKisa(A.oncekiDenetci)}` : ''})`;
+  const bas = A.altSinir ? `en geç ${A.bas} döneminden beri (arşiv ${A.bas}'den başlıyor)` : `${A.bas} hesap döneminden beri (KAP'ta ilk görüldüğü: ${dnTarihMetin(A.ilkTarih, A.ilkKesin)}${A.oncekiTarih ? `; öncesinde ${dnTarihMetin(A.oncekiTarih, A.oncekiKesin)}: ${dnKisa(A.oncekiDenetci)}` : ''})`;
   return `${bas}. ${A.R} yıllık sürenin son dönemi ${A.sonFY}: ${d(A.fyBitis)} (${dnGunMetin(A.gunFY)}). Yeni denetçi en geç ${d(A.secimSon)} genel kurulunda seçilmeli (${dnGunMetin(A.gunSecim)}).`;
 }
 function dnDegisti(L) { const ds = [...new Set(L.map(x => x.denetci).filter(Boolean))]; return ds.length > 1; }
