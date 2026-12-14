@@ -484,3 +484,34 @@ button.lnk{background:none;border:0;padding:0;font:inherit;font-size:11.5px;colo
 .st-b b{font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.st-b span{font-weight:600;font-size:12.5px}.st-b i{font-style:normal;font-size:11.5px;color:var(--mut)}
 .st-kart p{margin:4px 0}
 @media (max-width:1000px){.st-g{grid-template-columns:1fr 1fr}}
+
+/* ---------- 2. sürüm: çalışma alanı ve çoklu liste seçimi ---------- */
+.alan-seg{display:flex;gap:2px;background:var(--rail);border-radius:999px;padding:3px;box-shadow:var(--sh);flex:none}
+.alan-seg button{border:0;background:transparent;color:#C9C9D3;font:600 12.5px/1 var(--f);padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.alan-seg button:hover{color:#fff}
+.alan-seg button.on{background:var(--ey-yellow);color:var(--ink)}
+.lsec{position:relative;border-left:1px solid var(--line2);padding-left:10px}
+.lsec summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;padding:5px 6px;white-space:nowrap}
+.lsec summary::-webkit-details-marker{display:none}
+.lsec summary span{font-size:11.5px;font-weight:600;color:var(--mut)}
+.lsec summary b{font-weight:600;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.lsec summary::after{content:"";width:6px;height:6px;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:rotate(45deg) translateY(-2px);margin-left:2px}
+.lsec-p{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:320px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(35,35,44,.16);padding:10px}
+.lsec-h{display:flex;gap:6px;margin-bottom:6px}
+.lsec-s{position:relative;display:flex;align-items:flex-start;gap:10px;padding:7px 6px;border-radius:8px;cursor:pointer}
+.lsec-s:hover{background:var(--panel)}
+.lsec-s input{position:absolute;opacity:0;width:16px;height:16px;margin:2px 0 0}
+.lsec-s i{flex:none;width:16px;height:16px;margin-top:2px;border-radius:4px;border:1.5px solid #B9B9C4;background:#fff}
+.lsec-s input:checked+i{background:var(--kc,var(--ink));border-color:var(--kc,var(--ink));box-shadow:inset 0 0 0 2.5px #fff}
+.lsec-s input:focus-visible+i{outline:2px solid var(--ink);outline-offset:2px}
+.lsec-s span{display:flex;flex-direction:column;line-height:1.3}
+.lsec-s small{color:var(--mut);font-size:11.5px}
+.lsec-s.dis{opacity:.45;cursor:not-allowed}
+.lsec-p p{margin:6px 6px 2px}
+.sade .alan-seg button{padding:7px 10px}
+.bg-uyari{display:flex;flex-direction:column;gap:3px;margin:12px 0;padding:10px 14px;border-radius:10px;background:var(--badb);border-left:4px solid var(--bad);color:#5c1410}
+.bg-uyari b{color:var(--bad)}
+.bg-uyari small{color:#7a3530}
+.bg-yok{margin:8px 0 12px}
+.pill.bg-p{background:var(--badb);color:var(--bad);border:1px solid #f2c4bf;margin-left:4px}
+.tsec-w{flex-wrap:wrap;row-gap:8px}

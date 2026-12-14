@@ -199,6 +199,7 @@ def main():
                 else: print('  az kayıt veya yıl yok; atlandı')
     for r in toplam:
         r['calisan'] = r.pop('emp', None)
+        if r['calisan'] is not None and not (0 < r['calisan'] <= 250000): r['calisan'] = None  # OCR sütun kayması
         for f in [f for f, v in r.items() if v is None]: r.pop(f)
     if not toplam: print('Hiç kayıt yok; dosya değişmedi.'); sys.exit(1)
     yaz(toplam, yillar); print('Yazıldı:', CIKTI, len(toplam), 'kayıt')

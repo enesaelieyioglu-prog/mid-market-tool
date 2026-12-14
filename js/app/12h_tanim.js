@@ -14,7 +14,7 @@ const TN_SAYISAL = [
 ];
 const TN_SAHIP = ['Yerli özel', 'Yabancı ortaklı', 'Kamu'];
 const tnBos = () => ({id: 'T' + Date.now().toString(36), ad: 'Yeni tanım', birim: 'TL', ns: [null, null], emp: [null, null], ihr: [null, null], fm: [null, null],
-  sahip: [], halka: '', sek: [], grup: [], odaTur: [], oda: []});
+  sahip: [], halka: '', denetim: '', sek: [], grup: [], odaTur: [], oda: []});
 // Tek bir İSO satırının (o yılın) değeri; para alanları seçili birimde, milyon cinsinden
 function tnDeger(r, k, birim) {
   if (k === 'ns') { if (r.ns == null) return null; const tl = r.ns / 1e6; if (birim === 'USD') { const kur = BUYUME.usdTryOrtalama[r.y]; return kur ? tl / kur : null; } return tl; }
@@ -30,8 +30,9 @@ function tnUyar(t, r) {
   const oT = t.odaTur || [], oL = t.oda || [];
   if (oT.length && !oT.includes(odaTuru(r.oda))) return false;
   if (oL.length && !oL.includes(r.oda)) return false;
-  if (t.sahip.length || t.halka || t.sek.length || t.grup.length) {
+  if (t.sahip.length || t.halka || t.denetim || t.sek.length || t.grup.length) {
     const f = S.firms.get(r.id); if (!f) return false;
+    if (t.denetim && alanAktif() !== 'borsa' && !S.ui.statu && !ST_SAY) { const st = sirketStatu(f, r.y); if (t.denetim === 'tabiKesin' ? (st.halka || st.den !== 'tabi') : st.grup !== 'tabi') return false; }
     const own = (r.kamu >= 50) ? 'Kamu' : (r.yab > 0 ? 'Yabancı ortaklı' : 'Yerli özel');
     if (t.sahip.length && !t.sahip.includes(own)) return false;
     if (t.halka === 'evet' && !(r.halka > 0)) return false; if (t.halka === 'hayir' && r.halka > 0) return false;
@@ -43,10 +44,14 @@ function tnUyar(t, r) {
 const TN = {liste: [], aktif: null, v: 0, taslak: null};
 const tnAktif = () => TN.liste.find(t => t.id === TN.aktif) || null;
 function tanimUygun(r) { const t = tnAktif(); return !t || tnUyar(t, r); }
-async function tnKaydet() { await IDB.set('tanimlar', {liste: TN.liste, aktif: TN.aktif}); TN.v++; }
+async function tnKaydet() { await IDB.set('tanimlar', {liste: TN.liste, aktif: TN.aktif, v2: true}); TN.v++; }
 async function tnYukle() { const d = (await IDB.get('tanimlar')) || {}; TN.liste = d.liste || []; TN.aktif = d.aktif || null;
   if (!TN.liste.length) { // ilk açılışta örnek bir başlangıç tanımı (kullanıcı değiştirebilir / silebilir)
-    TN.liste = [Object.assign(tnBos(), {id: 'Tornek', ad: 'Örnek: 250–1.000 çalışan', emp: [250, 1000]})]; } }
+    TN.liste = [Object.assign(tnBos(), {id: 'Tornek', ad: 'Örnek: 250–1.000 çalışan', emp: [250, 1000]})]; }
+  // 2. sürüm: varsayılan mid market tanımı = KGK/TTK eşiklerine göre bağımsız denetime tabi, halka açık olmayan firmalar.
+  // Bir kez eklenir ve aktif yapılır; kullanıcı silerse ya da başka tanım seçerse geri gelmez.
+  if (!d.v2) { if (!TN.liste.some(t => t.id === 'Tdenetim')) TN.liste.unshift(Object.assign(tnBos(), {id: 'Tdenetim', ad: 'Denetime tabi, halka açık değil', denetim: 'tabi'}));
+    TN.aktif = 'Tdenetim'; await IDB.set('tanimlar', {liste: TN.liste, aktif: TN.aktif, v2: true}); } }
 async function tnAktifEt(id) { TN.aktif = id || null; await tnKaydet(); render(); toast(id ? `Aktif tanım: ${tnAktif().ad}` : 'Tanım filtresi kapatıldı; tüm firmalar gösteriliyor.'); }
 
 // Üst çubuktaki tanım seçicisi
@@ -61,21 +66,20 @@ function tanimSecici() {
 // Üst çubuktaki dönem seçicisi: yıl, karşılaştırma (baz) yılı, liste — tüm sayfalar için ortak
 function donemSecici() {
   const o = (v, c) => `<option value="${v}" ${c ? 'selected' : ''}>${v}</option>`;
-  return `<div class="donem" role="group" aria-label="Dönem ve liste">
+  return `${alanSecici()}<div class="donem" role="group" aria-label="Dönem ve liste">
     <label><span>Yıl</span><select data-ui="year">${S.years.map(v => o(v, v === S.ui.year)).join('')}</select></label>
     <label><span>Baz</span><select data-ui="base">${S.years.map(v => o(v, v === S.ui.base)).join('')}</select></label>
     <label><span>Sektör</span><select data-seksis><option value="ey" ${S.gor.sekSis !== 'tq' ? 'selected' : ''}>EY</option><option value="tq" ${S.gor.sekSis === 'tq' ? 'selected' : ''}>Turquality</option></select></label>
-    <label><span>Liste</span><select data-ui="list"><option value="all" ${S.ui.list === 'all' ? 'selected' : ''}>${HZ.yeni ? 'Tüm listeler' : 'ISO 500 + İkinci 500'}</option><option value="0" ${S.ui.list === '0' ? 'selected' : ''}>ISO 500</option><option value="1" ${S.ui.list === '1' ? 'selected' : ''}>İkinci 500</option>${HZ.yeni || S.ui.list === '2' ? `<option value="2" ${S.ui.list === '2' ? 'selected' : ''}>Diğer listeler</option>` : ''}</select></label>
-    <label><span>Kapsam</span><select data-ui="kapsam"><option value="tumu" ${(S.ui.kapsam || 'tumu') === 'tumu' ? 'selected' : ''}>Tümü</option><option value="mal" ${S.ui.kapsam === 'mal' ? 'selected' : ''}>Sanayi (mal)</option><option value="hizmet" ${S.ui.kapsam === 'hizmet' ? 'selected' : ''}>Hizmet</option></select></label>
+    ${listeSecici()}
     ${statuSecici()}
   </div>`;
 }
 
 // ---------- sayfa ----------
-const tnAralikMetni = (t, k) => { const [lo, hi] = t[k] || []; const d = TN_SAYISAL.find(x => x.k === k); const b = d.para ? TN_BIRIM[t.birim] : d.birim;
+const tnAralikMetni = (t, k) => { let [lo, hi] = t[k] || []; if (k !== 'fm' && lo != null && lo <= 0) lo = null; const d = TN_SAYISAL.find(x => x.k === k); const b = d.para ? TN_BIRIM[t.birim] : d.birim;
   if (lo == null && hi == null) return null; if (lo != null && hi != null) return `${fmtN(lo)}–${fmtN(hi)} ${b}`; return lo != null ? `≥ ${fmtN(lo)} ${b}` : `≤ ${fmtN(hi)} ${b}`; };
 function tnOzet(t) { const p = TN_SAYISAL.map(d => { const m = tnAralikMetni(t, d.k); return m ? `${d.ad} ${m}` : null; }).filter(Boolean);
-  if (t.sahip.length) p.push(t.sahip.join(' / ')); if (t.halka) p.push(t.halka === 'evet' ? 'Halka açık' : 'Halka açık değil');
+  if (t.denetim) p.push(t.denetim === 'tabiKesin' ? 'Kesin denetime tabi, halka açık değil' : 'Denetime tabi, halka açık değil'); if (t.sahip.length) p.push(t.sahip.join(' / ')); if (t.halka) p.push(t.halka === 'evet' ? 'Halka açık' : 'Halka açık değil');
   if (t.sek.length) p.push(t.sek.length === 1 ? t.sek[0] : t.sek.length + ' sektör'); if (t.grup.length) p.push(t.grup.join(' / '));
   if ((t.odaTur || []).length) p.push(t.odaTur.join(' / ')); if ((t.oda || []).length) p.push(t.oda.length === 1 ? t.oda[0] : t.oda.length + ' oda');
   return p.length ? p.join(' · ') : 'Ölçüt yok (tüm firmalar)'; }
@@ -90,8 +94,10 @@ function tnSerit(t, y) {
   for (const x of vals) { const i = Math.min(nb - 1, Math.floor((Math.log10(x.v) - lmin) / (lmax - lmin || 1) * nb)); tnUyar(t, x.r) ? bins[i].a++ : bins[i].b++; }
   const mx = Math.max(...bins.map(b => b.a + b.b)), bw = (W - L - R) / nb;
   const [lo, hi] = t.ns; const x0 = lo != null ? Math.max(L, X(lo)) : L, x1 = hi != null ? Math.min(W - R, X(hi)) : W - R;
-  const ticks = []; for (let e = Math.floor(lmin); e <= Math.ceil(lmax); e++) for (const m of [1, 2, 5]) { const v = m * Math.pow(10, e); if (Math.log10(v) >= lmin && Math.log10(v) <= lmax) ticks.push(v); }
-  const tf = v => v >= 1000 ? fmtN(v / 1000) + ' mlr' : fmtN(v) + ' mn';
+  // eksen etiketleri: önce 10'un kuvvetleri, araya sığarsa 2× ve 5× (etiketler arası en az 64px)
+  const ticks = []; const sig = v => Math.log10(v) >= lmin && Math.log10(v) <= lmax && ticks.every(u => Math.abs(X(u) - X(v)) >= 64);
+  for (const m of [1, 5, 2]) for (let e = Math.floor(lmin); e <= Math.ceil(lmax); e++) { const v = m * Math.pow(10, e); if (sig(v)) ticks.push(v); }
+  const tf = v => v >= 1e6 ? fmtN(v / 1e6) + ' trn' : v >= 1000 ? fmtN(v / 1000) + ' mlr' : v >= 1 ? fmtN(v) + ' mn' : fmtN(v * 1000) + ' bin';
   return `<svg class="serit" viewBox="0 0 ${W} ${H + 22}" role="img" aria-label="Net satış dağılımı ve tanım bandı">
     ${(lo != null || hi != null) ? `<rect x="${x0}" y="0" width="${Math.max(0, x1 - x0)}" height="${H}" class="serit-bant"/>` : ''}
     ${bins.map((b, i) => { const hb = (b.a + b.b) / mx * (H - 6), ha = b.a / mx * (H - 6); return `<rect x="${L + i * bw + 1}" y="${H - hb}" width="${bw - 2}" height="${hb - ha}" class="serit-dis"/><rect x="${L + i * bw + 1}" y="${H - ha}" width="${bw - 2}" height="${ha}" class="serit-ic"/>`; }).join('')}
@@ -133,6 +139,7 @@ function tanimHTML() {
       <div class="tn-alan"><div class="tn-ad">Para birimi</div><div class="seg">${['TL', 'USD'].map(u => `<button class="${t.birim === u ? 'on' : ''}" data-tnbirim="${u}">${u === 'TL' ? 'TL (nominal)' : 'USD (yıllık ort. kur)'}</button>`).join('')}</div><div class="tn-ipucu">Yıllar arası karşılaştırmada USD, enflasyonun nominal TL'yi şişirmesini ayıklar.</div></div>
       ${TN_SAYISAL.map(sayiAlan).join('')}
       <div class="tn-alan"><div class="tn-ad">Sahiplik</div>${cokSec('sahip', TN_SAHIP)}</div>
+      <div class="tn-alan"><div class="tn-ad">Bağımsız denetim</div><div class="seg">${[['', 'Fark etmez'], ['tabi', 'Denetime tabi, halka açık değil'], ['tabiKesin', 'Yalnız kesin olanlar']].map(([v, l]) => `<button class="${(t.denetim || '') === v ? 'on' : ''}" data-tndenetim="${v}">${l}</button>`).join('')}</div><div class="tn-ipucu">TTK eşikleri (aktif ${fmtN(DENETIM_ESIK.aktif / 1e6)} mn TL, net satış ${fmtN(DENETIM_ESIK.ciro / 1e9)} mlr TL, ${DENETIM_ESIK.calisan} çalışan) üçünden ikisi art arda iki yıl aşılmış. Kesin = iki yılın verisi tam.</div></div>
       <div class="tn-alan"><div class="tn-ad">Halka açıklık</div><div class="seg">${[['', 'Fark etmez'], ['evet', 'Halka açık'], ['hayir', 'Halka açık değil']].map(([v, l]) => `<button class="${t.halka === v ? 'on' : ''}" data-tnhalka="${v}">${l}</button>`).join('')}</div></div>
       <div class="tn-alan"><div class="tn-ad">${sekSisAd()} <span class="muted">seçilmezse tümü</span></div>${cokSec('sek', sekOpts)}</div>
       <div class="tn-alan"><div class="tn-ad">Bölge grubu <span class="muted">seçilmezse tümü</span></div>${cokSec('grup', grpOpts)}</div>
@@ -169,7 +176,7 @@ document.addEventListener('change', async e => {
   if (el.hasAttribute('data-tanimsec')) { await tnAktifEt(el.value); return; }
   if (el.hasAttribute('data-seksis')) { S.gor.sekSis = el.value; await IDB.set('gorunum', S.gor); buildModel(); recomputeMatches(); SEG.key = null; TN.v++; render(); toast(el.value === 'tq' ? 'Sektörler Turquality (ihracat) sınıflandırmasına göre gösteriliyor.' : 'Sektörler EY sınıflandırmasına göre gösteriliyor.'); return; }
   if (!TN.taslak) return; const t = TN.taslak;
-  if (el.dataset.tn) { const [k, i] = el.dataset.tn.split('|'); const v = el.value === '' ? null : Number(el.value); t[k][+i] = isNaN(v) ? null : v; render(); return; }
+  if (el.dataset.tn) { const [k, i] = el.dataset.tn.split('|'); let v = el.value === '' ? null : Number(el.value); if (v != null && (isNaN(v) || (k !== 'fm' && v < 0))) v = null; t[k][+i] = v; render(); return; }
   if (el.dataset.tnc) { const a = el.dataset.tnc; t[a] = el.checked ? [...new Set([...t[a], el.value])] : t[a].filter(x => x !== el.value); render(); return; }
   if (el.hasAttribute('data-tnodaekle')) { if (el.value) t.oda = [...new Set([...(t.oda || []), el.value])]; render(); return; }
   if (el.hasAttribute('data-tnad')) { t.ad = el.value.trim() || 'Adsız tanım'; render(); return; }
@@ -180,6 +187,7 @@ document.addEventListener('click', async e => {
   if ((el = q('[data-tnbirim]'))) { const t = TN.taslak, yeni = el.dataset.tnbirim; if (t.birim !== yeni) { const kur = BUYUME.usdTryOrtalama[S.ui.year] || 1; t.ns = t.ns.map(v => v == null ? null : Math.round(yeni === 'USD' ? v / kur : v * kur)); t.birim = yeni; } render(); return; }
   if ((el = q('[data-tnodasil]'))) { TN.taslak.oda = TN.taslak.oda.filter(o => o !== el.dataset.tnodasil); render(); return; }
   if ((el = q('[data-tnhalka]'))) { TN.taslak.halka = el.dataset.tnhalka; render(); return; }
+  if ((el = q('[data-tndenetim]'))) { TN.taslak.denetim = el.dataset.tndenetim; render(); return; }
   if ((el = q('[data-tnh]'))) { S.ui.tnh = el.dataset.tnh; render(); return; }
   if ((el = q('[data-tnac]'))) { TN.taslak = JSON.parse(JSON.stringify(TN.liste.find(x => x.id === el.dataset.tnac))); render(); return; }
   if (q('[data-tnyeni]')) { TN.taslak = tnBos(); render(); return; }

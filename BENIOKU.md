@@ -2,6 +2,14 @@
 
 Mid Market Tool, EY Opportunities uygulamasının üzerine kurulmuş ayrı bir araçtır: eski uygulamanın yaptığı her şeyi yapar, buna ek olarak **mid market tanımını siz kurarsınız**. Kendi verisini ayrı tutar (tarayıcıda `mid-market-tool` veritabanı); eski uygulamanın verisini taşımak için eski uygulamada **Veri Yönetimi ▸ Tam yedek al**, burada aynı yerden yedeği geri yükleyin.
 
+## 2. sürüm (dal: surum-2)
+Eski sürüm `surum-1` dalında olduğu gibi duruyor.
+- **Çalışma alanı** (üst çubuk): Sanayi (yalnız İSO 500 + İkinci 500), Borsa (halka açık firmalar), Hizmet ve turizm, Tümü. Harita, il sıralaması ve büyüme yalnız seçili alanın firmalarıyla hesaplanır.
+- **Liste** artık çoklu seçim: İSO 500, İkinci 500, Capital 500, KAP, KTB ve elle yüklenen listeler ayrı ayrı işaretlenir; "İSO 1 + 2" hazır düğmesi var.
+- **Varsayılan tanım**: "Denetime tabi, halka açık değil" (TTK eşikleri, iki yıl üst üste 3 ölçütün 2'si). Tanım ekranında "Bağımsız denetim" seçeneği.
+- **Bağımsızlık uyarısı**: KAP denetçisi Güney (EY) olan, credential'da denetim işi bulunan ya da elle işaretlenen firmalarda firma kartında kırmızı uyarı ve listede "Bağımsızlık" etiketi.
+- Capital 500 PDF okumasından gelen hatalı çalışan sayıları (250 binin üstü) artık yok sayılıyor.
+
 ## Mid market tanımı (yeni)
 - Menü ▸ **Keşfet ▸ Mid market tanımı**. Net satış, çalışan sayısı, ihracat ve FAVÖK marjı için alt/üst sınır; sahiplik, halka açıklık, EY sektörü ve bölge grubu seçimi.
 - Net satış **TL (nominal)** veya **USD** (yıllık ortalama kur, `js/buyume_kurallari.js` → `usdTryOrtalama`) olarak girilebilir. Yıllar arası karşılaştırmada USD önerilir.

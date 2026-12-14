@@ -63,6 +63,8 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('click', e => {
   const y = e.target.closest('[data-katmanyalniz]'); if (y) { const L = katmanListesi(), hedef = L.find(x => x.k === y.dataset.katmanyalniz) || {}; const m = {...(S.gor.katman || {})}; for (const x of L) if (x.grup === hedef.grup) { if (x.k === hedef.k) delete m[x.k]; else m[x.k] = true; }
+    // seçilen kaynak çalışma alanının dışındaysa (ör. Sanayi'de Capital 500) alan Tümü'ne geçer, yoksa liste boş kalır
+    if (hedef.grup === 'evren' && typeof alanAktif === 'function' && ((alanAktif() === 'sanayi' && !hedef.k.startsWith('iso')) || (alanAktif() === 'hizmet' && hedef.k.startsWith('iso')))) S.gor.alan = 'tumu';
     katmanAyarla(m); toast('Yalnız “' + (katmanListesi().find(x => x.k === y.dataset.katmanyalniz) || {}).ad + '” açık. Tümünü açmak için: Katmanlar ▸ Tümünü aç.', 5000); return; }
   if (e.target.closest('[data-katmanhepsi]')) { katmanAyarla({}); }
 });

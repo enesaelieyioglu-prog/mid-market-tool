@@ -1,0 +1,65 @@
+/* =========================================================================
+   ÇALIŞMA ALANLARI ve ÇOKLU LİSTE SEÇİMİ (2. sürüm)
+   Veri karışmasın diye araç üç ayrı alanda çalışır; harita, il sıralaması, büyüme ve
+   tüm sayfalar yalnız seçili alanın firmalarıyla hesaplanır.
+   - Sanayi: yalnız İSO 500 + İkinci 500 (sanayi odası listeleri)
+   - Borsa: halka açık firmalar (İSO'daki halka açıklar + KAP / BIST)
+   - Hizmet ve turizm: hizmet firmaları (Capital, KAP, KTB, elle yüklenen listeler; oteller, hastaneler…)
+   - Tümü: bütün kaynaklar birlikte
+   Liste seçimi çoklu: hangi kaynakların firma evrenine gireceği (İSO 500, İkinci 500, Capital 500,
+   KAP, KTB, elle yüklenen) işaretlenir. Seçim 12o_katmanlar.js'teki katman anahtarlarıyla aynıdır.
+   ========================================================================= */
+const ALANLAR = [
+  {k: 'sanayi', ad: 'Sanayi', kisa: 'İSO 500 + İkinci 500', acik: 'Yalnız İSO 500 ve İkinci 500. Harita ve il sıralaması sanayi firmalarıyla hesaplanır.'},
+  {k: 'borsa', ad: 'Borsa', kisa: 'Halka açık firmalar', acik: 'İSO\'daki halka açık firmalar ve KAP / BIST\'te kodu olan firmalar.'},
+  {k: 'hizmet', ad: 'Hizmet ve turizm', kisa: 'Oteller, hastaneler, hizmet', acik: 'Capital 500, KAP, Kültür ve Turizm Bakanlığı ve elle yüklenen listelerdeki hizmet firmaları.'},
+  {k: 'tumu', ad: 'Tümü', kisa: 'Tüm kaynaklar', acik: 'Bütün kaynaklar birlikte. İl ve büyüme karşılaştırmalarında kaynak farkına dikkat.'}
+];
+const alanAktif = () => (S.gor && S.gor.alan) || 'sanayi';
+const alanTanim = () => ALANLAR.find(a => a.k === alanAktif()) || ALANLAR[0];
+function alanUygun(r) {
+  const a = alanAktif();
+  if (a === 'tumu') return true;
+  if (a === 'sanayi') return r.l < 2;
+  if (a === 'hizmet') return !!r.hz;
+  if (a === 'borsa') { const f = S.firms.get(r.id); return !!(f && halkaAcikMi(f)); }
+  return true;
+}
+const listeEtiketi = () => { const a = alanTanim(); const kap = listeKaynaklari().filter(x => x.uygun && x.on); return a.ad + (kap.length && kap.length < listeKaynaklari().filter(x => x.uygun).length ? ' · ' + kap.map(x => x.kisa).join(' + ') : ''); };
+
+// Liste seçicideki kaynaklar (katman anahtarları); alanın dışında kalan kaynak gri görünür
+function listeKaynaklari() {
+  const a = alanAktif();
+  return katmanListesi().filter(x => x.grup === 'evren').map(x => ({...x, kisa: x.k === 'iso500' ? 'İSO 500' : x.k === 'iso2' ? 'İkinci 500' : x.k === 'ktb' ? 'KTB' : x.k === 'elle' ? 'Elle' : x.ad.replace(' finansalları', ''),
+    on: !x.yok && katmanAcik(x.k), uygun: !x.yok && (a === 'tumu' || (a === 'sanayi' ? (x.k === 'iso500' || x.k === 'iso2') : a === 'hizmet' ? (x.k !== 'iso500' && x.k !== 'iso2') : true))}));
+}
+function alanSecici() {
+  const a = alanAktif();
+  return `<div class="alan-seg" role="tablist" aria-label="Çalışma alanı">${ALANLAR.map(x => `<button role="tab" aria-selected="${x.k === a}" class="${x.k === a ? 'on' : ''}" data-alan="${x.k}" title="${esc(x.acik)}">${esc(x.ad)}</button>`).join('')}</div>`;
+}
+function listeSecici() {
+  const L = listeKaynaklari(), uy = L.filter(x => x.uygun), ac = uy.filter(x => x.on);
+  const ozet = !uy.length ? 'Kaynak yok' : ac.length === uy.length ? (uy.length === 2 && uy.every(x => x.k.startsWith('iso')) ? 'İSO 1 + 2' : 'Tümü (' + uy.length + ')') : ac.length ? ac.map(x => x.kisa).join(' + ') : 'Hiçbiri';
+  return `<details class="lsec" ${S.ui.lsecAcik ? 'open' : ''}><summary title="Firma evrenine girecek listeler"><span>Liste</span><b>${esc(ozet)}</b></summary>
+    <div class="lsec-p">
+      <div class="lsec-h">${alanAktif() !== 'hizmet' ? '<button class="b sm" data-lsechazir="iso">İSO 1 + 2</button>' : ''}<button class="b sm" data-lsechazir="hepsi">Hepsi</button></div>
+      ${L.map(x => `<label class="lsec-s ${x.uygun ? '' : 'dis'}" title="${esc(x.uygun ? x.on ? 'Listeden çıkar' : 'Listeye ekle' : x.yok ? 'Bu kaynakta veri yok' : alanTanim().ad + ' alanında kullanılmaz')}" style="--kc:${x.renk}">
+        <input type="checkbox" data-katman="${esc(x.k)}" ${x.on ? 'checked' : ''} ${x.uygun ? '' : 'disabled'}><i></i><span><b>${esc(x.ad)}</b><small>${esc(x.acik)}</small></span></label>`).join('')}
+      <p class="small muted">${esc(alanTanim().acik)}</p>
+    </div></details>`;
+}
+async function alanAyarla(k) {
+  S.gor.alan = k; await IDB.set('gorunum', S.gor);
+  if (typeof SEG !== 'undefined') SEG.key = null; if (typeof YC !== 'undefined') YC.key = '';
+  S.ui.list = 'all'; render(); const t = tnAktif();
+  toast(`Çalışma alanı: ${alanTanim().ad}. ${alanTanim().acik}${k === 'borsa' && t && t.denetim ? ' Bu alandaki firmalar halka açık olduğu için tanımdaki “halka açık değil” şartı burada uygulanmaz.' : ''}`, 5000);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-alan]'); if (b) { alanAyarla(b.dataset.alan); return; }
+  const h = e.target.closest('[data-lsechazir]'); if (h) { const m = {...(S.gor.katman || {})};
+    for (const x of katmanListesi().filter(x => x.grup === 'evren')) { if (h.dataset.lsechazir === 'hepsi' || x.k === 'iso500' || x.k === 'iso2') delete m[x.k]; else m[x.k] = true; }
+    katmanAyarla(m); }
+  // açık liste penceresi dışına tıklanınca kapanır
+  for (const d of document.querySelectorAll('details.lsec[open]')) if (!d.contains(e.target)) d.open = false;
+});
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('lsec')) S.ui.lsecAcik = e.target.open; }, true);

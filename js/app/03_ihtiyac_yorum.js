@@ -10,7 +10,7 @@ const seviye = s => s >= IHTIYAC.GUCLU ? 'Güçlü' : s >= IHTIYAC.ORTA ? 'Orta'
 const segPill = s => { const l = seviye(s); return `<span class="pill ${l === 'Güçlü' ? 'p-akt' : l === 'Orta' ? 'p-ins' : 'p-yok'}">${l} · ${s}</span>`; };
 let SEG = {key: null, map: new Map()};
 function segments() {
-  const k = S.ui.year + '|' + S.ui.base + '|' + S.extraV + '|' + S.rows.length;
+  const k = S.ui.year + '|' + S.ui.base + '|' + S.extraV + '|' + S.rows.length + '|' + alanAktif();
   if (SEG.key !== k) { SEG.key = k; SEG.map = computeSegments(S.ui.year, S.ui.base); }
   return SEG.map;
 }
@@ -176,7 +176,7 @@ function firmYorum(fid) {
 
 // ---------- seçili yıl/filtre yardımcıları ----------
 const kapsamUygun = r => { const k = S.ui.kapsam || 'tumu'; return k === 'tumu' || (k === 'hizmet') === !!r.hz; }; // Kapsam: Tümü / Sanayi / Hizmet (12m_hizmet.js)
-const listeKapsam = r => (S.ui.list === 'all' || String(r.l) === S.ui.list) && kapsamUygun(r) && (r.l === 2 || katmanAcik(r.l === 0 ? 'iso500' : 'iso2')) && statuUygun(r); // tanım hariç evren (Liste + Kapsam)
+const listeKapsam = r => alanUygun(r) && kapsamUygun(r) && (r.l === 2 || katmanAcik(r.l === 0 ? 'iso500' : 'iso2')) && statuUygun(r); // tanım hariç evren (çalışma alanı + liste katmanları + Kapsam + Şirket türü)
 const inList = r => listeKapsam(r) && tanimUygun(r); // + aktif mid market tanımı (12h_tanim.js)
 const rowsOf = (y, kap) => S.rows.filter(r => r.y === y && inList(r) && !isHaric(r.id) && (!kap || kap(r)));
 // harita gösterim seviyesi (il / coğrafi bölge / bölge grubu) ve kapsam (Marmara, Marmara dışı, grup…)

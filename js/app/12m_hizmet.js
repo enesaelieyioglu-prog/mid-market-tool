@@ -8,6 +8,9 @@
    İSO firmasıyla eşleşen kayıt yeni firma olmaz; o firmanın kartına "Diğer kaynaklar" olarak eklenir (çift sayım yok).
    Eşleşmeyenler "Diğer listeler" (l = 2) satırları olarak modele girer: Firmalar, Harita, Mid market tanımı, Odak puanı
    ve diğer sayfalar bunları İSO firmaları gibi görür. Üst çubuktaki Kapsam seçimi (Tümü / Sanayi / Hizmet) süzer. */
+// Çalışan sayısı akla yatkın mı? PDF/OCR kaynaklı listelerde sütun kayması milyonlarca çalışan gösterebiliyor (ör. Capital 500).
+// Türkiye'nin en büyük işvereni ~100 bin kişi; 250 binin üstü okuma hatası sayılır.
+const calisanMakul = v => (v == null || !(v > 0) || v > 250000) ? null : v;
 'use strict';
 
 const HZ = {eslesen: 0, yeni: 0, hizmet: 0, kaynaklar: []};
@@ -119,7 +122,7 @@ function hariciEkle() {
     for (const [y, v] of Object.entries(yl)) {
       if (v.ciro == null && v.calisan == null && v.kapasite == null && v.aktif == null) continue;
       rows.push({id: k.id, y: +y, l: 2, rk: null, prk: null, nm: k.ad, il: k.il || null, ilsrc: 0, ilce: k.ilce || null, isic: k.sektor || tur, nace: null, oda: k.oda || null, web: k.web || null,
-        ns: v.ciro ?? null, ps: null, bkd: null, oz: v.ozkaynak ?? null, akt: v.aktif ?? null, vok: v.kar ?? v.net_kar ?? null, favok: v.favok ?? null, ihr: v.ihr != null ? v.ihr / 1e3 : null, emp: v.calisan ?? null,
+        ns: v.ciro ?? null, ps: null, bkd: null, oz: v.ozkaynak ?? null, akt: v.aktif ?? null, vok: v.kar ?? v.net_kar ?? null, favok: v.favok ?? null, ihr: v.ihr != null ? v.ihr / 1e3 : null, emp: calisanMakul(v.calisan),
         kamu: 0, yab: 0, halka: k.kod ? 1 : 0, src: v.kaynak || k.kaynak, origin: 'harici', hz, tur, kap: v.kapasite ?? null, _k: k, _kl: kl});
     }
   }
