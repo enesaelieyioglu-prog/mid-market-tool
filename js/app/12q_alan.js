@@ -86,5 +86,27 @@ function turkiyePayiKarti() {
     <div class="tp-big"><b>${fmtPct(son.pay)}</b><span>${son.y} · ${fmtTL(son.ns)} / ${fmtTL(son.ref)}</span></div></div>
     <table class="t"><thead><tr><th>Yıl</th><th class="n">Bu verinin net satışı</th><th class="n">${esc(son.refAd)}</th><th class="n">Payı</th><th style="width:30%"></th><th class="n">Türkiye toplam cirosu</th><th class="n">Toplamdaki payı</th></tr></thead><tbody>
     ${Y.map(x => `<tr${x.y === S.ui.year ? ' class="hl-row"' : ''}><td>${x.y}</td><td class="n">${fmtTL(x.ns)}</td><td class="n">${fmtTL(x.ref)}</td><td class="n"><b>${fmtPct(x.pay)}</b></td><td><div class="tp-bar"><i style="width:${(x.pay / mx * 100).toFixed(1)}%"></i></div></td><td class="n">${fmtTL(x.toplam)}</td><td class="n">${fmtPct(x.payToplam)}</td></tr>`).join('')}</tbody></table>
+    ${turkiyeKirilim(son.y)}
     <p class="src">Kaynak: ${esc(TURKIYE_TOPLAM.kaynak)} (geçici sonuçlar; ${Y.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${x.y}</a>`).join(', ')}). Sanayi cirosu = toplam ciro × TÜİK sanayi payı. Firmaların net satışı ticari faaliyetlerini de içerebildiği için pay üst sınır olarak okunmalıdır. İSO dışı listeler 2022'den itibaren vardır.</p></section>`;
+}
+
+// Kaynak kırılımı: hangi katman Türkiye'nin hangi kısmını karşılıyor (seçili yıl, tanım uygulanmadan)
+function turkiyeKirilim(y) {
+  const T = TURKIYE_TOPLAM.yillar[y]; if (!T) return '';
+  let iso = 0, dig = 0, digSan = 0; for (const r of S.rows) { if (r.y !== y || !(r.ns > 0) || String(r.id).startsWith('G')) continue;
+    if (r.l < 2) { if (katmanAcik(r.l === 0 ? 'iso500' : 'iso2')) iso += r.ns; } else { dig += r.ns; if (!r.hz) digSan += r.ns; } }
+  const san = T.ciro * T.pay.sanayi, tic = T.ciro * (T.pay.ticaret + T.pay.hizmet), kalan = Math.max(0, san - iso - digSan);
+  const sat = (ad, pay, acik) => `<tr><td>${ad}</td><td class="n"><b>${fmtPct(pay)}</b></td><td class="small muted">${acik}</td></tr>`;
+  return `<h4 style="margin:18px 0 6px">Kapsam kırılımı · ${y} <small class="muted">tanım uygulanmadan, açık katmanlarla</small></h4>
+  <table class="t"><tbody>
+    ${sat('İSO 500 + İkinci 500 / Türkiye sanayi cirosu', iso / san, `${fmtTL(iso)} / ${fmtTL(san)}. 1.000 firma sanayinin yaklaşık beşte ikisini yapıyor: yüksek yoğunlaşma.`)}
+    ${sat('İSO 500 + İkinci 500 / Türkiye toplam cirosu', iso / T.ciro, `İSO yalnız sanayiyi kapsar; toplam cironun %${fmtN(Math.round((T.pay.ticaret + T.pay.hizmet) * 100))}'i ticaret ve hizmetten gelir.`)}
+    ${dig ? sat('Diğer listeler (Capital 500, KAP…) / Türkiye ticaret + hizmet cirosu', (dig - digSan) / tic, `${fmtTL(dig - digSan)} hizmet ve ticaret firması satışı / ${fmtTL(tic)}.`) : ''}
+    ${dig ? sat('Bütün açık katmanlar / Türkiye toplam cirosu', (iso + dig) / T.ciro, `${fmtTL(iso + dig)}. Katmanlar açıldıkça kapsama yükselir.`) : ''}
+    ${sat('İSO listeleri dışında kalan sanayi', kalan / san, `${fmtTL(kalan)}: on binlerce KOBİ ve orta ölçekli sanayici. Mid market'in asıl alanı.`)}
+  </tbody></table>
+  <ul class="small muted" style="margin:8px 0 0;padding-left:18px">
+    <li>İSO listelerine katılım gönüllüdür; başvurmayan büyük sanayiciler listede yoktur.</li>
+    <li>TÜİK'in sanayi tanımında elektrik ve doğalgaz dağıtımı da var; bu şirketlerin çoğu İSO listelerinde yer almaz.</li>
+    <li>Firma net satışı yurt içi ve yurt dışı bütün satışları, ticari mal satışlarını da içerir; TÜİK cirosu ise girişim bazındadır. Oranlar yaklaşık okunmalıdır.</li></ul>`;
 }

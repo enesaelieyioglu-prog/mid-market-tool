@@ -43,16 +43,18 @@ function denetimDongu(fid, bugun) {
   const ay = Math.min(12, Math.max(1, +b.gkAy || 3));
   let gk = new Date(bugun.getFullYear(), ay, 0); if (gk < bugun) gk = new Date(bugun.getFullYear() + 1, ay, 0); // ayın son günü
   const gun = x => Math.ceil((x - bugun) / 864e5), gkGun = gun(gk), pencereGun = gkGun - 120;
-  const bas = +b.denetciBas || null, yil = bas ? bugun.getFullYear() - bas + (bugun.getMonth() + 1 > ay ? 1 : 0) : null; // tamamlanan denetim yılı (yaklaşık)
+  const A = !b.denetciBas && d && d.r && typeof dnArsiv === 'function' && (!b.denetci || denetciGrup(b.denetci) === (d.r.denetci_grup || denetciGrup(d.r.denetci))) ? dnArsiv(d.r.kod, d.r.denetci) : null;
+  const basKaynak = b.denetciBas ? 'senin girdiğin' : A ? (A.altSinir ? 'KAP arşivi, en az' : 'KAP arşivi') : '';
+  const bas = +b.denetciBas || (A && A.bas) || null, yil = bas ? bugun.getFullYear() - bas + (bugun.getMonth() + 1 > ay ? 1 : 0) : null; // tamamlanan denetim yılı (yaklaşık)
   const halka = f ? !!halkaAcikMi(f) : false, R = rotYil();
   let rot = null; if (bas) { const kalan = R - yil; const t = new Date(bas + R, ay, 0); rot = {yil, kalan, tarih: t, gun: gun(t), kesin: halka}; }
   let sinyal = 'bilinmiyor', metin = 'Denetçi bilinmiyor: KAP\'ta yok, bilgi girilmemiş.';
   if (grup === 'EY') { sinyal = 'ey'; metin = 'EY denetim müşterisi: denetim dışı hizmetlerde bağımsızlık kontrolü.'; }
-  else if (rot && rot.kalan <= 0) { sinyal = 'rotasyon'; metin = `${rot.yil}. yılında: ${halka ? 'rotasyon süresi doldu, bu genel kurulda denetçi değişmeli' : 'uzun süredir aynı denetçide; halka açık olmadığı için rotasyon zorunlu olmayabilir'}.`; }
+  else if (rot && rot.kalan <= 0) { sinyal = 'rotasyon'; metin = `${rot.yil}. yılında: 7 yıllık rotasyon süresi doldu, bu genel kurulda denetçi değişmeli.`; }
   else if (denetci && pencereGun <= 0) { sinyal = 'pencere'; metin = `Teklif penceresi açık: denetçi ${gk.toLocaleDateString('tr-TR', {month: 'long', year: 'numeric'})} genel kurulunda seçilecek.`; }
   else if (denetci) { sinyal = 'bekle'; metin = `Teklif penceresi ${pencereGun} gün sonra açılır.`; }
   else if (f && sirketStatu(f, S.ui.year).den === 'muhtemel') { sinyal = 'yeni'; metin = 'Denetime yeni giriyor olabilir: ilk denetçi seçimi için erken temas.'; }
-  return {denetci, grup, kaynak, gk, gkGun, pencereGun, rot, sinyal, metin, ay};
+  return {denetci, grup, kaynak, gk, gkGun, pencereGun, rot, sinyal, metin, ay, bas, basKaynak};
 }
 const DG_RENK = {ey: 'dg-ey', rotasyon: 'dg-hot', pencere: 'dg-hot', yeni: 'dg-hot', bekle: 'dg-mid', bilinmiyor: 'dg-low'};
 function gunSayaci(fid, kucuk) {
@@ -167,7 +169,7 @@ function calismaFirmaKarti(x, acik) {
     <div class="ca-ust">${gunSayaci(fid)}
       <div class="ca-ad"><h3><a href="#" data-fid="${fid}">${esc(f.name)}</a> ${statuPill(st)}${bagimsizlikPill(fid)} ${eyPill(fid)}</h3>
         <div class="small muted">${esc(f.il || '–')} · ${esc(f.tur || f.eyAlt || f.eySek || '')} · ${r ? fmtTL(r.ns) + (r.emp ? ' · ' + fmtN(r.emp) + ' çalışan' : '') : 'bu yıl verisi yok'}</div>
-        <div class="ca-dn"><b>${esc(D.denetci || 'Denetçi bilinmiyor')}</b>${D.kaynak ? ` <small class="muted">${D.kaynak}</small>` : ''} · ${esc(D.metin)}${D.rot ? ` · denetçide ${D.rot.yil}. yıl${D.rot.kalan > 0 ? `, rotasyona ${D.rot.kalan} yıl` : ''}` : ''}</div></div>
+        <div class="ca-dn"><b>${esc(D.denetci || 'Denetçi bilinmiyor')}</b>${D.kaynak ? ` <small class="muted">${D.kaynak}</small>` : ''} · ${esc(D.metin)}${D.rot ? ` · denetçide ${D.basKaynak.includes('en az') ? 'en az ' : ''}${D.rot.yil}. yıl (${D.bas}'den beri, ${esc(D.basKaynak.replace(', en az', ''))})${D.rot.kalan > 0 ? `, rotasyona ${D.rot.kalan} yıl` : ''}` : ''}</div></div>
       <div class="ca-dol" title="Bilgi doluluğu: ${FB_ALAN.length} alandan ${Math.round(dol * FB_ALAN.length)}'i dolu"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="t0"/><circle cx="18" cy="18" r="15.5" class="t1" stroke-dasharray="${(dol * 97.4).toFixed(1)} 97.4"/></svg><b>${Math.round(dol * 100)}%</b><span>bilgi</span></div>
       <div class="ca-btn"><button class="b sm ${acik ? 'pri' : ''}" data-calbilgi="${fid}">${acik ? 'Kapat' : 'Bilgi gir'}</button><button class="b sm" data-calekle="${fid}" title="Odak alanından çıkar">Çıkar</button></div></div>
     ${bagimsizlik(fid) ? `<div class="bg-uyari bg-ince"><b>Bağımsızlık:</b> <span>EY denetim müşterisi olabilir. Denetim dışı önerileri bağımsızlık kontrolünden sonra götür.</span></div>` : ''}
