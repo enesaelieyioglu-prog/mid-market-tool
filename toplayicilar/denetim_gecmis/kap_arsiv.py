@@ -48,10 +48,9 @@ def kopyalar():
     satir = json.loads(indir(url))[1:]
     yil = {}
     for ts, orig, _ in satir:
-        y = int(ts[:4]); fark = abs(int(ts[4:6]) - 6)
-        if y not in yil or fark < yil[y][0]:
-            yil[y] = (fark, ts, orig)
-    return {y: (v[1], v[2]) for y, v in sorted(yil.items())}
+        yil.setdefault(int(ts[:4]), []).append((abs(int(ts[4:6]) - 6), ts, orig))
+    # her yıl için yılın ortasına en yakın 3 kopya (biri indirilemezse sıradaki denenir)
+    return {y: [(v[1], v[2]) for v in sorted(L)[:3]] for y, L in sorted(yil.items())}
 
 
 DENETCI_RE = re.compile(r'(DENET[İI]M|DENETIM|AUDIT|YEM[İI]NL[İI] MAL[İI] M[ÜU]ŞAV[İI]R)', re.I)
@@ -81,12 +80,16 @@ def main():
     K = kopyalar(); kesif = {'guncelleme': simdi, 'kopyalar': {}, 'notlar': []}
     sirket, yillar = {}, []
     os.makedirs(ORNEK, exist_ok=True)
-    for y, (ts, orig) in K.items():
-        url = f'https://web.archive.org/web/{ts}id_/{orig}'
-        try:
-            sayfa = indir(url)
-        except Exception as e:
-            kesif['kopyalar'][y] = {'ts': ts, 'hata': str(e)}; continue
+    for y, adaylar in K.items():
+        sayfa = None
+        for ts, orig in adaylar:
+            url = f'https://web.archive.org/web/{ts}id_/{orig}'
+            try:
+                sayfa = indir(url, deneme=2); break
+            except Exception as e:
+                kesif['kopyalar'][y] = {'ts': ts, 'hata': str(e)}; time.sleep(5)
+        if sayfa is None:
+            continue
         L = [{'kod': (r['kod'] or '').split(',')[0].strip(), 'ad': r['ad'], 'denetci': r['denetci']} for r in yeni_cozumle(sayfa) if r.get('denetci')]
         bicim = 'yeni'
         if len(L) < 100:
