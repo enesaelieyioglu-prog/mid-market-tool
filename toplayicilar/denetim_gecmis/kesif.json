@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-14T21:20:40Z",
+ "guncelleme": "2026-12-14T21:28:36Z",
  "kopyalar": {
   "2017": {
    "ts": "20170131211422",
@@ -74,11 +74,11 @@
    ]
   },
   "2021": {
-   "ts": "20210513173535",
-   "url": "https://web.archive.org/web/20210513173535id_/https://www.kap.org.tr/tr/bist-sirketler",
+   "ts": "20210617075006",
+   "url": "https://web.archive.org/web/20210617075006id_/https://www.kap.org.tr/tr/bist-sirketler",
    "bicim": "eski",
-   "sirket": 493,
-   "boyut": 1071276,
+   "sirket": 487,
+   "boyut": 1041824,
    "ornek": [
     {
      "kod": "AVOD",
