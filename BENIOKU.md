@@ -34,9 +34,13 @@ Mid Market Tool, EY Opportunities uygulamasının üzerine kurulmuş ayrı bir a
 
 ## Nasıl açılır?
 Klasörü olduğu gibi bilgisayarınıza kopyalayın ve **index.html** dosyasını çift tıklayın (Edge veya Chrome).
+İki sürüm vardır ve aynı veriyi, ayarları kullanır:
+- **index.html**: kapsamlı sürüm (tüm analiz ekranları).
+- **sade.html**: sade sürüm. Pano, Firmalar, Odak listesi, İl görünümü ve veri ayarları; daha az filtre, daha net görünüm.
+
 Kurulum, sunucu ya da internet gerekmez. Klasör yapısını bozmayın: index.html; css, js, data, lib ve img klasörleriyle birlikte durmalı.
 
-> Not: `template.html` gibi başka bir dosyayı açarsanız sayfa biçimsiz ve "Yükleniyor…" olarak kalır. Daima **index.html** açılmalı.
+> Not: `template.html` gibi başka bir dosyayı açarsanız sayfa biçimsiz ve "Yükleniyor…" olarak kalır. Daima **index.html** ya da **sade.html** açılmalı.
 
 ## Klasör yapısı
 | Dosya | Ne işe yarar | Düzenlenir mi? |

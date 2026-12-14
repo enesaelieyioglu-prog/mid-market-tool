@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<!-- Güvenlik: sayfa internete hiçbir bağlantı kuramaz (connect-src 'none'); yalnızca kendi klasöründeki dosyaları kullanır. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mid Market Tool · Sade — EY</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand"><img src="img/ey-logo-beyaz.png" alt="EY"><div class="brand-t"><b>Mid Market</b><span>Sade sürüm</span></div></div>
+    <nav aria-label="Sayfalar">
+      <div class="ngrp"><button data-tab="pano" class="on">Pano</button><button data-tab="firmalar">Firmalar</button><button data-tab="odak">Odak listesi</button><button data-tab="ilg">İl görünümü</button></div>
+      <div class="ngrp"><div class="nlbl">Ayarlar</div><button data-tab="tanim">Mid market tanımı</button><button data-tab="katmanlar">Veri ve katmanlar</button><button data-tab="veri">Veri yükle / yedek</button></div>
+      <span id="nav-esl" hidden></span>
+    </nav>
+    <a class="surum-gec" href="index.html">Kapsamlı sürüme geç →</a>
+  </aside>
+  <div class="work">
+    <header class="topbar">
+      <div class="tsec-w" id="tsec"></div>
+      <div class="status" id="status"></div>
+    </header>
+<main id="view">
+  <div class="empty" id="loading">Yükleniyor…
+    <noscript><br><b>Bu sayfa JavaScript gerektirir.</b></noscript>
+  </div>
+</main>
+  </div>
+</div>
+<div class="modal" id="modal"><div class="box"><button class="x" title="Kapat">×</button><div id="mbody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<!-- Kütüphaneler ve veriler (sıra önemli) -->
+<script src="lib/xlsx.full.min.js"></script>   <!-- SheetJS: Excel okuma/yazma -->
+<script src="data/iso_veri.js"></script>       <!-- ISO_BASE: 2021–2025 İSO verisi -->
+<script src="data/harita.js"></script>         <!-- MAP: 81 il sınırları -->
+<script src="data/katman_denetim.js"></script>
+<script src="data/katman_firmalar.js"></script> <!-- KATMAN_FIRMALAR: toplayıcıların firma listeleri (Fortune, Capital, Bilişim 500, KAP finansalları…) --> <!-- KATMAN_DENETIM: KAP denetçi katmanı (toplayicilar/denetim; dosya yoksa sayfa boş durum gösterir) -->
+<script src="data/katman_ktb.js"></script> <!-- KATMAN_KTB: Kültür ve Turizm Bakanlığı belgeli konaklama tesisleri (toplayicilar/ktb) -->
+<script src="js/surum.js"></script>            <!-- Sürüm: partner seçenekli / partnersiz -->
+<script src="js/kurallar.js"></script>         <!-- İhtiyaç segmenti kuralları (düzenlenebilir) -->
+<script src="js/yorum_kurallari.js"></script>  <!-- Credential yorum kuralları / anahtar kelimeler (düzenlenebilir) -->
+<script src="js/sektor_tasnifi.js"></script>   <!-- EY sektör tasnifi, çekirdek bölge, il → EY ofisi (düzenlenebilir) -->
+<script src="js/hizmet_katalogu.js"></script>
+<script src="js/turquality_sektorleri.js"></script>  <!-- Turquality / ihracat sektör sınıflandırması (düzenlenebilir) -->
+<script src="js/buyume_kurallari.js"></script>  <!-- Büyüme alanları (growth heads): ağırlıklar, eşikler, yıllık USD/TRY kurları (düzenlenebilir) -->
+<script src="js/sektor_gundem.js"></script>     <!-- Sektör gündemi: güncel rapor / düzenleme notları ve kaynakları (düzenlenebilir) -->
+<!-- Uygulama kodu: js/app/ altındaki parçalar (sıra önemli). Her dosyanın başında içeriği yazar. -->
+<script src="js/app/01_temel.js"></script>
+<script src="js/app/02_eslestirme_credential.js"></script>
+<script src="js/app/03_ihtiyac_yorum.js"></script>
+<script src="js/app/04_harita_firmalar_cred.js"></script>
+<script src="js/app/05_eslestirme_firsatlar_veri.js"></script>
+<script src="js/app/06_ortak_calisma.js"></script>
+<script src="js/app/07_kilavuz_disa_aktarma.js"></script>
+<script src="js/app/08_duzenleme_grafikler.js"></script>
+<script src="js/app/09_hikaye.js"></script>
+<script src="js/app/10_ham_veri.js"></script>
+<script src="js/app/11_giris_sektorler_ozet.js"></script>
+<script src="js/app/12_partner_ayarlar.js"></script>
+<script src="js/app/12b_buyume_alanlari.js"></script>
+<script src="js/app/12c_bolge_ey_harita.js"></script>
+<script src="js/app/12d_sektor_odak.js"></script>
+<script src="js/app/12e_growth_headroom.js"></script>
+<script src="js/app/12f_roller_oneriler.js"></script>
+<script src="js/app/12g_cred_baglanti.js"></script>
+<script src="js/app/12h_tanim.js"></script>       <!-- Mid market tanımı: kullanıcı tanımlı filtreler -->
+<script src="js/app/12i_kurumlar.js"></script>     <!-- Kurum katmanı (otel, hastane, üniversite, hizmet ihracatçısı, oda üyeleri) ve il görünümü -->
+<script src="js/app/12j_denetim.js"></script>     <!-- Bağımsız denetim katmanı: Denetçiler sayfası, firma kartı bölümü -->
+<script src="js/app/12k_odak.js"></script>         <!-- Odak puanı: ayarlanabilir ağırlıklarla firma ve sektör sıralaması -->
+<script src="js/app/12l_kisiler.js"></script>
+<script src="js/app/12m_hizmet.js"></script>        <!-- Hizmet ve İSO dışı firmalar katmanı, Veri katmanları sayfası -->       <!-- Kişi katmanı: eski EY'liler ve yöneticiler, firma eşleştirme -->
+<script src="js/app/12o_katmanlar.js"></script>  <!-- Katman aç/kapat (giriş ve Veri katmanları), KTB katmanı -->
+<script src="js/app/12n_firma_secici.js"></script>  <!-- Firmalar: sektör seçici, sıra aralığı, Excel tüm veri -->
+<script src="js/app/13_yonlendirme_baslangic.js"></script>
+<script src="js/app/14_sade.js"></script>              <!-- Sade sürüm: Pano ve sade görünüm -->
+<script>
+  // Dosyalardan biri yüklenemezse boş sayfa yerine açıklama göster
+  setTimeout(function () {
+    var l = document.getElementById('loading');
+    if (l && document.getElementById('view').contains(l)) {
+      var eksik = [];
+      if (typeof XLSX === 'undefined') eksik.push('lib/xlsx.full.min.js');
+      if (typeof ISO_BASE === 'undefined') eksik.push('data/iso_veri.js');
+      if (typeof MAP === 'undefined') eksik.push('data/harita.js');
+      if (typeof IHTIYAC === 'undefined') eksik.push('js/kurallar.js');
+      if (typeof YORUM === 'undefined') eksik.push('js/yorum_kurallari.js');
+      if (typeof SEKTOR === 'undefined') eksik.push('js/sektor_tasnifi.js');
+      if (typeof HIZMET === 'undefined') eksik.push('js/hizmet_katalogu.js');
+      if (typeof BUYUME === 'undefined') eksik.push('js/buyume_kurallari.js');
+      if (typeof SEKTOR_GUNDEM === 'undefined') eksik.push('js/sektor_gundem.js');
+      if (typeof renderGiris === 'undefined' || typeof VIEWS === 'undefined') eksik.push('js/app/ klasöründeki uygulama dosyaları');
+      l.innerHTML = '<b>Uygulama başlatılamadı.</b><br>' + (eksik.length ? 'Eksik dosya: ' + eksik.join(', ') + '<br>index.html dosyasını klasörün içinden açın; klasör yapısını bozmayın.' : 'Tarayıcı konsolunu (F12) kontrol edin.');
+    }
+  }, 3000);
+</script>
+</body>
+</html>
