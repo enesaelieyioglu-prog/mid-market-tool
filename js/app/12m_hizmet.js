@@ -237,7 +237,7 @@ function renderKatmanlar() {
     <div class="kt-sayi">${o.sayi}</div><div class="kt-alt">${o.alt}</div>${o.detay ? `<div class="kt-detay">${o.detay}</div>` : ''}
     <div class="kt-yukle"><span>Elle ekle</span>${o.yukle}</div></div>`;
   $('#view').innerHTML = `<div class="page-head"><div><h2>Veri katmanları</h2><p class="sub">Her kaynak ayrı bir katman; her birine buradan elle dosya ekleyebilirsiniz. İSO firmaları omurga: diğer listelerdeki firmalar İSO'da varsa o firmaya bağlanır, yoksa "Diğer listeler" olarak eklenir. Üst çubuktaki Liste ve Kapsam seçimleri tüm sayfaları süzer.</p></div></div>
-  ${katmanPaneli('Katmanları aç / kapat')}
+  ${katmanPaneli('Katmanları aç / kapat')}${statuPaneli()}
   <div class="kt-grid">
     ${kart({baslik: 'İSO 500 ve İkinci 500', kaynak: 'İstanbul Sanayi Odası · gömülü + yüklenen yıllar', sayi: fmtN(isoN), alt: `sanayi firması · ${isoY[0]}–${isoY[isoY.length - 1]}`, git: ['veri', 'Veri yönetimi'],
       yukle: yk('iso', 'İSO Excel yükle', true)})}

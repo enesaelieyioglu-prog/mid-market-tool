@@ -67,6 +67,7 @@ function donemSecici() {
     <label><span>Sektör</span><select data-seksis><option value="ey" ${S.gor.sekSis !== 'tq' ? 'selected' : ''}>EY</option><option value="tq" ${S.gor.sekSis === 'tq' ? 'selected' : ''}>Turquality</option></select></label>
     <label><span>Liste</span><select data-ui="list"><option value="all" ${S.ui.list === 'all' ? 'selected' : ''}>${HZ.yeni ? 'Tüm listeler' : 'ISO 500 + İkinci 500'}</option><option value="0" ${S.ui.list === '0' ? 'selected' : ''}>ISO 500</option><option value="1" ${S.ui.list === '1' ? 'selected' : ''}>İkinci 500</option>${HZ.yeni || S.ui.list === '2' ? `<option value="2" ${S.ui.list === '2' ? 'selected' : ''}>Diğer listeler</option>` : ''}</select></label>
     <label><span>Kapsam</span><select data-ui="kapsam"><option value="tumu" ${(S.ui.kapsam || 'tumu') === 'tumu' ? 'selected' : ''}>Tümü</option><option value="mal" ${S.ui.kapsam === 'mal' ? 'selected' : ''}>Sanayi (mal)</option><option value="hizmet" ${S.ui.kapsam === 'hizmet' ? 'selected' : ''}>Hizmet</option></select></label>
+    ${statuSecici()}
   </div>`;
 }
 

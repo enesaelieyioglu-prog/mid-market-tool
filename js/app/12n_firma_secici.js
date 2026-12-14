@@ -74,10 +74,10 @@ function firmaExcel() {
   const temaAd = t => (IHTIYAC[t] && IHTIYAC[t].ad) || t;
   const A = [], B = [], C = [];
   for (const {f, r} of rows) {
-    const g = SG.get(f.id), d = dnV ? dnFirma(f.id) : null, dr = d && d.r;
+    const g = SG.get(f.id), d = dnV ? dnFirma(f.id) : null, dr = d && d.r, st = sirketStatu(f, S.ui.year);
     const o = {'Firma': f.name, 'Eski unvanlar': f.names.slice(0, -1).join(' | '), 'İl': f.il || '', 'İlçe': f.ilce || '', 'Liste': LISTNAME[r.l] || '', [`Sıra ${S.ui.year}`]: r.cr,
       'Kapsam': r.hz || r.l === 2 ? 'Hizmet / diğer' : 'Sanayi', 'Hizmet türü': fskHizmet(f) ? (f.tur || '') : '', 'Sektör (ISIC)': f.isic || '', 'NACE': f.nace || '',
-      'EY sektörü': f.eySekEY || f.eySek || '', 'EY alt sektör': f.eyAltEY || f.eyAlt || '', 'Turquality sektörü': f.tqSek || '', 'Sahiplik': f.own || '', 'Halka açık': f.halka ? 'Evet' : 'Hayır',
+      'EY sektörü': f.eySekEY || f.eySek || '', 'EY alt sektör': f.eyAltEY || f.eyAlt || '', 'Turquality sektörü': f.tqSek || '', 'Sahiplik': f.own || '', 'Halka açık': st.halka ? 'Evet' : 'Hayır', 'Halka açıklık kaynağı': st.halka || '', 'Bağımsız denetim (tahmini)': ST_KISA[st.den], 'Denetim gerekçesi': st.neden,
       'Oda': f.oda || '', 'Web': f.web || '', 'Denetçi': dr ? dr.denetci || '' : '', 'Denetçi grubu': dr ? dr.denetci_grup || '' : '', 'EY durumu': eyStatus(f.id),
       'En güçlü ihtiyaç': g && g.best ? temaAd(g.best) : '', 'İhtiyaç puanı': g && g.best ? g[g.best].s : null};
     for (const y of ys) { const q = f.by[y]; o[`Net satış ${y}`] = q ? q.ns : null; o[`Sıra ${y} `] = q ? q.cr : null; o[`Çalışan ${y}`] = q ? q.emp : null; o[`İhracat ${y} (bin $)`] = q ? q.ihr : null; o[`FAVÖK ${y}`] = q ? q.favok : null; }
@@ -89,7 +89,7 @@ function firmaExcel() {
   }
   const sh = [['Firmalar', A], ['Yıllık veri', B]]; if (C.length) sh.push(['Diğer kaynaklar', C]);
   sh.push(['Filtreler', [{'Alan': 'Kaynak', 'Değer': secili ? `${rows.length} seçili firma` : 'Firmalar sayfasındaki görünen liste'}, {'Alan': 'Yıl / baz', 'Değer': `${S.ui.year} / ${S.ui.base}`},
-    {'Alan': 'Sektörler', 'Değer': [...fskSet()].map(fskAd).join(', ') || 'Tümü'}, {'Alan': 'Sıra aralığı', 'Değer': (S.ui.sMin || S.ui.sMax) ? `${S.ui.sMin || 1}–${S.ui.sMax || 'son'}` : 'Tümü'},
+    {'Alan': 'Sektörler', 'Değer': [...fskSet()].map(fskAd).join(', ') || 'Tümü'}, {'Alan': 'Şirket türü', 'Değer': S.ui.statu ? ({halka: 'Halka açık', tabi: 'Denetime tabi, halka açık değil', tabiKesin: 'Kesin denetime tabi, halka açık değil', diger: 'Diğer'})[S.ui.statu] : 'Tümü'}, {'Alan': 'Denetim eşikleri', 'Değer': 'aktif 500 mn TL, net satış 1 mlr TL, çalışan 150 · ' + DENETIM_ESIK.kaynak}, {'Alan': 'Sıra aralığı', 'Değer': (S.ui.sMin || S.ui.sMax) ? `${S.ui.sMin || 1}–${S.ui.sMax || 'son'}` : 'Tümü'},
     {'Alan': 'Tarih', 'Değer': today()}]]);
   xlsxOut(`MidMarket_firmalar_${today()}.xlsx`, sh);
   toast(`${rows.length} firma Excel'e aktarıldı (${B.length} yıllık satır${C.length ? ', ' + C.length + ' diğer kaynak satırı' : ''}).`);

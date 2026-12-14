@@ -474,3 +474,13 @@ button.lnk{background:none;border:0;padding:0;font:inherit;font-size:11.5px;colo
 .sp-ip{display:block;font-style:normal;font-size:11px;color:var(--mut)}
 .sade .firma-t th:nth-child(6),.sade .firma-t td:nth-child(6),.sade .firma-t th:nth-child(10),.sade .firma-t td:nth-child(10){display:none}
 .sade .firma-t td:nth-child(3) .src{display:none}
+
+/* ---------- Şirket türü: halka açık / denetime tabi ---------- */
+.pill.st-h{background:var(--blueb);color:var(--blue)}.pill.st-t{background:var(--okb);color:var(--ok)}.pill.st-m{background:var(--warnb);color:var(--warn)}
+.st-p{margin:0 0 16px}.st-p h3{margin-bottom:10px}
+.st-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.st-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;color:var(--ink);transition:border-color .15s,background .15s}
+.st-b:hover{border-color:var(--ink)}.st-b.on{border-color:#E6CF00;background:var(--yt);box-shadow:inset 0 0 0 1px #E6CF00}
+.st-b b{font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.st-b span{font-weight:600;font-size:12.5px}.st-b i{font-style:normal;font-size:11.5px;color:var(--mut)}
+.st-kart p{margin:4px 0}
+@media (max-width:1000px){.st-g{grid-template-columns:1fr 1fr}}
