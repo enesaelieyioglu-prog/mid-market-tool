@@ -1,0 +1,37 @@
+# KAP denetçi geçmişi: BIST Şirketleri sayfasının internet arşivi kopyalarından yıl yıl denetçi.
+# Elle: GitHub ▸ Actions ▸ "Denetçi geçmişini topla" ▸ Run workflow. Otomatik: her yıl 20 Ocak.
+name: Denetçi geçmişini topla
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 20 1 *'
+  push:
+    paths:
+      - 'toplayicilar/denetim_gecmis/*.py'
+      - '.github/workflows/denetim_gecmis.yml'
+permissions:
+  contents: write
+concurrency:
+  group: denetim-gecmis-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Arşivden topla
+        run: python toplayicilar/denetim_gecmis/kap_arsiv.py
+      - name: Kaydet (başarısız olsa da keşif dosyalarını)
+        if: always()
+        run: |
+          git config user.name "denetim-gecmis-toplayici"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f toplayicilar/denetim_gecmis/kesif.json toplayicilar/denetim_gecmis/ornek 2>/dev/null || true
+          [ -f data/katman_denetim_gecmis.js ] && git add data/katman_denetim_gecmis.js
+          if git diff --cached --quiet; then echo "Değişiklik yok."; exit 0; fi
+          git commit -m "Denetçi geçmişi: internet arşivinden güncellendi"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
