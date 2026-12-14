@@ -54,15 +54,35 @@ function dnAdla(ad) { dnHazirla(); if (!DN.adIdx) { DN.adIdx = new Map(); for (c
 // Bugünkü denetçinin grubuyla (EY, PwC…; 'Diğer'de unvanın ilk kelimesi) geriye doğru kesintisiz yıllar sayılır.
 const dnDenAnahtar = d => { const t = String(d || '').toLocaleUpperCase('tr-TR').trim(), m = KATMAN_DENETIM_GECMIS_GRUP(t); return m === 'Diğer' ? 'D:' + keyName(t.split(/\s+/)[0]) : m; };
 function KATMAN_DENETIM_GECMIS_GRUP(t) { const G = [['EY', /^G[ÜU]NEY BA/], ['Deloitte', /^DRT BA/], ['PwC', /^PWC BA/], ['KPMG', /^KPMG|AK[İI]S BA/]]; for (const [a, re] of G) if (re.test(t)) return a; return t ? 'Diğer' : ''; }
-function dnArsiv(kod, bugunDenetci) {
+// Anahtarlar 'YYYY' (eski çıktı: o yılın kopyası, ~1 Temmuz sayılır) ya da 'YYYY-AA-GG' (kopyanın tarihi).
+const dnTarih = k => { k = String(k); return k.length === 4 ? new Date(+k, 6, 1) : new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)); };
+const dnTarihMetin = (t, kesin) => !t ? '' : kesin ? t.toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', year: 'numeric'}) : String(t.getFullYear()) + ' kopyası';
+// Kesin tarihli rotasyon hesabı. İlk denetlenen hesap dönemi (bas): denetçinin KAP'ta ilk görüldüğü kopyanın yılı
+// (Ocak–Mart kopyasıysa bir önceki yıl: o dönemde seçilmiş denetçi önceki yılı denetliyor). Son dönem bas+R−1, 31 Aralık'ta biter;
+// yeni denetçi bas+R yılının genel kurulunda (varsayılan Mart sonu) seçilmeli.
+function dnArsiv(kod, bugunDenetci, gkAy, bugun) {
   if (typeof KATMAN_DENETIM_GECMIS === 'undefined' || !kod) return null; const G = KATMAN_DENETIM_GECMIS.sirketler[kod]; if (!G) return null;
-  const yil = new Date().getFullYear(), hedef = dnDenAnahtar(bugunDenetci || ''); if (!hedef) return null;
-  const Y = Object.keys(G.d).map(Number).sort((a, b) => b - a), ilk = Math.min(...KATMAN_DENETIM_GECMIS.yillar);
-  let bas = yil, kesik = false; for (const y of Y) { if (dnDenAnahtar(G.d[y]) === hedef) bas = y; else { kesik = true; break; } }
-  const R = (typeof rotYil === 'function' ? rotYil() : 7), sure = yil - bas + 1;
-  return {bas, altSinir: !kesik && bas <= ilk, sure, kalan: R - sure, gecmis: Y.map(y => ({yil: y, denetci: G.d[y]}))};
+  bugun = bugun || new Date(); const yil = bugun.getFullYear(), hedef = dnDenAnahtar(bugunDenetci || ''); if (!hedef) return null;
+  const K = Object.keys(G.d).sort().reverse(), ilkKopya = Math.min(...(KATMAN_DENETIM_GECMIS.tarihler || KATMAN_DENETIM_GECMIS.yillar).map(x => +String(x).slice(0, 4)));
+  let ilkK = null, oncK = null; for (const k of K) { if (dnDenAnahtar(G.d[k]) === hedef) ilkK = k; else { oncK = k; break; } }
+  if (!ilkK) return null; // arşivde bugünkü denetçi hiç görünmüyor: değişim en son kopyadan sonra
+  const ilkT = dnTarih(ilkK), kesin = String(ilkK).length > 4;
+  const bas = ilkT.getFullYear() - (kesin && ilkT.getMonth() < 3 ? 1 : 0);
+  const R = (typeof rotYil === 'function' ? rotYil() : 7), sure = yil - bas + 1, ay = Math.min(12, Math.max(1, +gkAy || 3));
+  const sonFY = bas + R - 1, fyBitis = new Date(sonFY, 11, 31), secimSon = new Date(sonFY + 1, ay, 0), gun = x => Math.ceil((x - bugun) / 864e5);
+  const altSinir = !oncK && bas <= ilkKopya;
+  return {R, bas, altSinir, sure, kalan: R - sure, sonFY, fyBitis, secimSon, gunFY: gun(fyBitis), gunSecim: gun(secimSon),
+    ilkTarih: ilkT, ilkKesin: kesin, oncekiTarih: oncK ? dnTarih(oncK) : null, oncekiKesin: oncK ? String(oncK).length > 4 : false, oncekiDenetci: oncK ? G.d[oncK] : '',
+    gecmis: K.map(k => ({yil: String(k).slice(0, 4), tarih: k, denetci: G.d[k]}))};
 }
 const dnRotMetin = A => !A ? '' : `${A.altSinir ? 'en az ' : ''}${A.sure}. yıl · ${A.kalan > 0 ? A.kalan + ' yıl kaldı' : A.kalan === 0 ? 'bu yıl doluyor' : 'süre doldu'}`;
+// "2020 döneminden beri (ilk: Mayıs 2020) · son dönem 31.12.2026 · yeni denetçi 31.03.2027'ye kadar, 107 gün"
+const dnGunMetin = n => n > 0 ? fmtN(n) + ' gün kaldı' : n === 0 ? 'bugün' : fmtN(-n) + ' gün geçti';
+function dnTarihDetay(A) {
+  if (!A) return ''; const d = t => t.toLocaleDateString('tr-TR');
+  const bas = A.altSinir ? `en geç ${A.bas} döneminden beri (arşiv ${A.bas}'den başlıyor)` : `${A.bas} hesap döneminden beri (KAP'ta ilk görüldüğü: ${dnTarihMetin(A.ilkTarih, A.ilkKesin)}${A.oncekiTarih ? `; öncesinde ${dnTarihMetin(A.oncekiTarih, A.oncekiKesin)}:  ${dnKisa(A.oncekiDenetci)}` : ''})`;
+  return `${bas}. ${A.R} yıllık sürenin son dönemi ${A.sonFY}: ${d(A.fyBitis)} (${dnGunMetin(A.gunFY)}). Yeni denetçi en geç ${d(A.secimSon)} genel kurulunda seçilmeli (${dnGunMetin(A.gunSecim)}).`;
+}
 function dnDegisti(L) { const ds = [...new Set(L.map(x => x.denetci).filter(Boolean))]; return ds.length > 1; }
 
 // Firma kartı bölümü (04_harita_firmalar_cred.js → firmModal)
@@ -73,7 +93,7 @@ function denetimKarti(fid) {
   return `<div class="card dn-kart" style="margin-top:12px"><h3>Bağımsız denetim <small>KAP · ${esc(r.kod || '')} · eşleşme: ${esc(d.nasil)}</small></h3>
   <div class="dn-satir"><div><div class="muted small">Denetim kuruluşu (${r.yil})</div><b>${esc(r.denetci || '–')}</b></div><div>${dnPill(s)}${dnDegisti(d.gecmis) ? ' ' + dnPill({k: 'degisti', t: 'Denetçi değişti', d: ''}) : ''}</div></div>
   ${s && s.d ? `<p class="small" style="margin:8px 0 0">${esc(s.d)}</p>` : ''}
-  ${(() => { const A = dnArsiv(r.kod, r.denetci); return A ? `<p class="small" style="margin:8px 0 0"><b>Denetçide ${esc(dnRotMetin(A))}</b> (7 yıllık rotasyon; ${A.altSinir ? 'arşiv ' + A.bas + '\'den başlıyor' : A.bas + '\'den beri'}). ${A.gecmis.slice(0, 8).map(g => g.yil + ': ' + esc(dnKisa(g.denetci))).join(' · ')}</p>` : ''; })()}
+  ${(() => { const A = dnArsiv(r.kod, r.denetci); return A ? `<p class="small" style="margin:8px 0 0"><b>Denetçide ${esc(dnRotMetin(A))}</b>. ${esc(dnTarihDetay(A))}<br><span class="muted">Arşiv: ${A.gecmis.slice(0, 10).map(g => esc(String(g.tarih).length > 4 ? dnTarihMetin(dnTarih(g.tarih), true) : g.yil) + ': ' + esc(dnKisa(g.denetci))).join(' · ')}</span></p>` : ''; })()}
   ${d.gecmis.length > 1 ? `<table class="t" style="margin-top:8px"><thead><tr><th>Yıl</th><th>Denetçi</th></tr></thead><tbody>${d.gecmis.map(x => `<tr><td>${x.yil}</td><td>${esc(x.denetci)}</td></tr>`).join('')}</tbody></table>` : ''}
   <div class="src" style="margin-top:6px">Kaynak: <a href="${esc(r.kaynak_url)}" target="_blank" rel="noopener">KAP BIST şirketleri</a> · güncelleme ${esc(String(r.guncelleme || '').slice(0, 10))} · KAP unvanı: ${esc(r.ad)}</div></div>`;
 }
@@ -117,7 +137,7 @@ function renderDenetim() {
     <label class="chk" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-dn="tanim" ${U.tanim ? 'checked' : ''}> Aktif mid market tanımına uyanlar</label>
    </div>
    <div class="card"><h3>Şirketler <small>${fmtN(L.length)} kayıt · İSO net satışına göre (${y})</small></h3><div class="scroll"><table class="t" id="dnTablo"><thead><tr><th>Kod</th><th>Şirket</th><th>İl</th><th>Denetçi</th><th title="Bugünkü denetçi kaç yıldır aynı ve 7 yıllık rotasyona ne kadar kaldı (KAP sayfasının internet arşivi kopyalarından)">Denetçide · rotasyon</th><th>Sinyal</th><th>İSO firması</th><th class="n">Net satış ${y}</th><th class="n">Çalışan</th></tr></thead><tbody>
-   ${L.slice(0, 600).map(x => `<tr${x.fid ? ` class="click" data-fid="${x.fid}"` : ''}><td><b>${esc(x.r.kod)}</b></td><td>${esc(x.r.ad)}</td><td>${esc(x.r.il)}</td><td title="${esc(x.r.denetci)}"><span class="pill dn-g">${esc(x.r.denetci_grup || '–')}</span>${x.r.denetci_grup === 'Diğer' ? `<div class="src">${esc(dnKisa(x.r.denetci))}</div>` : ''}</td><td class="${x.a && x.a.kalan <= 1 ? 'dn-rot' : ''}">${x.a ? esc(dnRotMetin(x.a)) : '<span class="muted">–</span>'}</td><td>${dnPill(x.s)}${x.deg ? ' ' + dnPill({k: 'degisti', t: 'Denetçi değişti', d: ''}) : ''}</td><td>${x.f ? esc(x.f.name) : '<span class="muted">–</span>'}</td><td class="n">${x.iso ? fmtTL(x.iso.ns) : '–'}</td><td class="n">${x.iso ? fmtN(x.iso.emp) : '–'}</td></tr>`).join('')}
+   ${L.slice(0, 600).map(x => `<tr${x.fid ? ` class="click" data-fid="${x.fid}"` : ''}><td><b>${esc(x.r.kod)}</b></td><td>${esc(x.r.ad)}</td><td>${esc(x.r.il)}</td><td title="${esc(x.r.denetci)}"><span class="pill dn-g">${esc(x.r.denetci_grup || '–')}</span>${x.r.denetci_grup === 'Diğer' ? `<div class="src">${esc(dnKisa(x.r.denetci))}</div>` : ''}</td><td class="${x.a && x.a.kalan <= 1 ? 'dn-rot' : ''}" title="${x.a ? esc(dnTarihDetay(x.a)) : ''}">${x.a ? esc(dnRotMetin(x.a)) + `<div class="src">${x.a.altSinir ? 'en geç ' : ''}${x.a.bas}'den · seçim ${x.a.secimSon.toLocaleDateString('tr-TR')} · ${dnGunMetin(x.a.gunSecim)}</div>` : '<span class="muted">–</span>'}</td><td>${dnPill(x.s)}${x.deg ? ' ' + dnPill({k: 'degisti', t: 'Denetçi değişti', d: ''}) : ''}</td><td>${x.f ? esc(x.f.name) : '<span class="muted">–</span>'}</td><td class="n">${x.iso ? fmtTL(x.iso.ns) : '–'}</td><td class="n">${x.iso ? fmtN(x.iso.emp) : '–'}</td></tr>`).join('')}
    </tbody></table></div>${L.length > 600 ? '<p class="src">İlk 600 kayıt gösteriliyor; tamamı için Excel\'e aktarın.</p>' : ''}</div>
    <p class="src">Kaynak: <a href="${esc(K.kaynak_url)}" target="_blank" rel="noopener">${esc(K.kaynak)}</a>. Kurum içi analiz içindir. Halka açık olmayan şirketlerin denetim raporları kamuya açık bir sicilde yayımlanmaz; bu yüzden liste borsa şirketleriyle sınırlıdır.</p>
    </div></div>`;

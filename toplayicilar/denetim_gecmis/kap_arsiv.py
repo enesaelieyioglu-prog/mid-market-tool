@@ -41,16 +41,33 @@ def indir(url, deneme=4):
     raise RuntimeError(f'{url}: {hata}')
 
 
+HEDEFLER = [HEDEF, 'kap.org.tr/en/bist-companies']
+HEDEF_AY = (3, 7, 11)  # yılda en fazla 3 kopya: değişimin tarihini daraltmak için
+
+
 def kopyalar():
-    """Yıl başına bir arşiv kopyası: yılın ortasına en yakın, 200 dönen kopya."""
-    url = ('https://web.archive.org/cdx/search/cdx?url=' + HEDEF + '&output=json&fl=timestamp,original,statuscode'
-           '&filter=statuscode:200&collapse=timestamp:8')
-    satir = json.loads(indir(url))[1:]
-    yil = {}
-    for ts, orig, _ in satir:
-        yil.setdefault(int(ts[:4]), []).append((abs(int(ts[4:6]) - 6), ts, orig))
-    # her yıl için yılın ortasına en yakın 3 kopya (biri indirilemezse sıradaki denenir)
-    return {y: [(v[1], v[2]) for v in sorted(L)[:3]] for y, L in sorted(yil.items())}
+    """Yıl başına en fazla 3 arşiv kopyası (Mart, Temmuz, Kasım'a en yakın). Türkçe sayfanın kopyası
+    olmayan yıllarda İngilizce sayfa (bist-companies) denenir. Her hedef için sıradaki adaylar yedektir."""
+    tum = {}
+    for h in HEDEFLER:
+        url = ('https://web.archive.org/cdx/search/cdx?url=' + h + '&output=json&fl=timestamp,original,statuscode'
+               '&filter=statuscode:200&collapse=timestamp:6')
+        try:
+            satir = json.loads(indir(url))[1:]
+        except Exception as e:
+            print('CDX okunamadı:', h, e); continue
+        for ts, orig, _ in satir:
+            tum.setdefault(int(ts[:4]), {}).setdefault(h, []).append((ts, orig))
+    secim = {}
+    for y, hs in sorted(tum.items()):
+        L = hs.get(HEDEF) or next(iter(hs.values()))
+        gruplar = []
+        for ay in HEDEF_AY:
+            aday = sorted(L, key=lambda x: abs(int(x[0][4:6]) - ay))
+            if aday and all(aday[0][0][:6] != g[0][0][:6] for g in gruplar):
+                gruplar.append(aday[:3])
+        secim[y] = gruplar
+    return secim
 
 
 DENETCI_RE = re.compile(r'(DENET[İI]M|DENETIM|AUDIT|YEM[İI]NL[İI] MAL[İI] M[ÜU]ŞAV[İI]R)', re.I)
@@ -80,46 +97,48 @@ def main():
     K = kopyalar(); kesif = {'guncelleme': simdi, 'kopyalar': {}, 'notlar': []}
     sirket, yillar = {}, []
     os.makedirs(ORNEK, exist_ok=True)
-    for y, adaylar in K.items():
-        sayfa = None
-        for ts, orig in adaylar:
-            url = f'https://web.archive.org/web/{ts}id_/{orig}'
-            try:
-                sayfa = indir(url, deneme=2); break
-            except Exception as e:
-                kesif['kopyalar'][y] = {'ts': ts, 'hata': str(e)}; time.sleep(5)
-        if sayfa is None:
-            continue
-        L = [{'kod': (r['kod'] or '').split(',')[0].strip(), 'ad': r['ad'], 'denetci': r['denetci']} for r in yeni_cozumle(sayfa) if r.get('denetci')]
-        bicim = 'yeni'
-        if len(L) < 100:
-            L = eski_cozumle(sayfa); bicim = 'eski'
-        kesif['kopyalar'][y] = {'ts': ts, 'url': url, 'bicim': bicim, 'sirket': len(L), 'boyut': len(sayfa), 'ornek': L[:3]}
-        if len(L) < 100:  # biçim tanınmadı: ayrıştırıcıyı geliştirmek için sayfanın bir parçasını sakla
-            i = max(0, sayfa.find('DENET') - 20000)
-            with open(os.path.join(ORNEK, f'{y}.html'), 'w', encoding='utf-8') as f:
-                f.write(sayfa[i:i + 60000])
-        else:
-            yillar.append(y)
-            for r in L:
-                if not r['kod']:
-                    continue
-                s = sirket.setdefault(r['kod'], {'ad': r['ad'], 'd': {}})
-                s['ad'] = r['ad']; s['d'][str(y)] = r['denetci']
-        time.sleep(4)
-    for s in sirket.values():
-        s['g'] = {y: grup(d) for y, d in s['d'].items()}
+    tarihler = []
+    for y, gruplar in K.items():
+        for adaylar in gruplar:
+            sayfa, ts = None, None
+            for ts, orig in adaylar:
+                url = f'https://web.archive.org/web/{ts}id_/{orig}'
+                try:
+                    sayfa = indir(url, deneme=2); break
+                except Exception as e:
+                    kesif['kopyalar'][ts] = {'hata': str(e)}; time.sleep(5)
+            if sayfa is None:
+                continue
+            tarih = f'{ts[:4]}-{ts[4:6]}-{ts[6:8]}'
+            L = [{'kod': (r['kod'] or '').split(',')[0].strip(), 'ad': r['ad'], 'denetci': r['denetci']} for r in yeni_cozumle(sayfa) if r.get('denetci')]
+            bicim = 'yeni'
+            if len(L) < 100:
+                L = eski_cozumle(sayfa); bicim = 'eski'
+            kesif['kopyalar'][ts] = {'tarih': tarih, 'url': url, 'bicim': bicim, 'sirket': len(L), 'boyut': len(sayfa), 'ornek': L[:2]}
+            if len(L) < 100:
+                i = max(0, sayfa.find('DENET') - 20000)
+                with open(os.path.join(ORNEK, f'{ts}.html'), 'w', encoding='utf-8') as f:
+                    f.write(sayfa[i:i + 60000])
+            else:
+                tarihler.append(tarih)
+                if y not in yillar: yillar.append(y)
+                for r in L:
+                    if not r['kod']:
+                        continue
+                    s_ = sirket.setdefault(r['kod'], {'ad': r['ad'], 'd': {}})
+                    s_['ad'] = r['ad']; s_['d'][tarih] = r['denetci']
+            time.sleep(4)
     with open(KESIF, 'w', encoding='utf-8') as f:
         json.dump(kesif, f, ensure_ascii=False, indent=1)
-    print(json.dumps({y: {k: v for k, v in d.items() if k != 'ornek'} for y, d in kesif['kopyalar'].items()}, ensure_ascii=False, indent=1))
-    if len(yillar) < 2:
+    print(json.dumps({t: {k: v for k, v in d.items() if k != 'ornek'} for t, d in kesif['kopyalar'].items()}, ensure_ascii=False, indent=1))
+    if len(tarihler) < 2:
         raise SystemExit('İki yıldan az okunabildi; veri dosyası yazılmadı (kesif.json ve ornek/ klasörüne bakın).')
     veri = {'ad': 'KAP denetçi geçmişi (internet arşivi)', 'kaynak': 'KAP BIST Şirketleri sayfasının web.archive.org kopyaları',
-            'guncelleme': simdi, 'yillar': yillar, 'sirketler': sirket}
+            'guncelleme': simdi, 'yillar': sorted(yillar), 'tarihler': sorted(tarihler), 'sirketler': sirket}
     with open(CIKTI, 'w', encoding='utf-8') as f:
         f.write('// KAP denetçi geçmişi — toplayicilar/denetim_gecmis/kap_arsiv.py üretir. Elle düzenlemeyin.\n')
         f.write('const KATMAN_DENETIM_GECMIS = '); json.dump(veri, f, ensure_ascii=False, separators=(',', ':')); f.write(';\n')
-    print(f'{len(sirket)} şirket, yıllar: {yillar}')
+    print(f'{len(sirket)} şirket, {len(tarihler)} kopya: {sorted(tarihler)}')
 
 
 if __name__ == '__main__':
