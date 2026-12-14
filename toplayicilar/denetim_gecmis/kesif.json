@@ -1,8 +1,8 @@
 {
- "guncelleme": "2026-12-14T21:28:36Z",
+ "guncelleme": "2026-12-14T21:38:03Z",
  "kopyalar": {
-  "2017": {
-   "ts": "20170131211422",
+  "20170131211422": {
+   "tarih": "2017-01-31",
    "url": "https://web.archive.org/web/20170131211422id_/https://www.kap.org.tr/tr/bist-sirketler",
    "bicim": "eski",
    "sirket": 507,
@@ -17,16 +17,30 @@
      "kod": "ACSEL",
      "ad": "ACISELSAN ACIPAYAM SELÜLOZ SANAYİ VE TİCARET A.Ş.",
      "denetci": "DRT BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş."
+    }
+   ]
+  },
+  "20190418132739": {
+   "tarih": "2019-04-18",
+   "url": "https://web.archive.org/web/20190418132739id_/https://www.kap.org.tr/tr/bist-sirketler",
+   "bicim": "eski",
+   "sirket": 510,
+   "boyut": 1101839,
+   "ornek": [
+    {
+     "kod": "AVOD",
+     "ad": "A.V.O.D. KURUTULMUŞ GIDA VE TARIM ÜRÜNLERİ A.Ş.",
+     "denetci": "HSY DANIŞMANLIK VE BAĞIMSIZ DENETİM A.Ş."
     },
     {
-     "kod": "ADANA",
-     "ad": "ADANA ÇİMENTO SANAYİİ T.A.Ş.",
+     "kod": "ACSEL",
+     "ad": "ACISELSAN ACIPAYAM SELÜLOZ SANAYİ VE TİCARET A.Ş.",
      "denetci": "DRT BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş."
     }
    ]
   },
-  "2019": {
-   "ts": "20190716052310",
+  "20190716052310": {
+   "tarih": "2019-07-16",
    "url": "https://web.archive.org/web/20190716052310id_/https://www.kap.org.tr/tr/bist-sirketler",
    "bicim": "eski",
    "sirket": 488,
@@ -41,20 +55,34 @@
      "kod": "ACSEL",
      "ad": "ACISELSAN ACIPAYAM SELÜLOZ SANAYİ VE TİCARET A.Ş.",
      "denetci": "PwC BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş"
-    },
-    {
-     "kod": "ADANA",
-     "ad": "ADANA ÇİMENTO SANAYİİ T.A.Ş.",
-     "denetci": "DRT BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş."
     }
    ]
   },
-  "2020": {
-   "ts": "20200616051748",
-   "url": "https://web.archive.org/web/20200616051748id_/https://www.kap.org.tr/tr/bist-sirketler",
+  "20191122084311": {
+   "tarih": "2019-11-22",
+   "url": "https://web.archive.org/web/20191122084311id_/https://www.kap.org.tr/tr/bist-sirketler",
    "bicim": "eski",
-   "sirket": 493,
-   "boyut": 1068557,
+   "sirket": 485,
+   "boyut": 1041755,
+   "ornek": [
+    {
+     "kod": "AVOD",
+     "ad": "A.V.O.D. KURUTULMUŞ GIDA VE TARIM ÜRÜNLERİ A.Ş.",
+     "denetci": "HSY DANIŞMANLIK VE BAĞIMSIZ DENETİM A.Ş."
+    },
+    {
+     "kod": "ACSEL",
+     "ad": "ACISELSAN ACIPAYAM SELÜLOZ SANAYİ VE TİCARET A.Ş.",
+     "denetci": "PwC BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş"
+    }
+   ]
+  },
+  "20200401204340": {
+   "tarih": "2020-04-01",
+   "url": "https://web.archive.org/web/20200401204340id_/https://www.kap.org.tr/tr/bist-sirketler",
+   "bicim": "eski",
+   "sirket": 494,
+   "boyut": 1064855,
    "ornek": [
     {
      "kod": "AVOD",
@@ -65,20 +93,53 @@
      "kod": "A1CAP",
      "ad": "A1 CAPITAL YATIRIM MENKUL DEĞERLER A.Ş.",
      "denetci": "ATA ULUSLARARASI BAĞIMSIZ DENETİM VE SMMM A.Ş."
-    },
-    {
-     "kod": "ACSEL",
-     "ad": "ACISELSAN ACIPAYAM SELÜLOZ SANAYİ VE TİCARET A.Ş.",
-     "denetci": "PwC BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş"
     }
    ]
   },
-  "2021": {
-   "ts": "20210617075006",
-   "url": "https://web.archive.org/web/20210617075006id_/https://www.kap.org.tr/tr/bist-sirketler",
+  "20200716103235": {
+   "tarih": "2020-07-16",
+   "url": "https://web.archive.org/web/20200716103235id_/https://www.kap.org.tr/tr/bist-sirketler",
    "bicim": "eski",
-   "sirket": 487,
-   "boyut": 1041824,
+   "sirket": 489,
+   "boyut": 1060710,
+   "ornek": [
+    {
+     "kod": "AVOD",
+     "ad": "A.V.O.D. KURUTULMUŞ GIDA VE TARIM ÜRÜNLERİ A.Ş.",
+     "denetci": "HSY DANIŞMANLIK VE BAĞIMSIZ DENETİM A.Ş."
+    },
+    {
+     "kod": "A1CAP",
+     "ad": "A1 CAPITAL YATIRIM MENKUL DEĞERLER A.Ş.",
+     "denetci": "ATA ULUSLARARASI BAĞIMSIZ DENETİM VE SMMM A.Ş."
+    }
+   ]
+  },
+  "20201124030256": {
+   "tarih": "2020-11-24",
+   "url": "https://web.archive.org/web/20201124030256id_/https://www.kap.org.tr/tr/bist-sirketler",
+   "bicim": "eski",
+   "sirket": 480,
+   "boyut": 1036542,
+   "ornek": [
+    {
+     "kod": "AVOD",
+     "ad": "A.V.O.D. KURUTULMUŞ GIDA VE TARIM ÜRÜNLERİ A.Ş.",
+     "denetci": "HSY DANIŞMANLIK VE BAĞIMSIZ DENETİM A.Ş."
+    },
+    {
+     "kod": "A1CAP",
+     "ad": "A1 CAPITAL YATIRIM MENKUL DEĞERLER A.Ş.",
+     "denetci": "ATA ULUSLARARASI BAĞIMSIZ DENETİM VE SMMM A.Ş."
+    }
+   ]
+  },
+  "20210301220050": {
+   "tarih": "2021-03-01",
+   "url": "https://web.archive.org/web/20210301220050id_/https://www.kap.org.tr/tr/bist-sirketler",
+   "bicim": "eski",
+   "sirket": 483,
+   "boyut": 1041770,
    "ornek": [
     {
      "kod": "AVOD",
@@ -89,16 +150,68 @@
      "kod": "A1CAP",
      "ad": "A1 CAPITAL YATIRIM MENKUL DEĞERLER A.Ş.",
      "denetci": "ATA ULUSLARARASI BAĞIMSIZ DENETİM VE SMMM A.Ş."
-    },
-    {
-     "kod": "ACSEL",
-     "ad": "ACISELSAN ACIPAYAM SELÜLOZ SANAYİ VE TİCARET A.Ş.",
-     "denetci": "PwC BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş"
     }
    ]
   },
-  "2022": {
-   "ts": "20220603103531",
+  "20210727174528": {
+   "tarih": "2021-07-27",
+   "url": "https://web.archive.org/web/20210727174528id_/https://www.kap.org.tr/tr/bist-sirketler",
+   "bicim": "eski",
+   "sirket": 484,
+   "boyut": 1041851,
+   "ornek": [
+    {
+     "kod": "AVOD",
+     "ad": "A.V.O.D. KURUTULMUŞ GIDA VE TARIM ÜRÜNLERİ SANAYİ TİCARET A.Ş.",
+     "denetci": "HSY DANIŞMANLIK VE BAĞIMSIZ DENETİM A.Ş."
+    },
+    {
+     "kod": "A1CAP",
+     "ad": "A1 CAPITAL YATIRIM MENKUL DEĞERLER A.Ş.",
+     "denetci": "ADAY BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş."
+    }
+   ]
+  },
+  "20211103154330": {
+   "tarih": "2021-11-03",
+   "url": "https://web.archive.org/web/20211103154330id_/https://www.kap.org.tr/tr/bist-sirketler",
+   "bicim": "eski",
+   "sirket": 527,
+   "boyut": 1136791,
+   "ornek": [
+    {
+     "kod": "AVOD",
+     "ad": "A.V.O.D. KURUTULMUŞ GIDA VE TARIM ÜRÜNLERİ SANAYİ TİCARET A.Ş.",
+     "denetci": "HSY DANIŞMANLIK VE BAĞIMSIZ DENETİM A.Ş."
+    },
+    {
+     "kod": "A1CAP",
+     "ad": "A1 CAPITAL YATIRIM MENKUL DEĞERLER A.Ş.",
+     "denetci": "ADAY BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş."
+    }
+   ]
+  },
+  "20220412114914": {
+   "tarih": "2022-04-12",
+   "url": "https://web.archive.org/web/20220412114914id_/https://www.kap.org.tr/tr/bist-sirketler",
+   "bicim": "eski",
+   "sirket": 547,
+   "boyut": 1188339,
+   "ornek": [
+    {
+     "kod": "AVOD",
+     "ad": "A.V.O.D. KURUTULMUŞ GIDA VE TARIM ÜRÜNLERİ SANAYİ TİCARET A.Ş.",
+     "denetci": "HSY DANIŞMANLIK VE BAĞIMSIZ DENETİM A.Ş."
+    },
+    {
+     "kod": "A1CAP",
+     "ad": "A1 CAPITAL YATIRIM MENKUL DEĞERLER A.Ş.",
+     "denetci": "ADAY BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş."
+    }
+   ]
+  },
+  "20220603103531": {
+   "tarih": "2022-06-03",
    "url": "https://web.archive.org/web/20220603103531id_/https://www.kap.org.tr/tr/bist-sirketler",
    "bicim": "eski",
    "sirket": 555,
@@ -113,16 +226,52 @@
      "kod": "A1CAP",
      "ad": "A1 CAPITAL YATIRIM MENKUL DEĞERLER A.Ş.",
      "denetci": "ADAY BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş."
-    },
-    {
-     "kod": "ACSEL",
-     "ad": "ACISELSAN ACIPAYAM SELÜLOZ SANAYİ VE TİCARET A.Ş.",
-     "denetci": "PwC BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş"
     }
    ]
   },
-  "2023": {
-   "ts": "20230818140049",
+  "20221002152503": {
+   "hata": "https://web.archive.org/web/20221002152503id_/https://www.kap.org.tr/tr/bist-sirketler: <urlopen error _ssl.c:994: The handshake operation timed out>"
+  },
+  "20220928090407": {
+   "tarih": "2022-09-28",
+   "url": "https://web.archive.org/web/20220928090407id_/https://www.kap.org.tr/tr/bist-sirketler",
+   "bicim": "eski",
+   "sirket": 582,
+   "boyut": 1250245,
+   "ornek": [
+    {
+     "kod": "AVOD",
+     "ad": "A.V.O.D. KURUTULMUŞ GIDA VE TARIM ÜRÜNLERİ SANAYİ TİCARET A.Ş.",
+     "denetci": "HSY DANIŞMANLIK VE BAĞIMSIZ DENETİM A.Ş."
+    },
+    {
+     "kod": "A1CAP",
+     "ad": "A1 CAPITAL YATIRIM MENKUL DEĞERLER A.Ş.",
+     "denetci": "PKF ADAY BAĞIMSIZ DENETİM A.Ş."
+    }
+   ]
+  },
+  "20230307222414": {
+   "tarih": "2023-03-07",
+   "url": "https://web.archive.org/web/20230307222414id_/https://www.kap.org.tr/tr/bist-sirketler",
+   "bicim": "eski",
+   "sirket": 594,
+   "boyut": 1286771,
+   "ornek": [
+    {
+     "kod": "AVOD",
+     "ad": "A.V.O.D. KURUTULMUŞ GIDA VE TARIM ÜRÜNLERİ SANAYİ TİCARET A.Ş.",
+     "denetci": "HSY DANIŞMANLIK VE BAĞIMSIZ DENETİM A.Ş."
+    },
+    {
+     "kod": "A1CAP",
+     "ad": "A1 CAPITAL YATIRIM MENKUL DEĞERLER A.Ş.",
+     "denetci": "PKF ADAY BAĞIMSIZ DENETİM A.Ş."
+    }
+   ]
+  },
+  "20230818140049": {
+   "tarih": "2023-08-18",
    "url": "https://web.archive.org/web/20230818140049id_/https://www.kap.org.tr/tr/bist-sirketler",
    "bicim": "eski",
    "sirket": 618,
@@ -137,26 +286,16 @@
      "kod": "A1CAP",
      "ad": "A1 CAPITAL YATIRIM MENKUL DEĞERLER A.Ş.",
      "denetci": "PKF ADAY BAĞIMSIZ DENETİM A.Ş."
-    },
-    {
-     "kod": "ACSEL",
-     "ad": "ACISELSAN ACIPAYAM SELÜLOZ SANAYİ VE TİCARET A.Ş.",
-     "denetci": "PwC BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş"
     }
    ]
   },
-  "2024": {
-   "ts": "20240617094242",
-   "url": "https://web.archive.org/web/20240617094242id_/https://www.kap.org.tr/tr/bist-sirketler",
+  "20231030020031": {
+   "tarih": "2023-10-30",
+   "url": "https://web.archive.org/web/20231030020031id_/https://www.kap.org.tr/tr/bist-sirketler",
    "bicim": "eski",
-   "sirket": 488,
-   "boyut": 1042228,
+   "sirket": 629,
+   "boyut": 1366629,
    "ornek": [
-    {
-     "kod": "BINHO",
-     "ad": "1000 YATIRIMLAR HOLDİNG A.Ş.",
-     "denetci": "EREN BAĞIMSIZ DENETİM A.Ş."
-    },
     {
      "kod": "AVOD",
      "ad": "A.V.O.D. KURUTULMUŞ GIDA VE TARIM ÜRÜNLERİ SANAYİ TİCARET A.Ş.",
@@ -169,8 +308,87 @@
     }
    ]
   },
-  "2025": {
-   "ts": "20250402191041",
+  "20240406080930": {
+   "tarih": "2024-04-06",
+   "url": "https://web.archive.org/web/20240406080930id_/https://www.kap.org.tr/tr/bist-sirketler",
+   "bicim": "eski",
+   "sirket": 648,
+   "boyut": 1407753,
+   "ornek": [
+    {
+     "kod": "BINHO",
+     "ad": "1000 YATIRIMLAR HOLDİNG A.Ş.",
+     "denetci": "EREN BAĞIMSIZ DENETİM A.Ş."
+    },
+    {
+     "kod": "AVOD",
+     "ad": "A.V.O.D. KURUTULMUŞ GIDA VE TARIM ÜRÜNLERİ SANAYİ TİCARET A.Ş.",
+     "denetci": "HSY DANIŞMANLIK VE BAĞIMSIZ DENETİM A.Ş."
+    }
+   ]
+  },
+  "20240716155946": {
+   "tarih": "2024-07-16",
+   "url": "https://web.archive.org/web/20240716155946id_/https://www.kap.org.tr/tr/bist-sirketler",
+   "bicim": "eski",
+   "sirket": 655,
+   "boyut": 1417696,
+   "ornek": [
+    {
+     "kod": "BINHO",
+     "ad": "1000 YATIRIMLAR HOLDİNG A.Ş.",
+     "denetci": "EREN BAĞIMSIZ DENETİM A.Ş."
+    },
+    {
+     "kod": "AVOD",
+     "ad": "A.V.O.D. KURUTULMUŞ GIDA VE TARIM ÜRÜNLERİ SANAYİ TİCARET A.Ş.",
+     "denetci": "HSY DANIŞMANLIK VE BAĞIMSIZ DENETİM A.Ş."
+    }
+   ]
+  },
+  "20241125195512": {
+   "tarih": "2024-11-25",
+   "url": "https://web.archive.org/web/20241125195512id_/https://www.kap.org.tr/tr/bist-sirketler",
+   "bicim": "eski",
+   "sirket": 679,
+   "boyut": 1455343,
+   "ornek": [
+    {
+     "kod": "BINHO",
+     "ad": "1000 YATIRIMLAR HOLDİNG A.Ş.",
+     "denetci": "EREN BAĞIMSIZ DENETİM A.Ş."
+    },
+    {
+     "kod": "AVOD",
+     "ad": "A.V.O.D. KURUTULMUŞ GIDA VE TARIM ÜRÜNLERİ SANAYİ TİCARET A.Ş.",
+     "denetci": "HSY DANIŞMANLIK VE BAĞIMSIZ DENETİM A.Ş."
+    }
+   ]
+  },
+  "20250321225459": {
+   "tarih": "2025-03-21",
+   "url": "https://web.archive.org/web/20250321225459id_/https://www.kap.org.tr/tr/bist-sirketler",
+   "bicim": "eski",
+   "sirket": 701,
+   "boyut": 1502031,
+   "ornek": [
+    {
+     "kod": "BINHO",
+     "ad": "1000 YATIRIMLAR HOLDİNG A.Ş.",
+     "denetci": "EREN BAĞIMSIZ DENETİM A.Ş."
+    },
+    {
+     "kod": "AVOD",
+     "ad": "A.V.O.D. KURUTULMUŞ GIDA VE TARIM ÜRÜNLERİ SANAYİ TİCARET A.Ş.",
+     "denetci": "HSY DANIŞMANLIK VE BAĞIMSIZ DENETİM A.Ş."
+    }
+   ]
+  },
+  "20250916152721": {
+   "hata": "https://web.archive.org/web/20250916152721id_/https://kap.org.tr/tr/bist-sirketler: <urlopen error _ssl.c:994: The handshake operation timed out>"
+  },
+  "20250402191041": {
+   "tarih": "2025-04-02",
    "url": "https://web.archive.org/web/20250402191041id_/https://www.kap.org.tr/tr/bist-sirketler",
    "bicim": "yeni",
    "sirket": 688,
@@ -185,20 +403,15 @@
      "kod": "ACSEL",
      "ad": "ACISELSAN ACIPAYAM SELÜLOZ SANAYİ VE TİCARET A.Ş.",
      "denetci": "PwC BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş"
-    },
-    {
-     "kod": "ADEL",
-     "ad": "ADEL KALEMCİLİK TİCARET VE SANAYİ A.Ş.",
-     "denetci": "PwC BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş"
     }
    ]
   },
-  "2026": {
-   "ts": "20260508234353",
-   "url": "https://web.archive.org/web/20260508234353id_/https://www.kap.org.tr/tr/bist-sirketler",
+  "20251113173155": {
+   "tarih": "2025-11-13",
+   "url": "https://web.archive.org/web/20251113173155id_/https://www.kap.org.tr/tr/bist-sirketler",
    "bicim": "yeni",
-   "sirket": 713,
-   "boyut": 906284,
+   "sirket": 697,
+   "boyut": 878686,
    "ornek": [
     {
      "kod": "ACSEL",
@@ -209,11 +422,63 @@
      "kod": "ADEL",
      "ad": "ADEL KALEMCİLİK TİCARET VE SANAYİ A.Ş.",
      "denetci": "PwC BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş"
+    }
+   ]
+  },
+  "20260216235232": {
+   "tarih": "2026-02-16",
+   "url": "https://web.archive.org/web/20260216235232id_/https://kap.org.tr/tr/bist-sirketler",
+   "bicim": "yeni",
+   "sirket": 703,
+   "boyut": 893664,
+   "ornek": [
+    {
+     "kod": "ACSEL",
+     "ad": "ACISELSAN ACIPAYAM SELÜLOZ SANAYİ VE TİCARET A.Ş.",
+     "denetci": "PwC BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş"
     },
     {
-     "kod": "ADESE",
-     "ad": "ADESE GAYRİMENKUL YATIRIM A.Ş.",
-     "denetci": "TTK BAĞIMSIZ DENETİM VE YEMİNLİ MALİ MÜŞAVİRLİK A.Ş."
+     "kod": "ADEL",
+     "ad": "ADEL KALEMCİLİK TİCARET VE SANAYİ A.Ş.",
+     "denetci": "PwC BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş"
+    }
+   ]
+  },
+  "20260717023333": {
+   "tarih": "2026-07-17",
+   "url": "https://web.archive.org/web/20260717023333id_/https://kap.org.tr/tr/bist-sirketler",
+   "bicim": "yeni",
+   "sirket": 724,
+   "boyut": 1486624,
+   "ornek": [
+    {
+     "kod": "ACSEL",
+     "ad": "ACISELSAN ACIPAYAM SELÜLOZ SANAYİ VE TİCARET A.Ş.",
+     "denetci": "PwC BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş"
+    },
+    {
+     "kod": "ADEL",
+     "ad": "ADEL KALEMCİLİK TİCARET VE SANAYİ A.Ş.",
+     "denetci": "PwC BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş"
+    }
+   ]
+  },
+  "20261103220909": {
+   "tarih": "2026-11-03",
+   "url": "https://web.archive.org/web/20261103220909id_/https://kap.org.tr/tr/bist-sirketler",
+   "bicim": "yeni",
+   "sirket": 746,
+   "boyut": 1510841,
+   "ornek": [
+    {
+     "kod": "ACSEL",
+     "ad": "ACISELSAN ACIPAYAM SELÜLOZ SANAYİ VE TİCARET A.Ş.",
+     "denetci": "DRT BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş."
+    },
+    {
+     "kod": "ADEL",
+     "ad": "ADEL KALEMCİLİK TİCARET VE SANAYİ A.Ş.",
+     "denetci": "PwC BAĞIMSIZ DENETİM VE SERBEST MUHASEBECİ MALİ MÜŞAVİRLİK A.Ş"
     }
    ]
   }
