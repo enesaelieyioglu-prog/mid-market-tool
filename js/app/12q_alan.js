@@ -17,7 +17,12 @@ const ALANLAR = [
 ];
 const alanAktif = () => (S.gor && S.gor.alan) || 'sanayi';
 const alanTanim = () => ALANLAR.find(a => a.k === alanAktif()) || ALANLAR[0];
+// Holding ve finans kuruluşları (aracı kurum, banka, sigorta): "hasılat"ları ciroyla karşılaştırılamaz (aracı kurumda menkul kıymet satış hacmi)
+// ve holding konsolide cirosu bağlı şirketleri ikinci kez sayar. Varsayılan: firma evreninde yok; Liste penceresinden eklenebilir.
+const FIN_TUR = new Set(['Finans / sigorta', 'Holding / yatırım']);
+const finDahil = () => !!((S.gor && S.gor.katman) || {}).finDahil;
 function alanUygun(r) {
+  if (r.l === 2 && FIN_TUR.has(r.tur) && !finDahil()) return false;
   const a = alanAktif();
   if (a === 'tumu') return true;
   if (a === 'sanayi') return r.l < 2;
@@ -45,13 +50,19 @@ function listeSecici() {
       <div class="lsec-h">${alanAktif() !== 'hizmet' ? '<button class="b sm" data-lsechazir="iso">İSO 1 + 2</button>' : ''}<button class="b sm" data-lsechazir="hepsi">Hepsi</button></div>
       ${L.map(x => `<label class="lsec-s ${x.uygun ? '' : 'dis'}" title="${esc(x.uygun ? x.on ? 'Listeden çıkar' : 'Listeye ekle' : x.yok ? 'Bu kaynakta veri yok' : alanTanim().ad + ' alanında kullanılmaz')}" style="--kc:${x.renk}">
         <input type="checkbox" data-katman="${esc(x.k)}" ${x.on ? 'checked' : ''} ${x.uygun ? '' : 'disabled'}><i></i><span><b>${esc(x.ad)}</b><small>${esc(x.acik)}</small></span></label>`).join('')}
+      <label class="lsec-s" style="--kc:#8A8F98" title="Aracı kurum ve bankaların hasılatı ciro gibi okunamaz; holding cirosu bağlı şirketleri ikinci kez sayar"><input type="checkbox" data-findahil ${finDahil() ? 'checked' : ''}><i></i><span><b>Holding ve finans kuruluşları</b><small>Varsayılan kapalı: konsolide ve finansal hasılat toplamı şişirir</small></span></label>
       <p class="small muted">${esc(alanTanim().acik)}</p>
     </div></details>`;
 }
 const alanFirmaMetni = () => ({sanayi: 'İSO 500 ve İkinci 500 firmalarının', borsa: 'halka açık firmaların', hizmet: 'hizmet ve turizm firmalarının', tumu: 'listelerdeki firmaların'})[alanAktif()];
 const alanBaslik = () => alanAktif() === 'sanayi' ? 'İSO 500 ve İkinci 500' : alanTanim().ad;
 // İSO dışı kaynakların (Capital, KAP) verisi 2022'den başlıyor: o alanlarda baz yılı daha eskiyse büyüme yanlış şişer
-function alanIlkYil() { let m = Infinity; for (const r of S.rows) if (r.l === 2 && r.ns > 0 && r.y < m) m = r.y; return isFinite(m) ? m : null; }
+// Her etkin kaynağın ilk yılı; en geç başlayan kaynağın ilk yılı döner (KAP finansalları 2023'ten, Capital 2022'den: 2023)
+function alanIlkYil() { const say = new Map(); // kaynak → yıl → kayıt sayısı; kaynağın "başladığı" yıl = en kalabalık yılının %30'una ulaştığı ilk yıl
+  for (const r of S.rows) if (r.l === 2 && r.ns > 0 && katmanUygunMu(r)) for (const k of String(r.src || '').split(' · ')) { const m = say.get(k) || new Map(); say.set(k, m); m.set(r.y, (m.get(r.y) || 0) + 1); }
+  const ilk = [...say.values()].map(m => { const mx = Math.max(...m.values()); return Math.min(...[...m].filter(([, n]) => n >= mx * 0.3).map(([y]) => y)); });
+  return ilk.length ? Math.max(...ilk) : null; }
+const katmanUygunMu = r => typeof listeKapsam === 'function' ? listeKapsam(r) : true;
 async function alanAyarla(k) {
   S.gor.alan = k; await IDB.set('gorunum', S.gor);
   let bazNot = ''; if (k !== 'sanayi') { const ilk = alanIlkYil(); if (ilk && S.ui.base < ilk && ilk < S.ui.year) { S.ui.base = ilk; bazNot = ` Baz yılı ${ilk} yapıldı: İSO dışı kaynakların verisi ${ilk}'den başlıyor.`; } }
@@ -67,6 +78,7 @@ document.addEventListener('click', e => {
   // açık liste penceresi dışına tıklanınca kapanır
   for (const d of document.querySelectorAll('details.lsec[open]')) if (!d.contains(e.target)) d.open = false;
 });
+document.addEventListener('change', e => { if (e.target.matches('[data-findahil]')) { const m = {...(S.gor.katman || {})}; if (e.target.checked) m.finDahil = true; else delete m.finDahil; katmanAyarla(m); } });
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('lsec')) S.ui.lsecAcik = e.target.open; }, true);
 
 // ---------- Türkiye içindeki pay (TÜİK toplam cirosuna göre) ----------

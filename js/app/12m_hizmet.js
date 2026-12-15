@@ -76,10 +76,22 @@ const HZ_GENEL = new Set(['turk', 'turkiye', 'anadolu', 'istanbul', 'ankara', 'i
 const hzIlkKelime = n => (trl(n).split(/[^a-z0-9]+/).filter(Boolean)[0] || '');
 // Kısa marka kuralı yalnız kısa adlı listeler (Capital vb.) için: KAP tam unvan verir, orada "BOSCH FREN" ≠ "Bosch San.",
 // "OYAK YATIRIM ORTAKLIĞI" ≠ "OYAK Çimento" olduğundan yalnız kesin eşleşme kabul edilir.
+// Ciro teyidi: kaydın bir yıldaki cirosu İSO'daki aynı yılın net satışına yakın mı? (Capital/KAP ciroları İSO'dan biraz farklı olabilir)
+function hzCiroYakin(k, f, lo = 0.6, hi = 1.6) {
+  const yl = (k && k.yillar) || {}; let n = 0, ok = 0;
+  for (const [y, v] of Object.entries(yl)) { const r = f.by[+y]; if (!v || !(v.ciro > 0) || !r || !(r.ns > 0)) continue; n++; const q = v.ciro / r.ns; if (q >= lo && q <= hi) ok++; }
+  if (!n && k && k.ciro > 0 && k.yil) { const r = f.by[+k.yil]; if (r && r.ns > 0) { n++; const q = k.ciro / r.ns; if (q >= lo && q <= hi) ok++; } }
+  return n ? ok / n >= 0.5 : null; // null: karşılaştırılacak yıl yok
+}
 function hzIsoEsle(ad, m, k) {
   const tamUnvan = k && (k.kod || /(a\.?\s?ş|a\.?\s?o|t\.?a\.?ş|ltd)\.?\s*$/i.test(String(ad).trim()));
   for (const x of m.slice(0, 3)) { const f = S.firms.get(x.fid); if (!f) continue;
     if (x.score >= AUTO) return x.fid;
+    // kısa ad İSO unvanının başında aynen geçiyor ("Türk Traktör" ↔ "Türk Traktör ve Ziraat Makineleri A.Ş.") ve ciro tutuyor
+    const cy = hzCiroYakin(k, f);
+    if (x.score >= 0.6 && cy === true && (x.full || x.score >= 0.66)) return x.fid;
+    if (x.score >= 0.75 && x.full && cy !== false && x.qlen >= 6) return x.fid;
+    if (x.score >= 0.5 && hzCiroYakin(k, f, 0.92, 1.08) === true && tokens(ad)[0] && tokens(ad)[0] === tokens(f.name)[0]) return x.fid; // kısaltmalı unvan, ciro neredeyse aynı
     if (tamUnvan) continue;
     const k1 = hzIlkKelime(ad), k2 = hzIlkKelime(f.name);
     if (x.score >= 0.58 && k1.length >= 4 && k1 === k2 && !HZ_GENEL.has(k1)) return x.fid; }
@@ -97,6 +109,16 @@ function hzGrupAnahtar(k, ikisi) {
   return ikisi ? [a, b] : a;
 }
 
+function hzBenzerYeni(k, yl, yeni) {
+  const t1 = tokens(k.ad).join(' '); if (t1.length < 4) return null;
+  for (const e of yeni) { const t2 = tokens(e[0].ad).join(' '); if (!t2) continue;
+    const kisa = t1.length <= t2.length ? t1 : t2, uzun = t1.length <= t2.length ? t2 : t1;
+    const ad = uzun.startsWith(kisa.split(' ')[0]) && (dice(t1, t2) >= 0.55 || uzun.replace(/ /g, '').startsWith(kisa.replace(/ /g, '')));
+    if (!ad) continue; let n = 0, ok = 0;
+    for (const [y, v] of Object.entries(yl)) { const w = e[1][y]; if (!v || !w || !(v.ciro > 0) || !(w.ciro > 0)) continue; n++; const q = v.ciro / w.ciro; if (q >= 0.8 && q <= 1.25) ok++; }
+    if (n && ok / n >= 0.5) return e; }
+  return null;
+}
 // buildModel() sonunda çağrılır: İSO modeli ve eşleştirici hazırken
 function hariciEkle() {
   Object.assign(HZ, {eslesen: 0, yeni: 0, hizmet: 0}); const kay = new Map();
@@ -110,7 +132,8 @@ function hariciEkle() {
     const m = matchName(k.ad), fid = hzIsoEsle(k.ad, m, k);
     if (fid) { k._isoFid = fid; const f = S.firms.get(fid); (f.harici || (f.harici = [])).push(k); HZ.eslesen++; ky.eslesen++; continue; }
     if (!Object.keys(yl).length) continue; // yıl/büyüklük bilgisi olmayan kayıt yalnız il görünümünde kalır
-    const [gk, gk2] = hzGrupAnahtar(k, true), g = (gk && grup.get(gk)) || (gk2 && grup.get(gk2));
+    const [gk, gk2] = hzGrupAnahtar(k, true); let g = (gk && grup.get(gk)) || (gk2 && grup.get(gk2));
+    if (!g) g = hzBenzerYeni(k, yl, yeni); // "Türk Telekom" (Capital) ↔ "TÜRK TELEKOMÜNİKASYON A.Ş." (KAP): ad benzer + aynı yıl ciro yakın
     if (g) { // aynı firma başka kaynakta: yılları birleştir (önce gelen kaynağın değeri öncelikli)
       g[2].push(k); for (const [y, v] of Object.entries(yl)) { const h = g[1][y] || (g[1][y] = {});
         for (const [f, x] of Object.entries(v)) if (h[f] == null) h[f] = x; else if (f === 'kaynak' && !String(h.kaynak).includes(x)) h.kaynak += ' · ' + x; }
