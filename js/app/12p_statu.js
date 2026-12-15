@@ -37,11 +37,13 @@ function sirketStatu(f, y) {
 }
 function statuUygun(r) {
   const s = S.ui.statu; if (!s) return true; const f = S.firms.get(r.id); if (!f) return true;
-  const st = sirketStatu(f, r.y); return s === 'tabiKesin' ? !st.halka && st.den === 'tabi' : st.grup === s;
+  const st = sirketStatu(f, r.y); return s === 'tabiKesin' ? !st.halka && st.den === 'tabi' : s === 'tabiMuh' ? !st.halka && st.den === 'muhtemel' : st.grup === s;
 }
 function statuSecici() {
   const o = (v, l) => `<option value="${v}" ${(S.ui.statu || '') === v ? 'selected' : ''}>${l}</option>`;
-  return `<label><span>Şirket</span><select data-ui="statu" title="Halka açıklık ve bağımsız denetim (tahmini). Denetime tabi = halka açık olmayıp TTK eşiklerini aşanlar">${o('', 'Tümü')}${o('halka', 'Halka açık')}${o('tabi', 'Denetime tabi')}${o('tabiKesin', 'Denetime tabi · kesin')}${o('diger', 'Diğer')}</select></label>`;
+  const t = 'Bağımsız denetime tabi olma tahmini (TTK eşikleri: aktif 500 mn TL, net satış 1 mlr TL, çalışan 150; üçünden ikisi). '
+    + 'KESİN: eşikler art arda iki yıl aşılmış, denetim zorunlu. MUHTEMELEN: yalnız bir yılda aşılmış ya da veri eksik (çoğunlukla yalnız ciro var), denetime girmek üzere ya da teyit gerekir.';
+  return `<label><span>Şirket</span><select data-ui="statu" title="${esc(t)}">${o('', 'Tümü')}${o('halka', 'Halka açık')}${o('tabiKesin', 'Denetime tabi (kesin)')}${o('tabiMuh', 'Muhtemelen denetime tabi')}${o('tabi', 'Denetime tabi: kesin + muhtemelen')}${o('diger', 'Diğer')}</select></label>`;
 }
 const statuPill = st => st.halka ? `<span class="pill st-h" title="${esc(st.halka)}">Halka açık</span>`
   : st.den === 'tabi' ? `<span class="pill st-t" title="${esc(st.neden)}">Denetime tabi</span>` : st.den === 'muhtemel' ? `<span class="pill st-m" title="${esc(st.neden)}">Muhtemelen tabi</span>` : '';
@@ -63,7 +65,7 @@ function statuPaneli() {
   const b = (k, ad, v, ac) => `<button class="st-b ${s === k ? 'on' : ''}" data-statu="${k}"><b>${fmtN(v)}</b><span>${ad}</span><i>${ac}</i></button>`;
   return `<section class="card st-p"><h3>Şirket türü <small>${S.ui.year} · tıklayınca bütün sayfalar o gruba süzülür · üst çubukta "Şirket"</small></h3>
     <div class="st-g">${b('', 'Tümü', n.tum, 'seçili tanım ve listeler')}${b('halka', 'Halka açık', n.halka, 'KAP / İSO halka açık pay')}
-    ${b('tabi', 'Denetime tabi, halka açık değil', n.tabi, `${fmtN(n.tabiKesin)} kesin · ${fmtN(n.tabi - n.tabiKesin)} muhtemel`)}${b('diger', 'Diğer', n.diger, 'eşik altı ya da veri yok')}</div>
+    ${b('tabiKesin', 'Denetime tabi (kesin)', n.tabiKesin, 'eşikler 2 yıl üst üste aşıldı')}${b('tabiMuh', 'Muhtemelen denetime tabi', n.tabi - n.tabiKesin, 'tek yıl aşıldı ya da veri eksik')}${b('diger', 'Diğer', n.diger, 'eşik altı ya da veri yok')}</div>
     <p class="small muted">Denetime tabi olma, İSO / KAP / Capital verisindeki aktif, net satış ve çalışan sayısından tahmin edilir (aktif 500 mn TL, net satış 1 mlr TL, çalışan 150; art arda iki yılda en az ikisi). Kesin bilgi Ticaret Sicili'ndeki denetçi atamasıdır.</p></section>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-statu]'); if (!b) return; S.ui.statu = b.dataset.statu; render(); });

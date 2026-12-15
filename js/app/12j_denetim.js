@@ -111,19 +111,22 @@ function renderDenetim() {
   const q = trl(U.q);
   let L = satirlar.filter(x => (!U.il || dnIl(x) === U.il) && (!U.g || (x.r.denetci_grup || '(boş)') === U.g) && (!U.s || x.s.k === U.s || (U.s === 'degisti' && x.deg) || (U.s === 'rotasyon' && x.a && x.a.kalan <= 1) || (U.s === 'firsat' && dnFirsat(x)))
     && (!U.m || (U.m === 'var' ? x.fid : !x.fid)) && (!q || trl(x.r.ad + ' ' + x.r.kod + ' ' + x.r.il + ' ' + x.r.denetci).includes(q))
-    && (!U.tanim || (x.iso && tanimUygun(x.iso))));
-  L.sort((a, b) => ((b.iso && b.iso.ns) || 0) - ((a.iso && a.iso.ns) || 0) || a.r.ad.localeCompare(b.r.ad, 'tr'));
+    && (!U.tanim || (x.iso && tanimUygun(x.iso)))
+    && (!U.pen || (x.a && x.a.gunSecim <= +U.pen * 30.44)));
+  if (U.sira === 'sure') L.sort((a, b) => (a.a ? a.a.gunSecim : 1e9) - (b.a ? b.a.gunSecim : 1e9) || ((b.iso && b.iso.ns) || 0) - ((a.iso && a.iso.ns) || 0));
+  else L.sort((a, b) => ((b.iso && b.iso.ns) || 0) - ((a.iso && a.iso.ns) || 0) || a.r.ad.localeCompare(b.r.ad, 'tr'));
   const mx = Math.max(...Object.values(say), 1);
   const opt = (v, l, cur) => `<option value="${esc(v)}" ${cur === v ? 'selected' : ''}>${esc(l)}</option>`;
   const K = KATMAN_DENETIM;
   $('#view').innerHTML = `<div class="page-head"><div><h2>Bağımsız denetçiler</h2><p class="sub">Borsada işlem gören şirketlerin denetim kuruluşu (KAP). İSO firmalarıyla unvan üzerinden eşleşir; eşleşenlerde firma kartına da eklenir. Son güncelleme ${esc(String(K.guncelleme).slice(0, 10))}.</p></div><button class="b" data-act="dnExcel">Excel'e aktar</button></div>
   ${dnHaritaBolumu(satirlar)}
-  <div class="kpis">
-   <div class="kpi hl"><div class="l">KAP şirketi</div><div class="v">${fmtN(satirlar.length)}</div><div class="d">BIST'te işlem gören</div></div>
-   <div class="kpi"><div class="l">İSO ile eşleşen</div><div class="v">${fmtN(eslesen)}</div><div class="d">firma kartında görünür</div></div>
-   <div class="kpi"><div class="l">EY denetliyor</div><div class="v">${fmtN(ey)}</div><div class="d">bağımsızlık kontrolü</div></div>
-   <div class="kpi"><div class="l">Rakip Big4</div><div class="v">${fmtN(b4)}</div><div class="d">Deloitte · PwC · KPMG</div></div>
-   <div class="kpi"><div class="l">Big4 dışı</div><div class="v">${fmtN(satirlar.length - ey - b4)}</div><div class="d">yerel ve orta ölçekli denetçiler</div></div>
+  ${dnSayacBolumu(satirlar)}
+  <div class="kpis dn-kpis">
+   ${dnKpi('', 'KAP şirketi', satirlar.length, 'BIST\'te işlem gören', !U.g && !U.s && !U.m)}
+   ${dnKpi('iso', 'İSO ile eşleşen', eslesen, 'firma kartında görünür', U.m === 'var')}
+   ${dnKpi('ey', 'EY denetliyor', ey, 'bağımsızlık kontrolü', U.g === 'EY')}
+   ${dnKpi('big4', 'Rakip Big4', b4, 'Deloitte · PwC · KPMG', U.s === 'big4')}
+   ${dnKpi('yerel', 'Big4 dışı', satirlar.length - ey - b4, 'yerel ve orta ölçekli denetçiler', U.s === 'yerel')}
   </div>
   <div class="grid2" style="grid-template-columns:minmax(260px,1fr) 2.2fr;align-items:start">
    <div class="card"><h3>Denetçi dağılımı</h3><div class="dn-dag">${Object.entries(say).sort((a, b) => b[1] - a[1]).map(([g, n]) => `<button class="dn-bar ${U.g === g ? 'on' : ''}" data-dng="${esc(g)}"><span class="dn-bar-ad">${esc(g)}</span><span class="dn-bar-iz"><i style="width:${n / mx * 100}%"></i></span><span class="dn-bar-n">${n}</span></button>`).join('')}</div>
@@ -132,11 +135,13 @@ function renderDenetim() {
    <div class="toolbar">
     <label>Denetçi<select data-dn="g">${opt('', 'Tümü', U.g)}${Object.keys(say).sort((a, b) => a.localeCompare(b, 'tr')).map(g => opt(g, g, U.g)).join('')}</select></label>
     <label>Sinyal<select data-dn="s">${opt('', 'Tümü', U.s)}${opt('ey', 'EY denetim müşterisi', U.s)}${opt('big4', 'Rakip Big4', U.s)}${opt('yerel', 'Big4 dışı denetçi', U.s)}${opt('degisti', 'Denetçi değişti', U.s)}${opt('rotasyon', 'Rotasyonu 1 yıl içinde', U.s)}${opt('firsat', 'EY denetim fırsatı', U.s)}</select></label>
+    <label>Yeni denetçi seçimine<select data-dn="pen">${opt('', 'Fark etmez', U.pen || '')}${['3', '6', '12', '24'].map(m => opt(m, m + ' ay içinde', U.pen || '')).join('')}</select></label>
+    <label>Sırala<select data-dn="sira">${opt('', 'İSO net satış', U.sira || '')}${opt('sure', 'Kalan süre (en az önce)', U.sira || '')}</select></label>
     <label>İSO eşleşmesi<select data-dn="m">${opt('', 'Tümü', U.m)}${opt('var', 'Eşleşen', U.m)}${opt('yok', 'Eşleşmeyen', U.m)}</select></label>
     <label>Ara<input type="search" data-dn="q" value="${esc(U.q)}" placeholder="unvan, kod, il, denetçi"></label>
     <label class="chk" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-dn="tanim" ${U.tanim ? 'checked' : ''}> Aktif mid market tanımına uyanlar</label>
    </div>
-   <div class="card"><h3>Şirketler <small>${fmtN(L.length)} kayıt · İSO net satışına göre (${y})</small></h3><div class="scroll"><table class="t" id="dnTablo"><thead><tr><th>Kod</th><th>Şirket</th><th>İl</th><th>Denetçi</th><th title="Bugünkü denetçi kaç yıldır aynı ve 7 yıllık rotasyona ne kadar kaldı (KAP sayfasının internet arşivi kopyalarından)">Denetçide · rotasyon</th><th>Sinyal</th><th>İSO firması</th><th class="n">Net satış ${y}</th><th class="n">Çalışan</th></tr></thead><tbody>
+   <div class="card" id="dnSirketler"><h3>Şirketler <small>${fmtN(L.length)} kayıt · ${U.sira === 'sure' ? 'yeni denetçi seçimine kalan süreye göre' : 'İSO net satışına göre (' + y + ')'}${U.pen ? ' · ' + U.pen + ' ay içinde' : ''}</small></h3><div class="scroll"><table class="t" id="dnTablo"><thead><tr><th>Kod</th><th>Şirket</th><th>İl</th><th>Denetçi</th><th title="Bugünkü denetçi kaç yıldır aynı ve 7 yıllık rotasyona ne kadar kaldı (KAP sayfasının internet arşivi kopyalarından)">Denetçide · rotasyon</th><th>Sinyal</th><th>İSO firması</th><th class="n">Net satış ${y}</th><th class="n">Çalışan</th></tr></thead><tbody>
    ${L.slice(0, 600).map(x => `<tr${x.fid ? ` class="click" data-fid="${x.fid}"` : ''}><td><b>${esc(x.r.kod)}</b></td><td>${esc(x.r.ad)}</td><td>${esc(x.r.il)}</td><td title="${esc(x.r.denetci)}"><span class="pill dn-g">${esc(x.r.denetci_grup || '–')}</span>${x.r.denetci_grup === 'Diğer' ? `<div class="src">${esc(dnKisa(x.r.denetci))}</div>` : ''}</td><td class="${x.a && x.a.kalan <= 1 ? 'dn-rot' : ''}" title="${x.a ? esc(dnTarihDetay(x.a)) : ''}">${x.a ? esc(dnRotMetin(x.a)) + `<div class="src">${x.a.altSinir ? 'en geç ' : ''}${x.a.bas}'den · seçim ${x.a.secimSon.toLocaleDateString('tr-TR')} · ${dnGunMetin(x.a.gunSecim)}</div>` : '<span class="muted">–</span>'}</td><td>${dnPill(x.s)}${x.deg ? ' ' + dnPill({k: 'degisti', t: 'Denetçi değişti', d: ''}) : ''}</td><td>${x.f ? esc(x.f.name) : '<span class="muted">–</span>'}</td><td class="n">${x.iso ? fmtTL(x.iso.ns) : '–'}</td><td class="n">${x.iso ? fmtN(x.iso.emp) : '–'}</td></tr>`).join('')}
    </tbody></table></div>${L.length > 600 ? '<p class="src">İlk 600 kayıt gösteriliyor; tamamı için Excel\'e aktarın.</p>' : ''}</div>
    <p class="src">Kaynak: <a href="${esc(K.kaynak_url)}" target="_blank" rel="noopener">${esc(K.kaynak)}</a>. Kurum içi analiz içindir. Halka açık olmayan şirketlerin denetim raporları kamuya açık bir sicilde yayımlanmaz; bu yüzden liste borsa şirketleriyle sınırlıdır.</p>
@@ -194,4 +199,24 @@ function dnHaritaBolumu(satirlar) {
 document.addEventListener('click', e => {
   const h = e.target.closest('[data-dnhm]'); if (h) { DN.ui.hm = h.dataset.dnhm; render(); return; }
   const i = e.target.closest('[data-dnil]'); if (i) { DN.ui.il = DN.ui.il === i.dataset.dnil ? '' : i.dataset.dnil; render(); }
+});
+
+// KPI kartları süzgeç gibi çalışır: tıklayınca tablo o gruba süzülür ve kalan süreye göre sıralanır
+function dnKpi(k, l, v, d, on) { return `<button class="kpi dn-k ${on ? 'hl' : ''}" data-dnkpi="${k}"><div class="l">${esc(l)}</div><div class="v">${fmtN(v)}</div><div class="d">${esc(d)}</div></button>`; }
+// Rotasyon sayacı: yeni denetçi seçimine en az süre kalan borsa şirketleri (EY dışı / EY ayrı sütun)
+function dnSayacBolumu(satirlar) {
+  const U = DN.ui, P = +(U.sayacPen || 12), sinir = P * 30.44;
+  const A = satirlar.filter(x => x.a && x.a.gunSecim <= sinir && !(x.a.altSinir && x.a.gunSecim < 0)).sort((a, b) => a.a.gunSecim - b.a.gunSecim);
+  const disi = A.filter(x => x.r.denetci_grup !== 'EY'), eyL = A.filter(x => x.r.denetci_grup === 'EY');
+  const kutu = x => `<button class="dn-say ${x.r.denetci_grup === 'EY' ? 'ey' : ''}" ${x.fid ? `data-fid="${x.fid}"` : ''} title="${esc(dnTarihDetay(x.a))}"><b>${fmtN(Math.max(0, x.a.gunSecim))}</b><span>gün</span><em>${esc(x.r.ad.replace(/\s+(A\.?Ş\.?|T\.?A\.?Ş\.?|A\.?O\.?)$/i, ''))}</em><small>${esc(x.r.kod)} · ${esc(x.r.denetci_grup === 'Diğer' ? dnKisa(x.r.denetci) : x.r.denetci_grup)} · ${x.a.sure}. yıl · seçim ${x.a.secimSon.toLocaleDateString('tr-TR')}</small></button>`;
+  return `<section class="card dn-sayac"><div class="dnm-ust"><h3>Rotasyon sayacı <small>yeni denetçi seçimine en az süre kalan borsa şirketleri · ${rotYil()} yıl kuralı</small></h3>
+    <div class="tabs2" style="margin:0">${[3, 6, 12, 24].map(m => `<button class="${P === m ? 'on' : ''}" data-dnsayac="${m}">${m} ay</button>`).join('')}</div></div>
+    <div class="dn-say-g"><div><div class="bz-l">EY dışı denetçi · EY denetim fırsatı (${fmtN(disi.length)})</div><div class="dn-say-l">${disi.slice(0, 24).map(kutu).join('') || '<p class="muted small">Bu sürede yok.</p>'}</div>${disi.length > 24 ? `<button class="b sm" data-dnsayactum="${P}">Tümünü tabloda gör (${disi.length})</button>` : ''}</div>
+    <div><div class="bz-l">EY denetliyor · denetim bitince danışmanlık (${fmtN(eyL.length)})</div><div class="dn-say-l">${eyL.slice(0, 12).map(kutu).join('') || '<p class="muted small">Bu sürede yok.</p>'}</div></div></div>
+    <p class="src">Gün: denetçinin ${rotYil()}. hesap dönemi bitince yeni denetçinin seçilmesi gereken son güne (varsayılan Mart sonu genel kurulu) kalan süre. Başlangıç KAP sayfasının internet arşivi kopyalarından; 2017 öncesi bilinmiyor.</p></section>`;
+}
+document.addEventListener('click', e => {
+  const k = e.target.closest('[data-dnkpi]'); if (k) { const v = k.dataset.dnkpi; Object.assign(DN.ui, {g: v === 'ey' ? 'EY' : '', s: v === 'big4' || v === 'yerel' ? v : '', m: v === 'iso' ? 'var' : '', sira: 'sure'}); render(); const t = document.getElementById('dnSirketler'); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+  const s = e.target.closest('[data-dnsayac]'); if (s) { DN.ui.sayacPen = +s.dataset.dnsayac; render(); return; }
+  const a = e.target.closest('[data-dnsayactum]'); if (a) { Object.assign(DN.ui, {pen: a.dataset.dnsayactum, sira: 'sure', s: '', g: '', m: ''}); render(); const t = document.getElementById('dnSirketler'); if (t) t.scrollIntoView({behavior: 'smooth'}); }
 });

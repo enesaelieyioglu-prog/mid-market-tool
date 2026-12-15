@@ -89,7 +89,7 @@ function firmaExcel() {
   }
   const sh = [['Firmalar', A], ['Yıllık veri', B]]; if (C.length) sh.push(['Diğer kaynaklar', C]);
   sh.push(['Filtreler', [{'Alan': 'Kaynak', 'Değer': secili ? `${rows.length} seçili firma` : 'Firmalar sayfasındaki görünen liste'}, {'Alan': 'Yıl / baz', 'Değer': `${S.ui.year} / ${S.ui.base}`},
-    {'Alan': 'Sektörler', 'Değer': [...fskSet()].map(fskAd).join(', ') || 'Tümü'}, {'Alan': 'Şirket türü', 'Değer': S.ui.statu ? ({halka: 'Halka açık', tabi: 'Denetime tabi, halka açık değil', tabiKesin: 'Kesin denetime tabi, halka açık değil', diger: 'Diğer'})[S.ui.statu] : 'Tümü'}, {'Alan': 'Denetim eşikleri', 'Değer': 'aktif 500 mn TL, net satış 1 mlr TL, çalışan 150 · ' + DENETIM_ESIK.kaynak}, {'Alan': 'Sıra aralığı', 'Değer': (S.ui.sMin || S.ui.sMax) ? `${S.ui.sMin || 1}–${S.ui.sMax || 'son'}` : 'Tümü'},
+    {'Alan': 'Sektörler', 'Değer': [...fskSet()].map(fskAd).join(', ') || 'Tümü'}, {'Alan': 'Şirket türü', 'Değer': S.ui.statu ? ({halka: 'Halka açık', tabi: 'Denetime tabi, halka açık değil', tabiMuh: 'Muhtemelen denetime tabi', tabiKesin: 'Kesin denetime tabi, halka açık değil', diger: 'Diğer'})[S.ui.statu] : 'Tümü'}, {'Alan': 'Denetim eşikleri', 'Değer': 'aktif 500 mn TL, net satış 1 mlr TL, çalışan 150 · ' + DENETIM_ESIK.kaynak}, {'Alan': 'Sıra aralığı', 'Değer': (S.ui.sMin || S.ui.sMax) ? `${S.ui.sMin || 1}–${S.ui.sMax || 'son'}` : 'Tümü'},
     {'Alan': 'Tarih', 'Değer': today()}]]);
   xlsxOut(`MidMarket_firmalar_${today()}.xlsx`, sh);
   toast(`${rows.length} firma Excel'e aktarıldı (${B.length} yıllık satır${C.length ? ', ' + C.length + ' diğer kaynak satırı' : ''}).`);
