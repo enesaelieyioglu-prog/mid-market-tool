@@ -6,7 +6,7 @@
    ========================================================================= */
 const DA = {ui: {il: '', kat: 'firsat', hm: 'firsat', ara: '', sek: ''}};
 const DA_KAT = {
-  rot: {l: 'Rotasyonu 1 yıl içinde', r: '#C8102E', d: 'EY dışı denetçi 6. ya da 7. yılında: yeni denetçi seçimi yaklaşıyor.'},
+  rot: {l: 'Rotasyon: 6. ya da 7. yıl', r: '#C8102E', d: 'EY dışı denetçi 6. ya da 7. yılında: yeni denetçi seçimi yaklaşıyor.'},
   pencere: {l: 'Teklif penceresi açık', r: '#E86A00', d: 'Genel kurula 120 günden az kaldı: denetçi bu genel kurulda seçilecek.'},
   yeni: {l: 'Denetime yeni giriyor', r: '#B8860B', d: 'TTK eşiklerini bu yıl aştı (iki yıl şartı henüz dolmadı): ilk denetçi seçimi.'},
   bilinmiyor: {l: 'Denetime tabi, denetçisi bilinmiyor', r: '#5B6BC0', d: 'Eşikleri iki yıldır aşıyor ama denetçisi KAP\'ta yok ve girilmemiş: denetçiyi öğren.'},
@@ -17,7 +17,7 @@ const DA_KAT = {
 const DA_FIRSAT = ['rot', 'pencere', 'yeni', 'bilinmiyor'];
 const DA_HM = {
   firsat: {l: 'Fırsat', f: a => a.firsat, acik: 'EY dışı: rotasyon, açık pencere, yeni giren, denetçisi bilinmeyen'},
-  rot: {l: 'Rotasyon', f: a => a.rot, acik: 'rotasyonu 1 yıl içinde olan EY dışı firmalar'},
+  rot: {l: 'Rotasyon', f: a => a.rot, acik: 'denetçide 6. ya da 7. yılında olan EY dışı firmalar'},
   tabi: {l: 'Denetime tabi', f: a => a.tabi, acik: 'TTK eşiklerini aşan firmalar (halka açık dahil)'},
   eyPay: {l: 'EY payı', f: a => a.denetcili >= 3 ? a.ey / a.denetcili : null, pct: true, acik: 'denetçisi bilinen firmalarda EY payı'}
 };
@@ -77,7 +77,7 @@ function renderDenetimAkisi() {
   const q = trl(U.ara || '');
   let T = ilL.filter(x => U.kat === 'firsat' ? DA_FIRSAT.includes(x.kat) : U.kat === 'tumu' ? true : x.kat === U.kat);
   if (U.sek) T = T.filter(x => x.f.eySek === U.sek); if (q) T = T.filter(x => trl(x.f.name).includes(q) || trl(x.D.denetci || '').includes(q));
-  T.sort((p, q2) => (p.gun ?? 1e9) - (q2.gun ?? 1e9) || (q2.r.ns || 0) - (p.r.ns || 0));
+  T.sort((p, q2) => (p.gun ?? 1e9) - (q2.gun ?? 1e9) || (q2.r.ns || 0) - (p.r.ns || 0)); DA.sonT = T;
   const kpi = (k, v, d, hl) => `<button class="kpi da-k ${hl ? 'hl' : ''} ${U.kat === k ? 'on' : ''}" data-dakat="${k}"><div class="l">${esc(k === 'firsat' ? 'EY denetim fırsatı' : DA_KAT[k].l)}</div><div class="v">${fmtN(v)}</div><div class="d">${esc(d)}</div></button>`;
   const bar = a => `<div class="dnm-bar" title="${Object.entries(DA_KAT).map(([k, v]) => v.l + ': ' + (a.k[k] || 0)).join(' · ')}">${Object.entries(DA_KAT).map(([k, v]) => a.k[k] ? `<i style="flex:${a.k[k]};background:${v.r}"></i>` : '').join('')}</div>`;
   const cal = calismaListe();
@@ -107,12 +107,12 @@ function renderDenetimAkisi() {
    ${daNasil()}`;
 }
 function daExcel() {
-  const L = daSatirlar(), t = d => d ? d.toLocaleDateString('tr-TR') : '';
+  const U = DA.ui, L = DA.sonT || daSatirlar(), t = d => d ? d.toLocaleDateString('tr-TR') : '';
   const rows = L.map(x => ({'Firma': x.f.name, 'İl': x.f.il || '', 'EY sektörü': x.f.eySek || '', ['Net satış ' + S.ui.year]: x.r.ns || null, 'Çalışan': x.r.emp || null,
-    'Şirket türü': x.st.halka ? 'Halka açık' : x.st.den, 'Durum': DA_KAT[x.kat].l, 'Denetçi': x.D.denetci || '', 'Denetçi kaynağı': x.D.kaynak || '',
+    'Şirket türü': x.st.halka ? 'Halka açık' : ({tabi: 'Denetime tabi (kesin)', muhtemel: 'Muhtemelen denetime tabi', alti: 'Eşik altı', belirsiz: 'Veri yetersiz'})[x.st.den] || x.st.den, 'Durum': DA_KAT[x.kat].l, 'Denetçi': x.D.denetci || '', 'Denetçi kaynağı': x.D.kaynak || '',
     'Denetçide başlangıç': x.D.bas || '', 'Başlangıç kaynağı': x.D.basKaynak || '', 'Son dönem': x.D.rot ? x.D.rot.sonFY : '', 'Yeni denetçi son tarih': x.D.rot ? t(x.D.rot.tarih) : '',
-    'Sonraki genel kurul': t(x.D.gk), 'Gün': x.gun ?? ''}));
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Denetim fırsatları'); XLSX.writeFile(wb, 'Denetim_firsatlari_' + S.ui.year + '.xlsx');
+    'Sonraki genel kurul': t(x.D.gk), 'Kalan gün': x.gun ?? ''}));
+  damgaliExcel('Denetim_firsatlari', [['Denetim fırsatları', rows]], [['Durum', U.kat === 'firsat' ? 'EY denetim fırsatı (4 durum)' : U.kat === 'tumu' ? 'Tümü' : DA_KAT[U.kat].l], ['İl', U.il], ['Sektör', U.sek], ['Arama', U.ara]]);
 }
 VIEWS.denfirsat = renderDenetimAkisi;
 if (typeof SAYFALAR !== 'undefined' && !SAYFALAR.some(([k]) => k === 'denfirsat')) SAYFALAR.splice(3, 0, ['denfirsat', 'Denetim fırsatları']);
